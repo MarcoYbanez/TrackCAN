@@ -1,0 +1,8 @@
+# KiCad per-user view state and caches
+*.kicad_prl
+fp-info-cache
+*-backups/
+# Python caches of the generators
+tools/__pycache__/
+# large DRC json (the .rpt text reports are kept)
+reports/drc.json

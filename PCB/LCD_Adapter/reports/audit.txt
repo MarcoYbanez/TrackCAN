@@ -1,0 +1,27 @@
+LVDS pairs (U1 -> J2): length P / N, skew, vias P/N, layers
+  Y0    18.16 /  21.43 mm  skew  3.27 mm (  22 ps)  vias 0/2  ['B.Cu', 'F.Cu']
+  Y1    18.29 /  22.49 mm  skew  4.20 mm (  28 ps)  vias 2/2  ['B.Cu', 'F.Cu']
+  Y2    20.04 /  21.51 mm  skew  1.48 mm (  10 ps)  vias 2/2  ['B.Cu', 'F.Cu']
+  Y3    27.13 /  27.04 mm  skew  0.09 mm (   1 ps)  vias 3/2  ['B.Cu', 'F.Cu']
+  CLK   26.35 /  21.45 mm  skew  4.91 mm (  33 ps)  vias 2/2  ['B.Cu', 'F.Cu']
+  Bit time at 40.5 MHz x 7 = 3.53 ns; FR-4 ~6.7 ps/mm, so 1 mm skew = 0.2 % of a bit.
+
+Power nets: minimum routed width (mm), total length (mm), vias
+  VIN_12V    min   0.8  (class 0.8)  len    7.8  vias 0
+  VIN_PROT   min 0.375  (class 0.5)  len   50.5  vias 1   <-- below class width
+  VIN_BL     min   0.4  (class 0.4)  len   50.9  vias 4
+  BL_SW      min   0.4  (class 0.4)  len   19.2  vias 2
+  VBOOST     min   0.3  (class 0.4)  len   50.3  vias 2   <-- below class width
+  BUCK_SW    min   0.3  (class 0.4)  len   18.8  vias 0   <-- below class width
+  3V3_BUCK   min   0.3  (class 0.4)  len   41.3  vias 2   <-- below class width
+  LCD_VDD    min 0.225  (class 0.3)  len  141.8  vias 6   <-- below class width
+  DISCO_3V3  min 0.225  (class 0.25)  len  117.1  vias 15   <-- below class width
+  LVDS_Y0_P  min   0.3  (class 0.3)  len   18.2  vias 0
+  LVDS_CLK_P min 0.225  (class 0.3)  len   26.4  vias 2   <-- below class width
+  LED_K1     min 0.225  (class 0.3)  len   27.6  vias 2   <-- below class width
+  LED_K2     min   0.3  (class 0.3)  len   25.1  vias 2
+  LED_K3     min 0.225  (class 0.3)  len   25.4  vias 2   <-- below class width
+  LED_K4     min   0.3  (class 0.3)  len   23.1  vias 2
+
+RGB bus J1 -> U1: shortest LCD_R7 18.9 mm, longest LCD_CLK 41.7 mm, spread 22.8 mm (= 152 ps; setup margin ~11.8 ns)
+Vias total: 238
