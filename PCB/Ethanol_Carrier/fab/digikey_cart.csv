@@ -1,0 +1,24 @@
+Qty,Search for on DigiKey,Used for,Status
+1,Molex 0705430003 (KK254 header 4-pos),J1 12V+CAN,"UNVERIFIED: Molex lists 70543-0003; check it is 4-position on DigiKey"
+3,Molex 0705430002 (KK254 header 3-pos),J2 J3 J5,"seen on DigiKey in a web search; check stock"
+1,Molex 0050579404 (KK254 housing 4-pos),J1 mate,"UNVERIFIED: pattern from your 0050579402 (2-pos)"
+3,Molex 0050579403 (KK254 housing 3-pos),J2 J3 J5 mates,"UNVERIFIED: pattern from your 0050579402 (2-pos)"
+13,Molex 0016020086 crimp (you already have 100 in cart),all housings,"in your cart"
+1,Sullins PPPC161LFBN-RC,Feather 16-pin socket,UNVERIFIED
+1,Sullins PPPC121LFBN-RC,Feather 12-pin socket,UNVERIFIED
+1,Littelfuse 1.5KE24A,D3 TVS,UNVERIFIED
+1,Schurter 0031.8201 fuse holder + 1 A slow-blow 5x20 fuse,F1,UNVERIFIED
+1,Bourns MF-RHT050,F2 PTC,UNVERIFIED
+1,100 uF 50 V radial 8 mm dia 3.5 mm lead spacing,C1,pick any
+1,10 uF 25 V radial 5 mm dia 2 mm lead spacing,C3,pick any
+3,100 nF 50 V radial ceramic 5 mm,C2 C4 C6,pick any
+1,1 nF 50 V radial ceramic 5 mm,C5,pick any
+2,47 ohm 1/4 W axial 1%,R6 R7,pick any
+1,1N5231B zener 5.1 V,ZD1,pick any
+1,3 mm LED,LED1,pick any
+--- Deutsch (case side and harness side) ---,,,
+1,Deutsch DTM04-4P (or flange-mount variant for the case),case connector,"UNVERIFIED: choose the flange/panel-mount version; check with TE"
+1,Deutsch DTM06-4S,harness mate,UNVERIFIED
+2,Deutsch wedgelock for 4-way DTM (WM-4P / WM-4S),both halves,"from a Deutsch parts list in a web search"
+8,Deutsch size-20 contacts 0460-202-20141 (pin) and 0462-201-20141 (socket) 4 each + spares,contacts,"from a TE contact listing; confirm which half takes pins"
+1,Deutsch HDT-48-00 crimp tool,contacts,"listed as size 12/16/20: needed, not in your invoices"
