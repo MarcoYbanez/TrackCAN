@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "lcd_adapter")(type "KiCad")(uri "${KIPRJMOD}/lib/lcd_adapter.pretty")(options "")(descr "TCAN-33 custom footprints (generated)"))
+)
