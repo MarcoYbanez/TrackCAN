@@ -77,6 +77,9 @@ def main(passes):
         for p in fp.Pads():
             if p.GetNetCode() == 0 and any(p.GetNumber() == q.GetNumber() and q.GetParentFootprint().GetReference() == fp.GetReference() for q in gnd):
                 p.SetNet(gnet)
+    for t in board.GetTracks():                      # router sometimes leaves 0.15 mm stubs at pad exits: bring up to 0.25
+        if t.GetClass() == "PCB_TRACK" and t.GetWidth() < MM(0.25):
+            t.SetWidth(MM(0.25))
     zone(board, pcbnew.F_Cu, "GND")
     zone(board, pcbnew.B_Cu, "GND")
     board.Save(PCB)

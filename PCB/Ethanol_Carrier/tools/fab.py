@@ -42,6 +42,16 @@ def gerbers():
     return z, sorted(os.listdir(tmp))
 
 
+EXTRAS = [   # not board parts: what you need to connect and mount it (quantities are minimums)
+    (1, "Molex KK 254 housing 22-01-3047 (4-pos)", "mates J1", "12 V + CAN pigtail"),
+    (3, "Molex KK 254 housing 22-01-3037 (3-pos)", "mates J2, J3, J5", "sensor, ECU, DAC out pigtails"),
+    (13, "Molex KK crimp terminals 08-50-0114 (or the ones you already use)", "10 for the housings + spares", "all KK housings"),
+    (6, "M3 standoffs + screws", "4 board corners, 2 DFR0971", "mounting (module holes are 3.1 mm)"),
+    (1, "Deutsch DT/DTM connector set + contacts + crimp tool", "case connector", "NOT on the board: your harness side"),
+    (1, "Wire for pigtails (22-24 AWG, automotive)", "", "J1/J2/J3/J5 pigtails"),
+]
+
+
 def boms():
     ps = [p for p in design.parts if p["sym"] != "Connector:TestPoint"]
     with open(os.path.join(FAB, "Ethanol_Carrier_BOM.csv"), "w", newline="") as f:
@@ -59,6 +69,8 @@ def boms():
         w.writerow(["Qty", "What", "Value", "Used for", "Verified on DigiKey?"])
         for (mpn, value), refs in sorted(groups.items(), key=lambda kv: refkey(sorted(kv[1], key=refkey)[0])):
             w.writerow([len(refs), mpn, value, ", ".join(sorted(refs, key=refkey)), "No: search the MPN (DigiKey blocks automated lookups)"])
+        for qty, what, value, used in EXTRAS:
+            w.writerow([qty, what, value, used, "No: check against your existing stock first"])
     return len(ps), len(groups)
 
 

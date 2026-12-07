@@ -12,6 +12,12 @@ Qty,What,Value,Used for,Verified on DigiKey?
 1,Molex 22-27-2031,DAC out (KK254),J5,No: search the MPN (DigiKey blocks automated lookups)
 1,Sullins PPPC161LFBN-RC,Feather 16-pin socket,J7,No: search the MPN (DigiKey blocks automated lookups)
 1,Sullins PPPC121LFBN-RC,Feather 12-pin socket,J8,No: search the MPN (DigiKey blocks automated lookups)
-1,3 mm LED,12V ok,LED1,No: search the MPN (DigiKey blocks automated lookups)
+1,3 mm LED,5V ok,LED1,No: search the MPN (DigiKey blocks automated lookups)
 2,Yageo MFR-25FRF52-47R,47R,"R6, R7",No: search the MPN (DigiKey blocks automated lookups)
 1,1N5231B,5.1 V zener,ZD1,No: search the MPN (DigiKey blocks automated lookups)
+1,Molex KK 254 housing 22-01-3047 (4-pos),mates J1,12 V + CAN pigtail,No: check against your existing stock first
+3,Molex KK 254 housing 22-01-3037 (3-pos),"mates J2, J3, J5","sensor, ECU, DAC out pigtails",No: check against your existing stock first
+13,Molex KK crimp terminals 08-50-0114 (or the ones you already use),10 for the housings + spares,all KK housings,No: check against your existing stock first
+6,M3 standoffs + screws,"4 board corners, 2 DFR0971",mounting (module holes are 3.1 mm),No: check against your existing stock first
+1,Deutsch DT/DTM connector set + contacts + crimp tool,case connector,NOT on the board: your harness side,No: check against your existing stock first
+1,"Wire for pigtails (22-24 AWG, automotive)",,J1/J2/J3/J5 pigtails,No: check against your existing stock first

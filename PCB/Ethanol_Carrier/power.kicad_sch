@@ -3202,7 +3202,7 @@
 	)
 	(symbol
 		(lib_id "Device:LED")
-		(at 340.36 43.18 0)
+		(at 337.82 43.18 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3210,15 +3210,15 @@
 		(dnp no)
 		(uuid "618a771b-c5f8-507e-89d3-0f3fe4c0a9c3")
 		(property "Reference" "LED1"
-			(at 340.36 40.64 0)
+			(at 337.82 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "12V ok"
-			(at 340.36 45.72 0)
+		(property "Value" "5V ok"
+			(at 337.82 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3226,7 +3226,7 @@
 			)
 		)
 		(property "Footprint" "LED_THT:LED_D3.0mm"
-			(at 340.36 43.18 0)
+			(at 337.82 43.18 0)
 			(hide yes)
 			(effects
 				(font
@@ -3235,7 +3235,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 340.36 43.18 0)
+			(at 337.82 43.18 0)
 			(hide yes)
 			(effects
 				(font
@@ -3258,29 +3258,19 @@
 			)
 		)
 	)
-	(label "LED_K"
-		(at 336.55 43.18 180)
+	(global_label "GND"
+		(shape passive)
+		(at 334.01 43.18 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "560120d9-e605-5bec-a1b9-7113a5717d33")
-	)
-	(global_label "GND"
-		(shape passive)
-		(at 344.17 43.18 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "f35313b0-0ef1-5820-9074-b8945664372f")
+		(uuid "6ce1c86e-12b8-5685-82d7-98612e26a3d2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 344.17 43.18 0)
+			(at 334.01 43.18 0)
 			(hide yes)
 			(effects
 				(font
@@ -3288,6 +3278,16 @@
 				)
 			)
 		)
+	)
+	(label "LED_A"
+		(at 341.63 43.18 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f47c8078-688f-5ce4-81db-e27662956e8e")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -3368,7 +3368,7 @@
 			)
 		)
 	)
-	(label "LED_K"
+	(label "LED_A"
 		(at 365.76 54.61 270)
 		(effects
 			(font

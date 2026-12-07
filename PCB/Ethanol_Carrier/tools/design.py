@@ -69,8 +69,8 @@ add("U1", "ethanol_carrier:OKI78SR", "OKI-78SR-5/1.5-W36-C", OKI, {"1": "VIN_P",
 add("C3", "Device:C_Polarized", "10uF 25V", CP10, {"1": "V5", "2": "GND"}, S, "10 uF 25 V radial 5 mm", "buy")
 C("C4", "100nF", "V5", "GND", S, mpn="100 nF 50 V disc/ceramic")
 D("D1", "1N5819", "FEATHER_USB", "V5", S, note="5 V -> Feather USB pin: keeps a plugged-in laptop and this board from feeding each other")
-add("LED1", "Device:LED", "12V ok", LED, {"1": "LED_K", "2": "GND"}, S, "3 mm LED", "buy")
-R("R2", "1k", "V5", "LED_K", S)
+add("LED1", "Device:LED", "5V ok", LED, {"1": "GND", "2": "LED_A"}, S, "3 mm LED", "buy")
+R("R2", "1k", "V5", "LED_A", S)
 for ref, net in (("TP1", "VIN_P"), ("TP2", "V5"), ("TP3", "GND")):
     TPt(ref, net, S)
 

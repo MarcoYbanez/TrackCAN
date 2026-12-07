@@ -24,7 +24,7 @@ J5,DAC out (KK254),Molex_KK-254_AE-6410-03A_1x03_P2.54mm_Vertical,Molex 22-27-20
 J6,CAN to Feather (L GND H),PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header,have (your DigiKey orders),fit,"3 short wires to the Feather's CANBUS terminal block, same order L, GND, H"
 J7,Feather 16-pin socket,PinSocket_1x16_P2.54mm_Vertical,Sullins PPPC161LFBN-RC,BUY,fit,"pad n = Adafruit JP1 pad n: 16 RST, 15/14 3V3, 13 GND, 12 A0, 11 A1, 10 A2, 9 A3, 8 D24, 7 D25, 6 SCK, 5 MO, 4 MI, 3 RX, 2 TX, 1 D4"
 J8,Feather 12-pin socket,PinSocket_1x12_P2.54mm_Vertical,Sullins PPPC121LFBN-RC,BUY,fit,"pad n = Adafruit JP3 pad n: 1 VBAT, 2 EN, 3 USB, 4 D13, 5 D12, 6 D11, 7 D10, 8 D9, 9 D6, 10 D5, 11 SCL, 12 SDA"
-LED1,12V ok,LED_D3.0mm,3 mm LED,BUY,fit,
+LED1,5V ok,LED_D3.0mm,3 mm LED,BUY,fit,
 Q1,FQP47P06,TO-220-3_Vertical,onsemi FQP47P06,have (your DigiKey orders),fit,"reverse polarity: drain at the input, source at the load (as the Data Logger)"
 R1,10k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-10K,have (your DigiKey orders),fit,
 R2,1k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-1K,have (your DigiKey orders),fit,
