@@ -6312,9 +6312,9 @@
 		(at 340.36 55.88 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom no)
+		(in_bom yes)
 		(on_board yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "3a4e4f08-ee47-539b-a8f0-bbb823101708")
 		(property "Reference" "R11"
 			(at 342.392 55.88 0)
@@ -6399,9 +6399,9 @@
 		(at 355.6 55.88 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom no)
+		(in_bom yes)
 		(on_board yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "c3acebaf-ddc9-5861-857c-6088c405828f")
 		(property "Reference" "C21"
 			(at 356.235 53.34 0)
@@ -6906,7 +6906,7 @@
 		)
 		(uuid "67c5e14e-286e-5030-a078-ea037de90f80")
 	)
-	(text "R11/C21 (DNP): optional RC termination of LCD_CLK if the bench scope shows ringing."
+	(text "R11/C21: 100R + 22 pF AC termination of LCD_CLK at the receiver (transmission-line sim: removes false clock edges on a long flex)."
 		(exclude_from_sim no)
 		(at 15 29.3 0)
 		(effects
@@ -6915,7 +6915,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "2bc8e7f2-4676-5963-93b8-ffa97c0e2b53")
+		(uuid "206c9e01-144c-5245-afc8-8ede97cf6670")
 	)
 	(embedded_fonts no)
 )

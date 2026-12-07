@@ -23,10 +23,12 @@ PRJ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "flex"))
 MM = pcbnew.FromMM
 N, P = 40, 0.5
 WIDTH = (N + 1) * P                     # 20.5 mm
-L = float(sys.argv[1]) if len(sys.argv) > 1 else 150.0
+L = float(sys.argv[1]) if len(sys.argv) > 1 else 80.0   # 80 mm: sim_rgb_link.py passes all worst cases up to 100 mm; 150 mm does not
 FINGER = 3.0                            # exposed length at both ends
 STIFF = 6.0                             # stiffener length at the J1 end (AFC01 drawing: 6.0)
 EDGE_GAP = 0.2                          # JLC: gold finger pad to board edge clearance
+NO_COPPER = (1, 2)                      # U33 pins 1/2 = the Discovery's own backlight boost output (high voltage once the
+                                        # 4.3" panel is gone): no conductor, so it can never reach the adapter side
 
 
 def seg(board, layer, x1, y1, x2, y2, w=0.1):
@@ -75,6 +77,8 @@ def main():
     fp.SetValue("40-way flex, Discovery U33 to adapter J1")
     b.Add(fp)
     for k in range(1, N + 1):
+        if k in NO_COPPER:
+            continue
         x = P + (k - 1) * P             # 0.5 .. 20.0, centred in the 20.5 mm width
         ni = pcbnew.NETINFO_ITEM(b, f"C{k}")
         b.Add(ni)
@@ -106,6 +110,8 @@ def main():
     text(b, pcbnew.User_1, "PI STIFFENER 0.225 mm ON BACK (total 0.30 mm)", WIDTH / 2, L - STIFF - 1.5, 0.8)
     text(b, pcbnew.F_SilkS, "1", P, EDGE_GAP + FINGER + 1.2, 1.0)
     text(b, pcbnew.F_SilkS, "1", P, L - EDGE_GAP - FINGER - 1.2, 1.0)
+    text(b, pcbnew.F_SilkS, "(1,2 NOT FITTED)", 7.0, EDGE_GAP + FINGER + 1.2, 0.8)
+    text(b, pcbnew.F_SilkS, "(1,2 NOT FITTED)", 7.0, L - EDGE_GAP - FINGER - 1.2, 0.8)
     text(b, pcbnew.F_SilkS, "U33 END: THIS SIDE DOWN", WIDTH / 2, 8.0, 0.9)
     text(b, pcbnew.F_SilkS, "J1 END: THIS SIDE DOWN", WIDTH / 2, L - STIFF - 4.0, 0.9)
     text(b, pcbnew.F_SilkS, "TrackCAN TCAN-33 flex rev A  (pin 1 edge = this edge)", 3.0, L / 2, 1.0, 90)

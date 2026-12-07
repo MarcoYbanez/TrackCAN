@@ -3692,7 +3692,7 @@
 				)
 			)
 		)
-		(property "Value" "100R"
+		(property "Value" "47R"
 			(at 63.5 93.98 0)
 			(effects
 				(font
@@ -3718,7 +3718,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22775"
+		(property "LCSC" "C23182"
 			(at 63.5 93.98 0)
 			(hide yes)
 			(effects
@@ -4798,7 +4798,7 @@
 		)
 		(uuid "79c92bfe-fdb5-542b-b1c8-b562909f0173")
 	)
-	(text "U4 TPS22918: CT 1.5 nF -> about 2.8 ms rise (panel T1 0.5-20 ms); QOD via 100R -> fall 2.7-16 ms (T9 0.5-30 ms)."
+	(text "U4 TPS22918: CT 1.5 nF -> 1.7-4.2 ms rise (panel T1 0.5-20 ms); QOD via 47R -> fall 2.2 ms (no panel C) to 30 ms (155 uF panel C) (T9 0.5-30 ms)."
 		(exclude_from_sim no)
 		(at 15 22.9 0)
 		(effects
@@ -4807,7 +4807,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "4a2a61b2-d986-54a9-95ba-cfa8817e8fc5")
+		(uuid "d7401d86-1360-549b-96b8-034c78b2e13a")
 	)
 	(text "PANEL_PWR_EN = Discovery PG2 (J1 pin 38); R5 holds the panel off while the MCU is in reset."
 		(exclude_from_sim no)

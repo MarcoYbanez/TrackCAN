@@ -1,0 +1,5 @@
+Designator,Part,LCSC Part #,Note
+J3,12V IN (KK254),C293316,Molex 22-27-2021; pin 1 = +12 V. Inline 2 A fuse in the harness.
+JP1,BL power (fit shunt),C492401,staged bring-up: leave open for the first power-up
+JP2,RL (shunt = low),C492401,
+JP3,TB (shunt = low),C492401,
