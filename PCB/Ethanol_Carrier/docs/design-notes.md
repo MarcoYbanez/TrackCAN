@@ -38,7 +38,7 @@ Router: Freerouting 60 passes, 0 unrouted. GND pours on both layers, solid pad c
 1. **GP8403 power-on output.** The datasheet does not state it. Bench test A1 in `docs/user-todo/hardware-todo.md`: what
    voltage does the ECU line show during boot? A node that powers up reading "E0" is the dangerous direction.
 2. **CAN bus position: end of the bus (owner, 2026-12-06).** Keep the Feather's 120 ohm; do NOT cut its TERM jumper. Check the bus has exactly one other 120 ohm at its far end (about 60 ohm between CAN_H and CAN_L with power off).
-3. **Sensor supply current** is not in the Continental data I have; F2 (0.5 A hold) is an estimate.
+3. **Sensor supply current:** 20 mA max continuous (Link ECU spec for the genuine Continental sensor, verified 2026-12-07); F2 MF-RHT050 holds 0.28 A at 85 C, 14x margin. Sensor max input is 18 V, below the D3 clamp (open).
 4. **ECU input impedance and ground tie** (J3 pin 2), and whether the clamp/bias parts are needed.
 5. PESD1CAN is flagged by Nexperia as not for new design; a pin-compatible alternative may be better.
 6. OKI-78SR behaviour during engine cranking (input sag below its 6.5-7.5 V start voltage).
