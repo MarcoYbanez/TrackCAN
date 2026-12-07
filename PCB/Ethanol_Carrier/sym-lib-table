@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "ethanol_carrier")(type "KiCad")(uri "${KIPRJMOD}/lib/ethanol_carrier.kicad_sym")(options "")(descr "TCAN-31 custom symbols (generated)"))
+)

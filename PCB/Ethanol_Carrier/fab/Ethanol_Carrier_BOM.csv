@@ -1,0 +1,41 @@
+Ref,Value,Footprint,MPN / what to buy,Owned?,Fitted?,Note
+C1,100uF 50V,CP_Radial_D8.0mm_P3.50mm,100 uF 50 V radial 8 mm,BUY,fit,
+C2,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100 nF 50 V disc/ceramic,BUY,fit,
+C3,10uF 25V,CP_Radial_D5.0mm_P2.00mm,10 uF 25 V radial 5 mm,BUY,fit,
+C4,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100 nF 50 V disc/ceramic,BUY,fit,
+C5,1nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,1 nF 50 V disc,BUY,fit,small edge filter
+C6,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100 nF 50 V disc/ceramic,BUY,fit,
+D1,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders),fit,5 V -> Feather USB pin: keeps a plugged-in laptop and this board from feeding each other
+D2,1N5245B 15 V,D_DO-41_SOD81_P10.16mm_Horizontal,1N5245B,have (your DigiKey orders),fit,"gate-source clamp, cathode at the source"
+D3,1.5KE24A,D_DO-201AD_P15.24mm_Horizontal,Littelfuse 1.5KE24A,BUY,fit,clamp 38.9 V at 38.6 A (BORN/Littelfuse 1500 W family); OKI-78SR abs max is 36 V
+D4,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders),fit,upper clamp: pin cannot exceed 3.3 V + 0.4 V (RP2040 abs max 3.6 V)
+D5,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders),fit,lower clamp
+D6,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders),DNP (footprint only),
+D7,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders),DNP (footprint only),
+D8,1N5819 clamp to 5 V,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders),DNP (footprint only),option R3a: Schottky clamp to the 5 V rail
+D9,PESD1CAN,SOT-23,Nexperia PESD1CAN,have (your DigiKey orders),fit,"pin 1 / 2 = the two lines, pin 3 = common (NXP datasheet Rev. 04 table 2). Nexperia lists it 'not for design in': you own 10"
+F1,1 A slow-blow 5x20,Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open,Schurter 0031.8201 holder + 1 A T 5x20 fuse,BUY,fit,
+F2,0.5 A hold PTC,Fuse_Bourns_MF-RHT050,Bourns MF-RHT050,BUY,fit,"sensor supply: a shorted sensor wire opens this, not the main fuse (a dead node would send E0 to the ECU)"
+J1,12V + CAN (KK254),Molex_KK-254_AE-6410-04A_1x04_P2.54mm_Vertical,Molex 22-27-2041,BUY,fit,"same pin order as the Data Logger J1: 12 V, GND, CAN H, CAN L"
+J2,Continental sensor (KK254),Molex_KK-254_AE-6410-03A_1x03_P2.54mm_Vertical,Molex 22-27-2031,BUY,fit,"pin 1 12 V supply, 2 GND, 3 signal (open collector). Check your sensor connector's own pinout."
+J3,ECU out (KK254),Molex_KK-254_AE-6410-03A_1x03_P2.54mm_Vertical,Molex 22-27-2031,BUY,fit,"1 ethanol signal, 2 ground (tie to the ECU's sensor ground), 3 spare channel"
+J4,DAC I2C (+ - C D),PinHeader_1x04_P2.54mm_Vertical,2.54 mm 1x4 header,have (your DigiKey orders),fit,"Gravity order + - C D = VCC, GND, SCL, SDA. The module's SDA/SCL have 4.7 k pull-ups to ITS supply: power it from 3.3 V only"
+J5,DAC out (KK254),Molex_KK-254_AE-6410-03A_1x03_P2.54mm_Vertical,Molex 22-27-2031,BUY,fit,"order = the module's screw terminal VOUT1, GND, VOUT0"
+J6,CAN to Feather (L GND H),PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header,have (your DigiKey orders),fit,"3 short wires to the Feather's CANBUS terminal block, same order L, GND, H"
+J7,Feather 16-pin socket,PinSocket_1x16_P2.54mm_Vertical,Sullins PPPC161LFBN-RC,BUY,fit,"pad n = Adafruit JP1 pad n: 16 RST, 15/14 3V3, 13 GND, 12 A0, 11 A1, 10 A2, 9 A3, 8 D24, 7 D25, 6 SCK, 5 MO, 4 MI, 3 RX, 2 TX, 1 D4"
+J8,Feather 12-pin socket,PinSocket_1x12_P2.54mm_Vertical,Sullins PPPC121LFBN-RC,BUY,fit,"pad n = Adafruit JP3 pad n: 1 VBAT, 2 EN, 3 USB, 4 D13, 5 D12, 6 D11, 7 D10, 8 D9, 9 D6, 10 D5, 11 SCL, 12 SDA"
+LED1,12V ok,LED_D3.0mm,3 mm LED,BUY,fit,
+Q1,FQP47P06,TO-220-3_Vertical,onsemi FQP47P06,have (your DigiKey orders),fit,"reverse polarity: drain at the input, source at the load (as the Data Logger)"
+R1,10k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-10K,have (your DigiKey orders),fit,
+R2,1k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-1K,have (your DigiKey orders),fit,
+R3,2.2k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-2.2K,have (your DigiKey orders),fit,"pull-up to 3.3 V (sensor sheet: 1.2-3 kohm, 3.3-18 V)"
+R4,1k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-1K,have (your DigiKey orders),fit,series resistor: limits clamp current when the line is shorted to 12 V
+R5,1k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-1K,have (your DigiKey orders),DNP (footprint only),"R5 second tap on D5 (PWM2 B): not populated, firmware not built"
+R6,47R,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-47R,BUY,fit,series resistor on the ECU line; 47 ohm into a 10 kohm ECU input = 0.5 % (about 1 ethanol point)
+R7,47R,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-47R,BUY,fit,"spare second channel (e.g. fuel temperature), see TCAN-2 open question"
+R8,22k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-22K,have (your DigiKey orders),fit,"readback divider (redundancy R2): 5 V -> 1.56 V, 10 V -> 3.13 V: safe for the RP2040 pin either range"
+R9,10k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-10K,have (your DigiKey orders),fit,
+R10,bias to GND,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-biastoGND,-,DNP (footprint only),option R4: value after the ECU pin is measured (hardware-todo C1/D1)
+R11,bias to 5 V,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-biasto5V,-,DNP (footprint only),option R4: value after the ECU pin is measured
+U1,OKI-78SR-5/1.5-W36-C,Converter_DCDC_Murata_OKI-78SR_Vertical,Murata OKI-78SR-5/1.5-W36-C,have (your DigiKey orders),fit,"pins 1 in, 2 GND, 3 out (Murata datasheet p3); abs max in 36 V; starts at 6.5-7.5 V"
+ZD1,5.1 V zener,D_DO-41_SOD81_P10.16mm_Horizontal,1N5231B,BUY,DNP (footprint only),option R3b: 5.1 V zener to GND
