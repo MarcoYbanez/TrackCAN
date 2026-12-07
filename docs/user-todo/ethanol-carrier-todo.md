@@ -2,7 +2,7 @@
 
 Nothing has been ordered. Files: `PCB/Ethanol_Carrier/fab/` (gerbers zip, BOM, `to_buy.csv`). Details: `PCB/Ethanol_Carrier/docs/design-notes.md`.
 
-- [ ] Answer: is this node at the **end** or in the **middle** of the CAN bus? (decides the Feather TERM jumper)
+- [x] CAN position: end of the bus, so leave the Feather TERM jumper alone. Check about 60 ohm between CAN_H and CAN_L, power off.
 - [ ] Measure the case/space available; tell me if 108 x 76 mm will not fit.
 - [ ] Bare boards: upload `Ethanol_Carrier_gerbers.zip` to JLCPCB as "PCB only" (no assembly), 2 layers, 1.6 mm. Check their viewer, then approve. (I do not place orders.)
 - [ ] Buy what is on `fab/to_buy.csv` (search each MPN on DigiKey; none were verified in stock). Check the Verified/Owned column.
