@@ -67,5 +67,18 @@ for lane in range(4):
             bad += 1
             print("BIT MAP MISMATCH lane", lane, "slot", k, "D", d, sig)
 print("bit map: 28 slots checked")
+# 4. TI's own reference wiring (SN65LVDS93A Figure 15, FORMAT1 = 2 MSBs on Y3) parsed from the datasheet text
+t = text("sn65lvds93a.pdf")
+page = t[t.find("24-bpc GPU"):]
+names = re.findall(r"^(R[0-7]|G[0-7]|B[0-7]|HSYNC|VSYNC|ENABLE|RSVD)(?:\(|\s|$)", page[:page.find("FORMAT1")], re.M)
+ds = re.findall(r"^D(\d+)$", page[page.find("FORMAT1"):page.find("CLKIN")], re.M)
+assert len(names) == 28 and len(ds) == 28, (len(names), len(ds))
+ti = {int(d): {"HSYNC": "LCD_HSYNC", "VSYNC": "LCD_VSYNC", "ENABLE": "LCD_DE", "RSVD": "GND"}.get(n, "LCD_" + n)
+      for n, d in zip(names, ds)}
+for d, sig in ti.items():
+    if design.dmap[d] != sig:
+        bad += 1
+        print("TI FIG.15 MISMATCH D%d: design %s, TI %s" % (d, design.dmap[d], sig))
+print("TI Figure 15 FORMAT1 wiring: 28 inputs checked")
 print("ALL OK" if not bad else f"{bad} MISMATCH(ES)")
 sys.exit(1 if bad else 0)

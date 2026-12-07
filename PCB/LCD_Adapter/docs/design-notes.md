@@ -105,7 +105,7 @@ LCD_VDD     -> U2 VDDIO/EN, U1 SHTDN (10k + 220 nF RC), SELB/RL/TB pull-ups
 Why each control path is built this way:
 - **Serializer on the Discovery's own 3V3.** Its inputs are rated -0.5 to IOVCC + 0.5 V [S5 7.1]. Powered from the
   same rail as the STM32 that drives it, it can never be back-fed by the 28 LTDC lines in any power state. TI allows
-  any supply order [S5 10.1.1]. Load on pin 4: about 52 mA at 75 MHz grayscale [S5 7.5], less at 40.5 MHz. The
+  any supply order [S5 10.1.1]. Load on pin 4: about 52 mA at 75 MHz grayscale [S5 7.5], less at 40.5 MHz. **Rail checked [verified, UM2488 Rev 3 power sheet + ST1L05 datasheet]:** the Discovery's 3V3 comes from U20 ST1L05APU33R, current limit 1.3 A, fed from the board's 5 V; the old 4.3" panel's logic drew from the same pin, and with the Discovery's own backlight off (PK0 low) its 5 V load goes down overall. The
   original 4.3" panel drew from the same pin. [estimate: within the Discovery 3V3 budget]
 - **SHTDN from LCD_VDD through an RC.** LVDS outputs are high-impedance while SHTDN is low [S5 pin table], so the
   pairs only drive once the panel is powered. 10k with the internal 100k pull-down gives 3.0 V high (VIH 2.15 V at
@@ -202,9 +202,10 @@ Contact current: 0.5 A per contact (AFC01 S10); LEDA carries 0.3 A over 2 contac
 ### 6.3 Panel switch, TPS22918 [S9]
 - **Rise:** SR = 0.55 x CT + 30 us/V. CT = **1.5 nF** -> 855 us/V -> about 2.8 ms to 3.3 V. T1 window 0.5-20 ms. [calc]
   Inrush = C x dV/dt = 100 uF x 1.17 V/ms = 117 mA for a 100 uF panel load (unknown, assumed). [calc]
-- **Fall:** QOD with REXT = **100 Ohm** (RPD about 24-30 Ohm) -> RQOD about 125 Ohm. With 10 uF on board: 90-10% about 2.7 ms;
-  with an assumed 47 uF inside the panel: about 16 ms. T9 window 0.5-30 ms. Internal-only QOD would give 0.7 ms on
-  10 uF, too close to the 0.5 ms minimum. [calc]
+- **Fall:** QOD with REXT = **47 Ohm** (R4; RPD 24-30 Ohm) -> RQOD about 74 Ohm. Board capacitance 14-21 uF (C9, C23 plus
+  small caps, derated): 90-10 % fall 2.2 ms with no panel capacitance, 30 ms at 155 uF of panel capacitance; T9 window
+  0.5-30 ms. 100 Ohm would only tolerate 83 uF of unknown panel capacitance, so it was changed (tools/sim_power_sequence.py). [calc]
+  Internal-only QOD would give about 0.7 ms on 10 uF, too close to the 0.5 ms minimum.
 - ON pin: VIH 1 V, 5.5 V max regardless of VIN, so a 3.3 V GPIO can drive it with the adapter unpowered. [verified S9]
 
 ### 6.4 Input protection [read: BORN SMCJ datasheet p2-3, S5, S7, S8]
@@ -247,10 +248,12 @@ of panel and no hold-up hardware is added. [OPEN risk O7]
 | J2 | JUSHUO AFC01-S60FCA-00 (60P) | C262678 | 5944 | ext | |
 | J3 | Molex 22-27-2021 KK254 2-pin (THT) | C293316 | 18928 | ext | could be hand-soldered by the owner |
 | JP1-JP3 | 2.54 mm 1x2 header PZ254V-11-02P (THT) | C492401 | 785842 | ext | could be hand-soldered by the owner |
-| passives | 0603 1 %: 32.4k C13187, 24.9k C25962, 604k C23216, 130k C22795, 33.2k C23003, 10k C25804, 100k C25803, 100R C22775; 100 nF 50 V C14663, 10 nF C1589, 1 uF C15849, 1.5 nF C37788, 220 nF C21120, 4.7 pF C0G C1669, 10 uF 25 V 0805 C15850 | | all in stock | 8 basic | |
+| passives | 0603 1 %: 32.4k C13187, 24.9k C25962, 604k C23216, 130k C22795, 33.2k C23003, 10k C25804, 100k C25803, 100R C22775, 47R C23182; 100 nF 50 V C14663, 10 nF C1589, 1 uF C15849, 1.5 nF C37788, 220 nF C21120, 4.7 pF C0G C1669, 22 pF C0G C1653, 10 uF 25 V 0805 C15850 | | all in stock | 10 basic | |
 
-DNP (footprints only): R11/C21 (CLK RC termination), R15-R19 (LVDS 100 R). Test points are bare pads.
-Component cost about **$13.56 per board** at JLC unit prices (23 extended + 8 basic part types).
+DNP (footprints only): R15-R19 (LVDS 100 R, only if the panel has no internal termination). Test points are bare pads.
+R11 (100 R) + C21 (22 pF) are fitted: AC termination of LCD_CLK at the serializer (section 13).
+Through-hole parts J3, JP1-JP3 are not in the JLC order: hand-soldered (fab/HAND_SOLDER.csv).
+Component cost about **$13.7 per board** at JLC unit prices (23 extended + 10 basic part types).
 
 Footprints: TPS61194 uses KiCad `HTSSOP-20-1EP_4.4x6.5mm_P0.65mm_EP3.4x6.5mm_ThermalVias` (pads 1.45 x 0.45 at
 5.9 mm row pitch vs TI's 1.5 x 0.45 at 5.8 mm: within 0.05 mm per side; 15 x 0.3 mm thermal vias). J1/J2 and the
@@ -278,7 +281,8 @@ buffer format is Kconfig), and `de-active` must be 0 (RM0399 Rev 5 33.7.5: DEPOL
 | O9 | LED driver stock is thin (47) | Could be gone at order time. | Re-check; Q1 variant C485994 has the same footprint. |
 | O10 | Full load dump | Can exceed the TVS. | Accepted hobby risk. |
 | O11 | LTDC sampling edge (PCPOL vs CLKSEL high) | Wrong edge = data sampled while changing. | Same setting as the working 4.3" panel (rising-edge latch); scope check at bring-up; flip PCPOL in firmware if needed, no hardware change. |
-| O12 | JLC part rotations in the CPL | JLC's library zero angle differs for some packages. | Check every part in JLC's assembly preview (pin 1 markers) before paying. |
+| O12 | JLC part rotations in the CPL | JLC's library zero angle differs for some packages. | CPL carries the community rotation corrections (tools/fab.py). Check every IC, diode, the electrolytic and both FPC connectors against fab/ASSEMBLY_CHECK.md in JLC's preview before paying. |
+| O13 | RGB link over the flex (unterminated, 40 MHz) | Ringing can make a false clock edge or leave data unsettled. | Simulated (section 13): OK up to 100 mm worst case; flex is 80 mm and LCD_CLK has an RC termination. Scope TP8 at bring-up; if ringing, populate nothing else: shorten the flex. |
 
 ## 11. Layout, stack-up and the flex
 
@@ -297,25 +301,25 @@ buffer format is Kconfig), and `de-active` must be 0 (RM0399 Rev 5 33.7.5: DEPOL
   (loosely coupled pair about 135 Ohm diff); **w = 0.3 mm -> 55 Ohm (about 110 Ohm diff, less where the pair runs
   close)**, so the LVDS class is 0.3 mm. SN65LVDS93A is specified into 90-132 Ohm [S5 7.3]. Lines are about 2 cm
   (about 130 ps), shorter than the 225-500 ps edges, so residual mismatch is small. No impedance control ordered.
-- **Flex (`flex/LCD_Flex.kicad_pcb`):** 1-layer 25 um PI, 1 oz Cu, ENIG, 20.5 x 150 mm, 40 conductors 0.25 mm on
+- **Flex (`flex/LCD_Flex.kicad_pcb`):** 1-layer 25 um PI, 1 oz Cu, ENIG, 20.5 x 80 mm (see section 13: 80 mm, not 150 mm), 40 conductors 0.25 mm on
   0.5 mm. Discovery end: 0.30 x 3.0 mm fingers soldered face-down to U33. J1 end: 0.35 x 3.0 mm fingers (JUSHUO
   recommended FPC), 0.225 mm PI stiffener on the back for 0.30 mm total (JLC's own ZIF example). Copper side faces
   down at both ends; laid flat, conductor k = U33 pin k = J1 pin k. Pin 1 and "THIS SIDE DOWN" printed at both ends.
 - Reproducible build: `sh tools/build_all.sh` (schematic -> netlist check -> ERC -> board -> route -> DRC);
   manufacturing files: `python3 tools/fab.py`.
 
-## 12. Verification results (final build, 2026-12-02 23:17)
+## 12. Verification results (final build, 2026-12-06, TCAN-34)
 
 | Check | Tool | Result |
 |---|---|---|
 | Netlist = design.py (every pin, net, footprint) | `tools/check_netlist.py` on KiCad's exported netlist | **OK**: 354 pins, 95 parts |
-| J2 vs panel CN1 table, J1 vs UM2488 Table 11, serializer bit map vs panel lane diagram + TI slot table | `tools/check_pinmaps.py` (parses the PDFs in `assets/documentation`) | **ALL OK**: 60 + 40 pins, 28 slots |
+| J2 vs panel CN1 table, J1 vs UM2488 Table 11, serializer bit map vs panel lane diagram + TI slot table, and the whole D-input map vs **TI's own reference wiring (SN65LVDS93A Fig. 15, FORMAT1)** | `tools/check_pinmaps.py` (parses the PDFs in `assets/documentation`) | **ALL OK**: 60 + 40 pins, 28 + 28 bits |
 | ERC | kicad-cli `sch erc` | **0 violations** (`reports/erc.rpt`) |
 | Schematic <-> board parity | kicad-cli `pcb drc --schematic-parity` | **0 issues** |
-| DRC (adapter) | kicad-cli `pcb drc`, zones refilled | **0 errors, 0 unconnected**. 387 warnings, all silkscreen (silk over pads / overlapping silk on the dense 0603 area): JLC clips silk on pads and the Gerbers are plotted with "subtract soldermask"; no copper or assembly effect. Intentional, not fixed. |
+| DRC (adapter) | kicad-cli `pcb drc`, zones refilled | **0 errors, 0 unconnected**. 390 warnings, all silkscreen (silk over pads / overlapping silk on the dense 0603 area): JLC clips silk on pads and the Gerbers are plotted with "subtract soldermask"; no copper or assembly effect. Intentional, not fixed. |
 | DRC (flex) | kicad-cli `pcb drc` | **0 violations, 0 unconnected** |
 | Courtyard overlap | `tools/gen_pcb.py` | 0 clashes |
-| JLC stock / part identity | `tools/check_bom.py` (official API) | all 31 codes found, value/MPN match, in stock (TPS61194PWPR: 47) |
+| JLC stock / part identity | `tools/check_bom.py` (official API) | all 33 codes found, value/MPN match, in stock (TPS61194PWPR: 47) |
 | Firmware overlay | Zephyr build in a scratch dir | compiles; devicetree values checked (section 9) |
 
 Post-route audit (`tools/audit_pcb.py`, `reports/audit.txt`):
@@ -330,7 +334,7 @@ Post-route audit (`tools/audit_pcb.py`, `reports/audit.txt`):
 
 Manufacturing outputs (`python3 tools/fab.py`, folder `fab/`): `LCD_Adapter_gerbers.zip` (4 copper layers, masks,
 paste, silk, outline, PTH/NPTH drill + maps), `LCD_Adapter_BOM_JLC.csv` (33 lines), `LCD_Adapter_CPL_JLC.csv`
-(68 placed parts; DNP and test pads excluded), `LCD_Flex_gerbers.zip` (stiffener on User.1), schematic and
+(66 placed SMT parts; DNP, test pads and the 4 hand-soldered through-hole parts excluded; JLC rotations include the community package corrections), `LCD_Flex_gerbers.zip` (stiffener on User.1), schematic and
 assembly PDFs.
 
 ### Cost estimate [estimate, JLC public pricing as I know it; get the real quote before ordering]
@@ -340,6 +344,60 @@ assembly PDFs.
 | PCBA setup + stencil | about $10-15 |
 | Extended-part loading fees (23 types x about $3) | about $70 (owner hand-soldering J3/JP1-JP3 saves 2 types + THT fee) |
 | 4-layer PCB, 5 pcs, 80 x 56 mm | about $10-25 |
-| Flex, 5 pcs, 20.5 x 150 mm, PI stiffener | about $20-40 |
+| Flex, 5 pcs, 20.5 x 80 mm, PI stiffener | about $20-40 |
 | Shipping | about $20-30 |
 | **Total** | **about $160-230** for 2 assembled adapters + 5 flex cables |
+
+## 13. Pre-order verification round (TCAN-34, 2026-12-06)
+
+The owner will order and asked for more certainty. What was checked, what it found, what changed. Simulations are
+first-order models with estimated inputs (they bracket the unknowns); they are not measurements.
+
+**13.1 Video bit order [verified].** The whole 28-input map equals TI's own reference wiring for the dominant panel
+format (SN65LVDS93A Fig. 15, FORMAT1: two MSBs of each colour on Y3), and the panel's lane diagram agrees
+(`tools/check_pinmaps.py` parses TI's figure from the datasheet text in `assets/documentation/sn65lvds93a.pdf`).
+
+**13.2 Discovery 3V3 rail [verified].** U20 ST1L05APU33R, 1.3 A limit (ST1L05 datasheet), feeds the whole board from
+5 V; the serializer adds about 50 mA, similar to the 4.3" panel's logic it replaces.
+
+**13.3 RGB link over the flex [simulated; tools/sim_rgb_link.py].** One line modelled as driver (Rs 20-50 ohm, edge
+1-2 ns) -> 40 mm Discovery trace (60 ohm) -> flex (90-140 ohm, 5.5 ps/mm) -> adapter trace 18-42 mm (67 ohm) -> U1
+input (4 pF); lossless transmission lines, validated against four analytic cases (matched: no ringing; Rs = 10 into
+50 ohm open: 5.50 V first peak; arrival time; 50 -> 100 ohm step: 4.40 V). Worst case over the sweep:
+
+| Flex | Overshoot above 3.3 V | False clock edges | Data settling (budget about 10 ns) | Result |
+|---|---|---|---|---|
+| 50 mm | 2.17 V | 0 | 5.8 ns | OK |
+| 80 mm | 2.34 V | 0 | 7.0 ns | OK |
+| 100 mm | 2.44 V | 0 | 7.9 ns | OK |
+| 150 mm (the original design) | 2.72 V | **2** | 9.6 ns | **FAIL** |
+
+The overshoot would be clamped by the input's ESD diodes (not modelled); the pass/fail criteria are false clock
+edges and data settling before the serializer samples (12.3 ns after launch, 2 ns setup). With R11 + C21 (100 ohm +
+22 pF to ground at CLKIN, fitted) the clock has 0 false edges and 3.4-3.8 ns settling even at 150 mm. **Changes:**
+flex default 150 -> 80 mm; R11/C21 fitted instead of DNP. Not modelled: crosstalk between the 24 parallel lines.
+
+**13.4 Panel power timing [calculated; tools/sim_power_sequence.py].** Rise T1 1.7-4.2 ms (limit 0.5-20); LVDS starts
+at most 7.4 ms after VDD (limit 50); data stops about 44.7 ms after STBYB (limit 33-50). Fall T9 depends on the
+panel's unknown input capacitance: R4 = 100 ohm tolerated only up to 83 uF, **R4 = 47 ohm tolerates 155 uF** while
+the fastest case stays at 2.2 ms (limit 0.5). **Change:** R4 100 -> 47 ohm (C23182, basic).
+
+**13.5 Flex contents.** The flex carries no conductors for U33 pins 1 and 2 (the Discovery's own backlight boost
+output, high voltage once the 4.3" panel is gone). Flex geometry audit: laid flat with copper down at both ends,
+conductor k = U33 pin k = J1 pin k; a fold or twist mirrors the order, so the checklist has an UNPOWERED continuity
+matrix (U33 pads 3, 4, 30, 38, 40 against TP4/TP7/TP8/TP6/TP19) before anything is powered with the flex connected.
+Panel side: panel lying screen-up, ribbon straight into J2: pin 1 on the right (front view, S1 p12; contacts on the
+rear face, S1 p13).
+
+**13.6 JLC assembly.** The JLC API field `assemblyComponentFlag` reads False for every part including basic resistors, so
+it carries no information. The CPL now carries the community rotation corrections for SOT-23, TSOT-23, TSSOP,
+HTSSOP and the radial can (JLCKicadTools database; advice, not JLC data), the four through-hole parts are not in the
+JLC order (hand-soldered), and `fab/ASSEMBLY_CHECK.md` lists where pin 1 / the cathode / the plus must be on each
+IC, diode, the electrolytic and both connectors, to compare with JLC's preview.
+
+**13.7 Still not verified (needs hardware or the owner).** SDRAM bandwidth at 1280 x 480; the panel ribbon's contact
+side (inferred from drawings); whether the panel terminates its LVDS pairs itself (DNP footprints R15-R19); LTDC
+clock-edge polarity; the real panel input capacitance; key-off behaviour; JLC's actual rotations for the custom FPC
+connectors; whether JLC reads the flex stiffener drawing as intended; crosstalk on the flex; the unmodelled
+parts of the backlight boost (taken from TI's reference design, not simulated).
+

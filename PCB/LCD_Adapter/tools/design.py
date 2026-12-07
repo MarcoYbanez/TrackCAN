@@ -17,7 +17,7 @@ TP = "TestPoint:TestPoint_Pad_D1.5mm"
 
 # LCSC part numbers (JLC API 2026-12-02, see design-notes section 8)
 LCSC_R = {"32.4k": "C13187", "24.9k": "C25962", "604k": "C23216", "130k": "C22795", "33.2k": "C23003",
-          "10k": "C25804", "100k": "C25803", "100R": "C22775", "1k": "C21190", "0R": "C21189"}
+          "10k": "C25804", "100k": "C25803", "100R": "C22775", "47R": "C23182", "1k": "C21190", "0R": "C21189"}
 LCSC_C = {"100n": "C14663", "10n": "C1589", "1u": "C15849", "1.5n": "C37788", "220n": "C21120", "4.7p": "C1669",
           "10u/25V": "C15850", "10u/50V": "C138687", "47u/50V": "C72523", "22p": "C1653"}
 
@@ -67,7 +67,7 @@ add("U4", "lcd_adapter:TPS22918", "TPS22918DBVR", "Package_TO_SOT_SMD:SOT-23-6",
     {"1": "3V3_BUCK", "2": "GND", "3": "PANEL_PWR_EN", "4": "LS_CT", "5": "LS_QOD", "6": "LCD_VDD"}, S, "C131941")
 C("C7", "1u", "3V3_BUCK", "GND", S)
 C("C8", "1.5n", "LS_CT", "GND", S)
-R("R4", "100R", "LS_QOD", "LCD_VDD", S)
+R("R4", "47R", "LS_QOD", "LCD_VDD", S)         # QOD: 47 ohm tolerates ~155 uF of panel capacitance (sim_power_sequence.py)
 C("C9", "10u/25V", "LCD_VDD", "GND", S)
 C("C10", "100n", "LCD_VDD", "GND", S)
 R("R5", "100k", "PANEL_PWR_EN", "GND", S)
@@ -121,8 +121,8 @@ C("C20", "10u/25V", "DISCO_3V3", "GND", S)
 R("R8", "100k", "RST_IN", "GND", S)
 R("R9", "100k", "DISCO_3V3", "BL_PWM_N", S)
 R("R10", "10k", "DISCO_3V3", "BL_FAULT_N", S)
-R("R11", "100R", "LCD_CLK", "CLK_RC", S, dnp=True)     # optional RC termination of the clock at the receiver
-C("C21", "22p", "CLK_RC", "GND", S, dnp=True)
+R("R11", "100R", "LCD_CLK", "CLK_RC", S)     # AC termination of LCD_CLK at the receiver: sim_rgb_link.py shows it removes
+C("C21", "22p", "CLK_RC", "GND", S)          # false clock edges on long flex; harmless on a short one
 for ref, net in (("TP7", "DISCO_3V3"), ("TP8", "LCD_CLK"), ("TP9", "SER_SHTDN"), ("TP10", "GND")):
     TPt(ref, net, S)
 
