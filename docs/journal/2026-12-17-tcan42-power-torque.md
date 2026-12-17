@@ -35,9 +35,12 @@ inertia + rolling + aerodynamic + grade. The tool assumes theta = 0 (flat) and v
 - **Rotating inertia.** Parts that spin up with the car take power that never reaches the road. Kinetic energy of a part is 1/2 I w^2, so a part turning at ratio
   k times wheel speed adds an equivalent mass I k^2 / r^2. This is derived by me (algebra, and the tests check it against hand numbers); the textbook "mass factor"
   form (Wong, Gillespie) is **[unverified]**: the O'Reilly page returned HTTP 403. The wheel-side inertia is added to the road side; the engine-side inertia is added
-  at the crank *after* the loss division, because the engine's own flywheel is upstream of the drivetrain. This is why a low gear (rpm rises fast) reads lower
-  on tools that ignore inertia: **[doc]** Race Technology, https://race-technology.com/wiki/index.php/AnalysisTechnical/MeasuringPowerAndTorque (search snippet only:
-  the page body did not load): "engine/drive train inertia ... power estimated in lower gears will be lower than in higher gears" and "calculated for power at the wheels, not the engine".
+  at the crank *after* the loss division, because the engine's own flywheel is upstream of the drivetrain. This is why a low gear (rpm rises fast) reads lower on tools that ignore inertia: **[verified]** Race Technology wiki,
+  "Measuring Power and Torque" (last modified 2019-01-04), https://race-technology.com/wiki/index.php/AnalysisTechnical/MeasuringPowerAndTorque (article body read from the page
+  text at offset 200000). It sums acceleration power (m a v), gradient power, aerodynamic power (1/2 rho CdA v^3) and rolling power, divides by engine speed for torque, calls acceleration "the most important input"
+  (results "quite sensitive to errors in the acceleration measurements", so the accelerometer must be zeroed), ignores gradient (valid on flat ground only), says
+  engine/drivetrain inertia makes low-gear estimates read lower (use higher gears), and that the result is power at the wheels, not the engine (gearbox, final drive and driveshaft losses not included).
+  It states day-to-day engine output varies by 5 % or more; it does not discuss wind and gives no accuracy figure for the method. Its ambient (temperature, pressure) inputs match our air density input.
 - **Drivetrain loss** is one constant fraction here. Real loss changes with gear, rpm, load, temperature and the type of differential. Typical figures quoted
   (10 to 25 %, higher for AWD) are forum rules of thumb: **[unverified]**. The owner must choose it; it is the biggest single judgement in the result.
 - **Where the gear ratio and final drive are used.** Computing power as F v / (1 - loss) needs neither. The equivalent torque form T = F r / (G eta), with G = gear x
@@ -56,7 +59,7 @@ sharp kink at 4500 rpm is under-read by 1.1 % at its tip. Real curves are smooth
 
 ### 1.4 Error sources the tool cannot see
 
-- **Wind.** Drag depends on air speed. A 5 m/s (11 mph) headwind unseen by the tool makes it read 3 % low at 100 km/h and 7 % low at 160 km/h (worked example below); a tailwind reads high.
+- **Wind** (not detectable from one log; see finding 5). Drag depends on air speed. A 5 m/s (11 mph) headwind unseen by the tool makes it read 3 % low at 100 km/h and 7 % low at 160 km/h (worked example below); a tailwind reads high.
   Do the pull in both directions and average, on a calm day.
 - **Slope.** 1 % grade is 0.098 m/s^2 and reads 3 to 5 % off. If the log has a longitudinal accelerometer, the tool compares it with d(speed)/dt (the accelerometer also feels gravity on a slope and body pitch) and
   rejects the pull above a 0.3 m/s^2 mean difference (about 3 % grade). Without that column the slope is not checked and a warning says so.
@@ -92,7 +95,7 @@ Point B: 5th gear, 160 km/h, a = 1.06 m/s^2, 4650 rpm, 130.3 kW (175 hp): inerti
 | unseen 5 m/s headwind (tool reads low) | 2.9 % | 6.8 % |
 | unseen 1 % uphill grade (tool reads low) | 3.3 % | 5.2 % |
 
-Reading it: mass, the loss assumption and the acceleration are the inputs that matter; Cd*A matters at speed, not in a low-gear pull; tyre size and gear ratio hardly move the answer
+Reading it (the tyre row assumes speed comes from an independent source such as GPS): if speed is a wheel or vehicle-speed-sensor signal, as `Dash_Engine` Speed probably is, a tyre-circumference error becomes a speed-scale error and reads like the "measured speed +1 %" row, about 1.1 to 1.6 % of power per 1 % of tyre error; the 5 % ratio gate only catches it above 5 %. Mass, the loss assumption and the acceleration are the inputs that matter; Cd*A matters at speed, not in a low-gear pull; tyre size and gear ratio hardly move the answer
 (but a >5 % error in either makes the gate refuse the run). Note the torque error equals the power error at the same rpm (T = P / w_e, rpm is measured).
 Hand check of the estimator on round numbers is in the tests (m 1000, v 20 m/s, a 2 m/s^2, loss 20 %: road 44.36 kW, crank 55.45 kW = 74.4 hp, 176.5 N*m at 3000 rpm).
 
@@ -115,7 +118,7 @@ Hand check of the estimator on round numbers is in the tests (m 1000, v 20 m/s, 
 ## 4. Verification
 
 - `python3 -I scripts/test_estimate_power_torque.py`: **134 checks**: hand-computed spot checks (road/crank power, torque, hp, inertia terms, ratio, Savitzky-Golay exact on a quadratic); recovery of a synthetic pull built by the *forward* equations (integrated at
-  1 ms, sampled at 10/20/50 Hz, DBC-resolution quantisation, three gears/with and without the gear column, with accel column, speed noise 0.03 m/s over 5 seeds); every rejection path above, each with a matching accepted case just inside the limit
+  1 ms, sampled at 10/20/50 Hz, DBC-resolution quantisation, two gears (3rd and 2nd), with and without the gear column, with accel column, speed noise 0.03 m/s over 5 seeds); every rejection path above, each with a matching accepted case just inside the limit
   (3 % ratio error, 0.1 m/s^2 accel offset); the output files, the UNCONFIRMED stamp, the CLI exit code.
 - **Stated tolerances** (worst single point of the pull, power and torque): 1.5 % without noise (the 1.1 % comes from the smoother rounding the synthetic curve's sharp kink), 3 % in 2nd gear (faster rev sweep, kink crossed within one window),
   7 % with 0.03 m/s speed noise (measured worst 5.1 %).
@@ -128,4 +131,6 @@ Hand check of the estimator on round numbers is in the tests (m 1000, v 20 m/s, 
 1. The result is insensitive to gear ratio and tyre size by construction (above); the gate protects against them instead.
 2. A bug found while writing the tests: the first version checked the speed/rpm ratio on raw samples, which called ordinary speed noise at low speed "wheelspin". It now checks the smoothed values.
 3. A wrong-looking rpm can match a different real gear (rpm x 1.5 in 3rd looked exactly like 2nd): without a gear column the tool cannot tell, and accepts a consistent run. Logging the gear (or the clutch) removes this.
-4. Needed from other tickets: throttle position, a longitudinal accelerometer (TCAN-41) and GPS speed (TCAN-40) on the log, a common time base, and an RPM source (TCAN-7). The `Dash_Engine` speed today is the dash's speed signal, whose source is not decided here.
+4. **Known limit, short wheelspin.** The ratio gate runs on speed and rpm smoothed over 0.8 s, so a burst of one or two tenths of a second can average under the 5 % limit and pass; the test covers a 2.5 s burst at 12 %. A fast raw-sample check was not added because raw speed noise at low speed made it call noise wheelspin (finding 2).
+5. **Scope not met: wind.** The ticket asks for wind to be rejected; one log cannot reveal wind. The tool only warns and the to-do says to pull in both directions on a calm day. A pair of opposite-direction pulls could be compared, not built.
+6. Needed from other tickets: throttle position, a longitudinal accelerometer (TCAN-41) and GPS speed (TCAN-40) on the log, a common time base, and an RPM source (TCAN-7). The `Dash_Engine` speed today is the dash's speed signal, whose source is not decided here.
