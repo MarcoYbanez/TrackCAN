@@ -25,6 +25,21 @@ MUTATIONS = [
     ("IMU lost-sample count off by one", H, "a->samples_lost += (uint8_t)(seq - a->last_seq - 1u);", "a->samples_lost += (uint8_t)(seq - a->last_seq);"),
     ("anchor interpolation limit off by one", "can/common/trackcan_gpsimu.h", "#define GI_IMU_ANCHOR_MAX_DIFF 60", "#define GI_IMU_ANCHOR_MAX_DIFF 61"),
     ("follow-up pairs without checking the epoch tag", H, " || u.clock_epoch != r->pending.clock_epoch", ""),
+    # TCAN-47 time model (killed by test_timesync)
+    ("estimator: rounding of the ppb division removed", H, "return (a >= 0 ? a + b / 2 : a - b / 2) / b;", "return a / b;"),
+    ("estimator: outlier gate removed", H, "if (iabs64(r) > gate) {", "if (iabs64(r) > gate + 1000000000) {"),
+    ("estimator: a step after 2 outliers instead of 3", "can/common/trackcan_gpsimu.h", "#define GI_CLK_STEP_AFTER 3u", "#define GI_CLK_STEP_AFTER 2u"),
+    ("estimator: offset gain fixed at 1/4 (no full gain after a gap)", H, "pred + r * (dx < to ? dx : to) / to", "pred + r / 4"),
+    ("time message freshness limit < instead of <=", H, "(uint32_t)age <= tb->p.tp_max_age_us", "(uint32_t)age < tb->p.tp_max_age_us"),
+    ("guard window removed after an edge", H, "if (d >= 0 && (uint32_t)d < tb->p.guard_us) {", "if (d >= 0 && (uint32_t)d < 0u) {"),
+    ("holdover loss limit >= instead of >", H, "age > tb->p.loss_us", "age >= tb->p.loss_us"),
+    ("holdover does not clear the relock streak", H, "tb->streak = 0; /* relock needs", "/* relock needs"),
+    ("receiver uses the follow-up arrival, not the sync arrival", H, "x = p.sync_rx_us - n->p.frame_delay_us;", "x = rx_us - n->p.frame_delay_us;"),
+    ("receiver frame delay added instead of subtracted", H, "x = p.sync_rx_us - n->p.frame_delay_us;", "x = p.sync_rx_us + n->p.frame_delay_us;"),
+    ("receiver ignores a new ClockEpoch", H, "if (n->epoch_known && p.clock_epoch != n->epoch) {", "if (false) {"),
+    ("receiver treats saturated uncertainty 2540 as exact", H, "p.uncertainty_us < 2540u", "true"),
+    ("sync uncertainty truncated on the wire instead of rounded up", H, "(p->uncertainty_us + 9u) / 10u", "p->uncertainty_us / 10u"),
+    ("FIFO timestamp: lost count rounds down", H, "(delta + s->expected / 2u) / s->expected", "delta / s->expected"),
     ("DBC: Roll is big-endian", "can/trackcan.dbc", "SG_ Roll : 0|16@1-", "SG_ Roll : 7|16@0-"),
     ("DBC: Lat scale 1e-6 instead of 1e-7", "can/trackcan.dbc", "SG_ Lat : 0|32@1- (0.0000001,0)", "SG_ Lat : 0|32@1- (0.000001,0)"),
 ]
@@ -60,7 +75,7 @@ def main():
                     continue
             b = os.path.join(tmp, "b")
             built = run(["cmake", "-S", work, "-B", b], tmp).returncode == 0 and run(["cmake", "--build", b], tmp).returncode == 0
-            killed = (not built) or run([os.path.join(b, "test_gpsimu")], tmp).returncode != 0
+            killed = (not built) or any(run([os.path.join(b, t)], tmp).returncode != 0 for t in ("test_gpsimu", "test_timesync"))
             if not killed and path.endswith(".dbc"):  # the C tests work on raw values: scales are checked by the independent decoder
                 os.makedirs(os.path.join(tmp, "docs"))
                 shutil.copy(os.path.join(ROOT, "docs/can-id-registry.md"), os.path.join(tmp, "docs"))
