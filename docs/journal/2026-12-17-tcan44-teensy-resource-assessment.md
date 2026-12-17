@@ -19,7 +19,7 @@ elsewhere; this note only says which pins and timer it would need.
 
 1. **Everything fits on the Teensy 4.1 with no MCU change.** Free, non-conflicting resources exist for a GNSS UART (LPUART8), a
    hardware PPS timestamp (GPT2 input capture), the IMU data-ready timestamp (same GPT2 counter) and the IMU bus (shared LPSPI3).
-   Every pin in the map below is unconnected on the Rev B socket [verified: `design.py` pin table], so the Rev B change is
+   Every *new* pin in the map below (UART 20/21, PPS 40, INT1 15, IMU CS 37, GNSS reset 22) is unconnected on the Rev B socket [verified: `design.py` pin table]; the SPI pins 26/27/39 are the existing MCP3208 nets, so the Rev B change is
    additive: **no existing net has to move.** [derived]
 2. **GNSS UART: 460800 baud recommended, 115200 is enough.** At 25 Hz, UBX-NAV-PVT + EOE + 1 Hz extras is 3,370 B/s = 29 % of
    115200 baud, 7 % of 460800 (arithmetic in 4.1). The receiver's default 38400 baud and NMEA output are not enough. [derived]
@@ -66,7 +66,7 @@ pinout card (`pjrc-teensy41-pinout-card-front-rev4.pdf`), which differ from Zeph
 | ground | | | | both | GPS J1 pin 1 (and J5 pin 1); CN1 pins 11 and 13 | |
 
 Rev B pins already used (so excluded): 0/1 console (LPUART6), 2-12 and 24 lamp inputs OPT1-12, 26/27/38/39 MCP3208 on
-LPSPI3, 30/31 CAN (FlexCAN3), 13 the SD status LED (on the Teensy, not on the socket) [verified, section 2]. **Free on the Rev B
+LPSPI3, 30/31 CAN (FlexCAN3), 13 is unconnected on Rev B (socket pad 14) and drives the Teensy's on-board LED, which the SD logger uses [verified, section 2]. **Free on the Rev B
 socket:** 14-23, 25, 28, 29, 32-37, 40, 41.
 
 **Alternatives** (each is also free on Rev B):
@@ -106,11 +106,10 @@ socket:** 14-23, 25, 28, 29, 32-37, 40, 41.
   VDDIO = VDD) (6.2).
 - Q4. Is a Rev B change for the lamp pins acceptable if a separate IMU bus is wanted? (Not recommended: sharing LPSPI3 works, 4.3.)
 - Q5. Should GNSS RESET (pin 22) be wired, or left out to save a pin and a header position?
-- Q6. Which silicon revision is the Teensy (before or after July 2021: the pinout card says MIMXRT1062DVJ6B; the Zephyr board doc says DVJ6A)? It
+- Q6. Which silicon revision is the Teensy (before or after July 2021; the TCAN-43 index row for the pinout card says MIMXRT1062DVJ6B after July 2021 [doc: index]; the Zephyr board doc says DVJ6A [verified: `boards-pjrc-teensy4-doc-index.rst`])? It
   selects errata rev A or B (`nxp-imxrt1060-errata-rev-A-rev13.pdf` / `-rev-B-rev11.pdf`).
 - Q7. Are vendor PDFs in the public repo acceptable (TCAN-43 question, repeated because it blocks this PR's sources)?
-- Q8. Coordination with TCAN-47: GPT2 and its two capture pins are claimed here for PPS and IMU INT1. Is a CAN time-sync design that
-  needs a different timestamp source acceptable? (Both would share one 32-bit counter.)
+- Q8. Coordination with TCAN-47: GPT2 and its two capture pins are claimed here for PPS and IMU INT1. **Real conflict:** the SoC `gpt2` node has no `status` property, so it is enabled by default; as soon as anyone sets `CONFIG_COUNTER=y` (for example TCAN-47), `counter_mcux_gpt` claims GPT2 and IRQ 101. Recommend `&gpt2 { status = "disabled"; };` in the overlay once the custom capture code exists, and that TCAN-47 uses the same captured counter (one 32-bit counter wraps in 28.6 s at 150 MHz, 57.3 s at 75 MHz, 179 s at 24 MHz [derived: 2^32 / f]) rather than its own timer.
 
 ---
 
@@ -154,7 +153,7 @@ socket:** 14-23, 25, 28, 29, 32-37, 40, 41.
 
 - Receiver: NEO-M9N-00B, one UART, baud 4800 to 921600, Tx accuracy -1/+1 %, Rx tolerance -2.5/+2.5 % [verified: `ublox-neo-m9n-00b-datasheet-UBX-19014285-R08.pdf` p.12, section 5.1]. Default UART: 38400 baud, 8N1, NMEA GGA/GLL/GSA/GSV/RMC/VTG/TXT output (no UBX) [verified: same file, Table 19, p.15]; the datasheet warns the baud rate must suit the navigation rate (p.15).
 - Max navigation update rate: PVT 25 Hz for every constellation combination listed [verified: same file p.4]. Measurement period minimum 25 ms in CFG-RATE-MEAS, default 1000 ms, baud default 38400 [verified: `ublox-m9-spg-4.04-interface-description-UBX-21022436-R02.pdf` p.223 and p.254]. (Firmware shipped: SPG 4.04 per the datasheet; confirm with UBX-MON-VER [doc, index].)
-- Zephyr: `lpuart8` pins 20/21, clock "PLL3 80 M" selected in `soc/nxp/imxrt/imxrt10xx/soc.c` (`CLOCK_SetMux(kCLOCK_UartMux, 0)`) [verified]; async API needs `CONFIG_UART_ASYNC_API` and the node having `dmas`, which every `lpuart` node has in `nxp_rt10xx.dtsi` (lpuart8: `<&edma0 15 72>, <&edma0 16 73>`; DMA sources 72/73 = LPUART8 TX/RX in RM p.53) [verified]. `edma0` is enabled by `teensy40.dts` [verified].
+- Zephyr: `lpuart8` pins 20/21, clock "PLL3 80 M" per the code comment at `CLOCK_SetMux(kCLOCK_UartMux, 0)` in `soc/nxp/imxrt/imxrt10xx/soc.c`; the UART divider line was not read [doc: code comment]; async API needs `CONFIG_UART_ASYNC_API` and the node having `dmas`, which every `lpuart` node has in `nxp_rt10xx.dtsi` (lpuart8: `<&edma0 15 72>, <&edma0 16 73>`; DMA sources 72/73 = LPUART8 TX/RX in RM p.53) [verified]. `edma0` is enabled by `teensy40.dts` [verified].
 - Baud accuracy: with an 80 MHz source, 460800 and 921600 are not exact divisions of 80 MHz (80e6 / 460800 = 173.6; /921600 = 86.8). The LPUART has a configurable oversampling ratio, so the achievable error is small, but **check the resulting baud error on the scope against the receiver's +-1 % Tx limit** [unverified]. 115200 has the same caveat (80e6 / 115200 = 694.4).
 
 **Byte rate (UBX framing = 2 sync + class + id + 2 length + payload + 2 checksum = payload + 8 bytes).** Payload lengths are the "structure" lines of the interface description: NAV-PVT 92 (p.141), TIM-TP 16 (p.163), NAV-STATUS 16 (p.149), NAV-EOE 4 (p.137), NAV-DOP 18, NAV-TIMEUTC 20 (p.155), NAV-SAT 8 + 12 per satellite (`UBX-21022436-R02.pdf`) [verified].
@@ -209,7 +208,7 @@ GPT1 is the Zephyr hardware-timer node (`gpt_hw_timer`, disabled by default; the
 | Source | GPT2 hardware capture | GPIO interrupt + counter read |
 |---|---|---|
 | Receiver time-pulse accuracy | RMS 30 ns, 99 % 60 ns [verified: datasheet R08 p.4]; quantisation error `qErr` is sent in TIM-TP [verified: interface description p.163] | same |
-| Timer resolution | 1 / 150 MHz = 6.7 ns if clocked from IPG (IPG = 600 MHz / 4 from `arm-podf` 2 and `ipg-podf` 4 in `nxp_rt1060.dtsi`; the RM shows IPG_CLK_ROOT 150 MHz in run mode, p.1025) [derived/verified]; 41.7 ns at 24 MHz | 1.7 ns at the 600 MHz core clock |
+| Timer resolution | GPT clock source is chosen in GPT_CR[CLKSRC]: the peripheral clock `ipg_clk`, the high-frequency clock `ipg_clk_highfreq` (driven by IPG_PERCLK, or by an anatop 1 MHz clock if IOMUXC_GPR5 bit 29 is set), the 24 MHz oscillator, or the external clock (RM Table 52-3, p.3017; GPR5 p.339) [verified]. IPG_CLK_ROOT is 150 MHz and PERCLK_CLK_ROOT 75 MHz in run mode (RM p.1025) [verified]; the Zephyr dtsi for IPG gives 600 MHz / 4 = 150 MHz (`ipg-podf` 4 in `nxp_rt1060.dtsi`) [derived]. Which of those the peripheral-clock option actually runs at was **not confirmed** in the CCM chapter: 6.7 ns (150 MHz) or 13.3 ns (75 MHz) or 41.7 ns (24 MHz) [unverified]. The Zephyr `gpt2` node states `gptfreq = 25 MHz` (`nxp_rt10xx.dtsi`), which matches none of these: custom capture code must read the real frequency, not that property. 32-bit wrap: 28.6 s / 57.3 s / 179 s respectively [derived] | 1.7 ns at the 600 MHz core clock |
 | Input synchroniser | about 1 to 2 timer clocks [unverified: RM not searched for the figure] | about 2 to 3 GPIO sync cycles [unverified] |
 | Interrupt entry and dispatch | none for the timestamp: the hardware latches it; the ISR only has to read the value before the next edge (up to 1 s later for PPS) | Cortex-M7 exception entry of about 12 core cycles (20 ns) [unverified: ARM manual not archived]; the Zephyr GPIO port ISR (one of two combined interrupts per port: `gpio1` IRQ 80 for pins 0-15, 81 for 16-31, RM p.48) loops over the pending pins, then the callback: a few hundred cycles, about 0.3 to 1 us [unverified estimate] |
 | Blocking by other interrupts | none for the timestamp | **dominant and unbounded in the analysis**: FlexCAN3 (priority 0), USDHC1 (0), LPUART (0), GPIO (0), GPT2 (0), eDMA (0), USB (1), LPSPI (3) all sit at or above the same level in `nxp_rt10xx.dtsi` [verified]; equal-priority interrupts do not preempt each other, so the PPS callback waits for the longest of them, and for every `irq_lock` / `k_spin_lock` section (`can/datalogger.c` uses `k_spin_lock` for shared state). Order of 10 to 100 us in the worst case [unverified: depends on the longest ISR, to be measured] |
@@ -228,15 +227,16 @@ INT1 can carry data-ready (`UI_DRDY_INT1_EN`) or FIFO-threshold (`FIFO_THS_INT1_
 |---|---|---|---|
 | LPSPI3 ("SPI1") | 26, 27, 38, 39 | `pinmux_lpspi3` | used by MCP3208 (shareable) |
 | LPSPI4 ("SPI") | 10 (CS), 11 (MOSI), 12 (MISO), 13 (SCK) | `pinmux_lpspi4` | **blocked**: 10 = OPT9, 11 = OPT10, 12 = OPT11 (lamps), 13 = the LED |
-| LPSPI1 ("SPI2") | on the bottom pads (43-45 area) | no pinctrl group in the Teensy board file | not reachable: the Rev B footprint has no bottom pads |
-| LPSPI2 | | no pinctrl group | not reachable |
+| LPSPI1 ("SPI2" on the PJRC card, pins 43-45) | PJRC card shows them on the bottom pads (43-45) | no pinctrl group in the Teensy board file | the Rev B footprint has no bottom pads, so not reachable on Rev B [verified: footprint] |
+| LPSPI2 | **MISSING**: no Teensy 4.1 pin is documented for it in the references read | no pinctrl group | unknown |
 
-[verified: `teensy4-pinctrl.dtsi`; `design.py` OPT_PINS; the lpspi instances in `nxp_rt10xx.dtsi` at lines 496-540. The mapping of LPSPI1/2 to Teensy pins is MISSING from the Zephyr board doc.] A separate IMU bus therefore needs Rev B to move three lamp inputs. **Recommendation: share LPSPI3.**
+[verified: `teensy4-pinctrl.dtsi`; `design.py` OPT_PINS; the lpspi instances in `nxp_rt10xx.dtsi` at lines 496-540. The mapping of LPSPI2 to any Teensy pin is MISSING from the references read.] A separate IMU bus therefore needs Rev B to move three lamp inputs. **Recommendation: share LPSPI3.**
 
 **Compatibility.**
 - Modes: ICM-42688-P SPI mode 0 and mode 3 (`SPI_MODE` bit, default 0 = "Mode 0 and Mode 3", DS-000347 PDF p.64); MCP3208 modes 0,0 and 1,1 (`microchip-mcp3204-3208-DS21298E.pdf` p.1). The firmware uses mode 0 for the ADC; the IMU uses mode 0 too. Same mode means no SCK polarity change between devices. [verified]
 - Clock: IMU up to 24 MHz (DS-000347 Table 6, p.16; "fSPC 24 MHz"); MCP3208 fCLK 2 MHz at 5 V and **1.0 MHz at 2.7 V, nothing stated for 3.3 V** (DS21298E p.3); keep the existing 1 MHz. Zephyr sets a per-device clock in each `spi_dt_spec`, so the two run at their own rates on one bus. The LPSPI input clock in this tree is "USB1 PFD0, divider 1" (`soc.c`); the resulting rate is [unverified]. Start the IMU at 8 MHz and raise it only after a scope check on the real board (shared MISO/SCK trace length unknown).
 - Chip-select isolation: separate GPIO chip selects (`cs-gpios` list, one per device). Shared MISO is safe only if each device releases it fast: MCP3208 "CS rise to output disable" tDIS 100 ns max (DS21298E p.3); IMU SDO output disable 28 ns max (DS-000347 Table 6, p.16). Keep at least 100 ns between one CS rising and the next falling (the overlay already uses 100 ns CS setup/hold delays for the ADC). [verified/derived]
+- **Shared-bus isolation on the IMU (bus-sharing hazard).** While the MCP3208 is selected, the IMU sees SCLK and MOSI toggle with its own CS high. On the ICM-42688-P those two pins are the same pads as the I2C/I3C SCL and SDA (CN1 pins 16 and 18; datasheet pin table p.14-15 [doc: lines 898-902]); the device always starts in SPI mode ("Upon bootup the device comes up in SPI mode", section 12.3, PDF p.58) and the datasheet gives an I2C/I3C-versus-SPI driver table there (SPI driver settings: `I3C_EN` = 1, `SPI_SLEW_RATE` = 5, `I3C_BUS_MODE` = 0, `DRIVE_CONFIG` register). **The datasheet does not mention bus sharing or say what the device does with clock edges while CS is high: that is MISSING.** It does provide a switch: `INTF_CONFIG0` bits 1:0 `UI_SIFS_CFG` = `10` disable SPI, **`11` disable I2C** (section 14.34, PDF p.75) [verified]. Firmware requirement (derived, the conservative reading): after reset and the WHO_AM_I check, write `UI_SIFS_CFG` = `11` so that the I2C/I3C decoder is off for the rest of the run, and confirm on the bench that ADC traffic never corrupts an IMU FIFO read (count FIFO_LOST_PKT_CNT and compare packet headers). If that shows any corruption the fallback is a separate IMU bus (Q4).
 - Locking: Zephyr's SPI context lock is a `struct k_sem` (`drivers/spi/spi_context.h` lines 34-46, `k_sem_take(&ctx->lock, K_FOREVER)` line 137) [verified]. A semaphore has **no priority inheritance**, so a low-priority thread holding the bus can delay a high-priority one by its whole transfer. Rule: one thread owns LPSPI3 and issues both ADC and IMU transfers in order, or all users run at the same priority.
 
 **Bandwidth arithmetic.**
@@ -251,7 +251,7 @@ INT1 can carry data-ready (`UI_DRDY_INT1_EN`) or FIFO-threshold (`FIFO_THS_INT1_
 
 ### 4.4 IMU data-ready and GPS control pins
 
-- IMU INT1: pin 15, GPT2 capture 1. Polarity default active low, drive default **open drain**, mode pulsed (INT_CONFIG, DS-000347 section 14.3, PDF p.65: all three bits reset to 0) [verified]. The EVB's R10/R11 footprints are not populated (index) [doc], so **nothing pulls INT1 up**: either set INT1 push-pull and active high in firmware, or add a pull-up (Rev B change 3). Also, per DS-000347 section 12.6 (p.59), INT_ASYNC_RESET (INT_CONFIG1 bit 4) must be cleared to 0 from its default 1 for INT1/INT2 to work. [verified]
+- IMU INT1: pin 15, GPT2 capture 1. Polarity default active low, drive default **open drain**, mode pulsed (INT_CONFIG, DS-000347 section 14.3, PDF p.65: all three bits reset to 0) [verified]. The EVB's R10/R11 footprints are not populated (index) [doc], so **nothing pulls INT1 up**: either set INT1 push-pull and active high in firmware, or add a pull-up (Rev B change 3). Also, per DS-000347 section 12.6 (p.59), INT_ASYNC_RESET (INT_CONFIG1 bit 4) must be cleared to 0 from its default 1 for INT1/INT2 to work. [verified] Bring-up order for the shared bus: reset, WHO_AM_I over SPI, `UI_SIFS_CFG` = 11 (disable I2C, section 4.3), clear INT_ASYNC_RESET, set INT1 polarity/drive, enable the data-ready or FIFO source.
 - IMU INT2/FSYNC (CN1 pins 5 and 6, joined) is not used; the EVB routes CLKIN on the same net [doc: index]. A 32 kHz CLKIN would fix the ODR error (+-50 ppm, p.24) but the EVB path for it is not documented here: MISSING.
 - GPS-17285 PPS (JP15 pin 4): 3.3 V push-pull, default 1 Hz, TIMEPULSE has 4 mA drive (datasheet R08 p.11 note 11 [verified]); it also drives the on-board PPS LED through 1 kohm [doc: index/hookup guide].
 - GPS-17285 RST (JP15 pin 3) and SAFEBOOT (pin 2), INT/EXTINT (pin 1) are pads [verified: Eagle `.sch` net list, section 7]. RST is a reset input (open-drain use only: drive low or release). The receiver has a backup battery on the board (V_BCKP) [doc]; that is outside this scope.
@@ -261,6 +261,24 @@ INT1 can carry data-ready (`UI_DRDY_INT1_EN`) or FIFO-threshold (`FIFO_THS_INT1_
 - eDMA: 32 channels, 128 request slots (`dma-channels = <32>`, `dma-requests = <128>` in `nxp_rt10xx.dtsi`), enabled by `teensy40.dts` [verified]. LPUART channels are fixed by the devicetree: LPUART8 = ch 15 (TX) / 16 (RX); LPUART3 = 5/6; LPUART7 = 13/14; LPUART5 = 9/10; LPUART2 = 3/4 [verified: dtsi lines `dmas`]. **Used today: none.** **Proposed:** GNSS RX on channel 16, TX on channel 15 (or TX interrupt-driven, since only a few configuration frames go out). Optional LPSPI3 DMA: RM slots 15 (RX) and 16 (TX) [verified: RM p.53], channels to be chosen free of 3-16 (for example 17 and 18) in an overlay `dmas` property (does not exist yet).
 - Interrupt priorities in the SoC file (second cell, all `<irq prio>`): GPIO1-5 0, LPUART1-8 0, FlexCAN1/2 0 (FlexCAN3 IRQ 154, 0), USDHC1 0, GPT2 0, eDMA 0, USB1 1, LPSPI1-4 3 [verified: `nxp_rt10xx.dtsi`]. The number of implemented NVIC priority bits on the RT1062 is [unverified] (not found in the RM text). Equal priority means no preemption between GPIO/UART/CAN/SD/DMA interrupt handlers, and the SPI interrupts (3) are below all of them. Recommendation: keep the capture ISR minimal (read the capture register, push to a lock-free ring, return). Because GPT2, CAN, SD, UART and GPIO all sit at priority 0 in the SoC file, a GPT2 interrupt can only be ranked above them by moving the others to 1 or 2 with an overlay `interrupts` priority edit (not done here). With hardware capture this is not needed for the timestamp itself; it only bounds how long the value waits to be read (up to 1 s for PPS, one sample period for INT1).
 - FlexCAN3 is on controller interrupt 154 and uses message buffers with the driver's ISR (no eDMA) [derived: `can_mcux_flexcan.c`, mailbox macros lines 1501-1529; the file contains the string "dma" in other contexts, not read in full].
+
+### 4.6 CPU and RAM budget per stream (estimates; the benchmark replaces them)
+
+Event counts come from the arithmetic above. **The microseconds per event are assumptions, not measurements** (no board time was available): each is a plausible
+order of magnitude for a small Zephyr ISR or driver call at 600 MHz, and the CPU figure is events/s x assumed us / 1,000,000. All rows [derived] from the event counts,
+[unverified] for the per-event cost. RAM is static buffers plus stacks from the sources above (unmeasured; the existing 32 KB queue and 16 KB SD buffer are from `sd_logger.c`).
+
+| Stream | Events per second | Assumed us per event | CPU at 600 MHz | RAM |
+|---|---|---|---|---|
+| GNSS (UBX, DMA RX) | about 40 DMA/idle callbacks (25 PVT + EOE share the same frame boundary, plus 1 Hz messages) | 20 (callback, 100-byte checksum, queue put) | 0.08 % | about 7 KB (1 KB DMA, 4 KB queue, 2 KB stack) |
+| IMU (shared SPI, INT1 capture) | 1,000 capture ISRs + 125 bursts x 9 FIFO refill IRQs = 1,125 SPI IRQs, so about 2,125 IRQs; 125 burst calls | 2 per ISR, 40 per burst call (driver, thread, copy of 129 bytes) | 0.2 % + 0.23 % + 0.5 % = about 0.9 % | about 16 KB (2.1 KB read buffer, 12 KB queue, 2 KB stack) |
+| MCP3208 (8 ch x 100 Hz) | 800 transactions, 800 SPI IRQs | 20 (3-byte transfer, one ISR, wake-up) | 1.6 % (16 % at 8 x 1 kHz) | about 3 KB (stack, buffers) |
+| CAN (RX, worst case 4,000 frames/s) | 4,000 FlexCAN RX ISRs + 4,000 logger-queue puts + 200 CAN-thread wakes | 5 (ISR + message queue) + 3 (tap) | about 3 % | existing: 2 KB stack plus the driver's message queue (depth not read) |
+| SD logging (CSV) | about 5,100 text lines/s (4,000 CAN + 1,000 IMU + 25 GNSS + ADC) to the 16 KB buffer; about 10 card writes/s; USDHC1 IRQs per write unknown | 5 per line formatted | about 2.6 % plus the write calls (unknown) | about 52 KB (32 KB queue, 16 KB buffer, 4 KB stack), existing |
+| **Total** | | | **about 8 % of one core** [derived from assumed costs] | **about 80 KB** of 1,024 KB |
+
+The point of the benchmark (section 8) is to replace each assumed cost with a measured one and to look at the worst case, not the average: the SD driver may hold the CPU or a spinlock
+for much longer than any figure above, and all of these interrupts share priority 0 (4.5).
 
 ---
 
