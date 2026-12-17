@@ -1,0 +1,25 @@
+# Car constants for scripts/estimate_power_torque.py (TCAN-42).
+#
+# EVERY VALUE BELOW IS UNCONFIRMED. The round numbers are PLACEHOLDERS so the file parses; they are guesses, not facts about this car.
+# The gear ratios are EMPTY on purpose: the tool refuses to run until they are filled in from the service manual
+# (no primary source for the 2002 WRX ratios was found, see the journal). Set confirmed = true only when EVERY value has been
+# measured or read from a source you can name. While it is false, the tool prints a loud warning and stamps the plot and the results.
+
+[car]
+confirmed = false
+
+mass_kg = 1500.0                # UNCONFIRMED placeholder. Car + driver + fuel + anything on board, as weighed on the day of the pull.
+cda_m2 = 0.70                   # UNCONFIRMED placeholder. Drag coefficient x frontal area (Cd*A). Unknown for this car; the largest error at speed.
+crr = 0.012                     # UNCONFIRMED placeholder. Rolling resistance coefficient, dimensionless; depends on tyre, pressure, road.
+drivetrain_loss = 0.18          # UNCONFIRMED placeholder. Fraction of crank power lost before the road (0.18 = 18 %). One constant for all rpm.
+tyre_circumference_m = 2.0      # UNCONFIRMED placeholder. Loaded rolling circumference in metres (measure by rolling the car one wheel turn).
+final_drive = 4.0               # UNCONFIRMED placeholder. Rear/front differential ratio (not a WRX figure).
+wheel_inertia_kgm2 = 3.0        # UNCONFIRMED placeholder. Total rotating inertia of wheels, tyres, brakes, axles, referred to the wheel.
+engine_inertia_kgm2 = 0.20      # UNCONFIRMED placeholder. Engine + flywheel + clutch, referred to engine speed.
+air_density_kg_m3 = 1.20        # UNCONFIRMED placeholder. About 1.225 at sea level, 15 C; lower when hot or high.
+
+[gears]
+# Gearbox ratios, 1st gear first, e.g. ratios = [a, b, c, d, e]. EMPTY ON PURPOSE: fill in from the service manual.
+ratios = []
+
+# [limits]   # optional overrides of the validity gates; see LIMITS in the script for the names and defaults
