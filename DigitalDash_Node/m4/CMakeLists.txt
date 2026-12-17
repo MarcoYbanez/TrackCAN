@@ -10,6 +10,8 @@ endif()
 
 target_sources(app PRIVATE
     src/main.c
+    src/dash_capture.c
+    ../shared/dash_pulse.c
     ../shared/dash_shared.c
     ../shared/dash_sim.c
     ../shared/dash_health.c

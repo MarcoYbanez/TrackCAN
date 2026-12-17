@@ -286,9 +286,10 @@ static void show_snapshot(const dash_snapshot_t *s)
     int32_t fuel = (int32_t)(d->fuel_level_pct_x10 / 10u);
 
     /* RPM and speed are drawn only when the M4 says they are a real measurement
-     * (DASH_EXTRA_ENGINE). Without a source the bars stay empty and the speed shows "--", never a 0
+     * (DASH_EXTRA_ENGINE for rpm, DASH_EXTRA_SPEED for speed). Without a source the bars stay empty and the speed shows "--", never a 0
      * that looks like a stopped car. */
     bool engine = (s->extra_valid & DASH_EXTRA_ENGINE) != 0;
+    bool speed_ok = (s->extra_valid & DASH_EXTRA_SPEED) != 0;
 
     if (dash_bar_set_lit((uint32_t *)l_main_buf.data, l_main_buf.header.stride / 4u, &dash_main_bar,
                          &l_main_lit, engine ? dash_main_lit(s->rpm, &l_cfg) : 0)) {
@@ -310,7 +311,7 @@ static void show_snapshot(const dash_snapshot_t *s)
         lv_obj_remove_flag(l_top_canvas, LV_OBJ_FLAG_HIDDEN);
     }
 
-    if (engine) {
+    if (speed_ok) {
         lv_label_set_text_fmt(ui_MPH_Label, "%u",
                               (unsigned)(dash_kmh_x100_to_mph_x10(s->speed_kmh_x100) / 10u));
     } else {
