@@ -251,6 +251,8 @@ def rejections():
     rejects(to_rows(short), "too short: 3.0 s")
     slow = forward_pull(gear=5, t_end=4.5)  # 5th gear: 2500 to 3030 rpm in 4.5 s
     rejects(to_rows(slow, gear=5), "rev range too small")
+    # --- acceleration fades toward top speed (5th gear, 40 s): not a clean full-load pull
+    rejects(to_rows(forward_pull(gear=5, t_end=40), gear=5), "not a clean full-load pull")
     # --- noise
     rejects(to_rows(pull, noise=0.4, seed=3), "too noisy")
     # --- stale / lost data
