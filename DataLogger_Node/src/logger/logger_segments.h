@@ -123,4 +123,57 @@ void seg_mode_toggle(seg_mode_ctl_t *m, uint32_t now_ms);
 /* Returns true once, when the manual mode ended by itself because manual_max_ms has passed. */
 bool seg_mode_tick(seg_mode_ctl_t *m, uint32_t now_ms);
 
+/*******************************************************
+ * TCAN-51: epoch-aware daily thinning and thinning of the GPS/IMU records. See docs/log-format-gpsimu.md section 6.
+ *******************************************************/
+
+/* Frames that belong together share a sequence counter: a GNSS epoch (0x510 to 0x514, NavSeq), an IMU sample (0x520 and 0x521, ImuSeq) and a time
+ * sync pair (0x500 and 0x501, SyncSeq). The daily rule decides ONCE per sequence number, on the first frame of it that arrives, and then keeps or
+ * drops every frame of that number alike, so a kept epoch is whole and a dropped one is wholly gone. */
+typedef enum
+{
+	SEG_GRP_SYNC = 0,
+	SEG_GRP_GNSS,
+	SEG_GRP_IMU,
+	SEG_GRP_COUNT,
+	SEG_GRP_NONE = -1,
+} seg_group_t;
+
+typedef struct
+{
+	bool have[2];		 /* the current and the previous sequence number are known */
+	uint8_t seq[2];		 /* [0] current, [1] previous: a reordered frame of the previous epoch gets that epoch's decision */
+	bool keep[2];
+	bool kept_once;
+	uint32_t last_kept_ms; /* first-frame time of the last kept epoch */
+} seg_group_state_t;
+
+typedef struct
+{
+	seg_group_state_t g[2][SEG_GRP_COUNT]; /* [direction][group] */
+} seg_gdecim_t;
+
+/* The group of an identifier, or SEG_GRP_NONE. */
+seg_group_t seg_group_of(uint32_t id);
+/* Byte of the data that holds the group's sequence counter for this identifier. */
+unsigned seg_group_seq_byte(uint32_t id);
+/* Daily interval of a group: 0 = keep every epoch. */
+uint32_t seg_group_interval_ms(seg_group_t g);
+void seg_gdecim_init(seg_gdecim_t *d);
+/* The daily decision for a frame of the groups above (data must hold the sequence byte, so dlc 8). Other identifiers, and a frame too short to carry
+ * the counter, are decided by seg_decim_keep with seg_daily_interval_ms, exactly as before. */
+bool seg_daily_keep_frame(seg_decim_t *plain, seg_gdecim_t *groups, bool tx, uint32_t id, uint8_t dlc, const uint8_t data[8], uint32_t now_ms);
+
+/* Daily interval for a GPS/IMU record type (LR_*): 0 = keep every one, SEG_REC_NEVER = not written in the daily log (raw IMU). */
+#define SEG_REC_NEVER 0xFFFFFFFFu
+uint32_t seg_daily_rec_interval_ms(unsigned type);
+typedef struct
+{
+	uint32_t last_ms[8];
+	uint8_t seen;
+} seg_rec_decim_t;
+void seg_rec_decim_init(seg_rec_decim_t *d);
+/* True when a record of this type is kept in the daily log. Header, time, marker, calibration and health records are always kept. */
+bool seg_rec_keep(seg_rec_decim_t *d, unsigned type, uint32_t now_ms);
+
 #endif /* LOGGER_SEGMENTS_H */

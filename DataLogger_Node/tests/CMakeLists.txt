@@ -50,3 +50,14 @@ target_link_libraries(test_logger_gpsimu PRIVATE trackcan_gpsimu logger_segments
 target_compile_options(test_logger_gpsimu PRIVATE -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=undefined)
 target_link_options(test_logger_gpsimu PRIVATE -fsanitize=address,undefined)
 add_test(NAME logger_gpsimu COMMAND test_logger_gpsimu)
+
+# GPS/IMU log records, epoch-aware daily thinning (TCAN-51). Host only.
+add_library(logger_records STATIC ${CMAKE_CURRENT_LIST_DIR}/../src/logger/logger_records.c)
+target_include_directories(logger_records PUBLIC ${CMAKE_CURRENT_LIST_DIR}/../src/logger)
+target_link_libraries(logger_records PUBLIC trackcan_gpsimu)
+target_compile_options(logger_records PRIVATE -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=undefined)
+add_executable(test_logger_records test_logger_records.c)
+target_link_libraries(test_logger_records PRIVATE logger_records trackcan_gpsimu logger_segments logger_core)
+target_compile_options(test_logger_records PRIVATE -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=undefined)
+target_link_options(test_logger_records PRIVATE -fsanitize=address,undefined)
+add_test(NAME logger_records COMMAND test_logger_records)
