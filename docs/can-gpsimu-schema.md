@@ -92,7 +92,7 @@ One navigation solution = five frames with the same `NavSeq`. **0x514 is sent la
 
 ## 4. IMU (0x520 to 0x523)
 
-Processed, calibrated samples in the **vehicle frame**. Axes are PROVISIONAL until GPSIMU-06 fixes the frame and the mounting: X forward, Y left, Z up, right-handed, so a positive rotation about Z is a left turn. Gravity is not removed: a level, stationary car reads about +1.000 g on Z. `CalApplied` says whether a calibration was applied; `CalVersion` and `MountId` in 0x5E0 say which.
+Processed, calibrated samples in the **vehicle frame**. Axes are PROVISIONAL until GPSIMU-06 fixes the frame and the mounting (proposal, math and owner questions: `docs/journal/2026-12-17-tcan48-imu-calibration.md`): X forward, Y left, Z up, right-handed, so a positive rotation about Z is a left turn. Gravity is not removed: a level, stationary car reads about +1.000 g on Z. `CalApplied` says whether a calibration was applied; `CalVersion` and `MountId` in 0x5E0 say which.
 
 | ID | Message | Bytes | Signals |
 |---|---|---|---|
