@@ -14,7 +14,7 @@ set(TRACKCAN_CORE_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/common/trackcan_core.c
 )
 # GPS/IMU schema helpers (TCAN-50). Host-only for now: no firmware build compiles them yet.
-set(TRACKCAN_GPSIMU_SOURCES ${CMAKE_CURRENT_LIST_DIR}/common/trackcan_gpsimu.c)
+set(TRACKCAN_GPSIMU_SOURCES ${CMAKE_CURRENT_LIST_DIR}/common/trackcan_gpsimu.c ${CMAKE_CURRENT_LIST_DIR}/common/trackcan_imucal.c)
 # Dash logic is hardware-independent, so it is built and tested on the host too.
 set(TRACKCAN_DASH_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/dash.c
@@ -29,6 +29,7 @@ set(TRACKCAN_INCLUDE_DIRS
 add_library(trackcan STATIC ${TRACKCAN_CORE_SOURCES} ${TRACKCAN_DASH_SOURCES} ${TRACKCAN_GPSIMU_SOURCES})
 target_include_directories(trackcan PUBLIC ${TRACKCAN_INCLUDE_DIRS})
 target_compile_options(trackcan PRIVATE -Wall -Wextra)
+target_link_libraries(trackcan PUBLIC m) # IMU calibration (TCAN-48) uses sqrtf, atan2f
 
 enable_testing()
 add_executable(test_trackcan tests/test_trackcan.c)
@@ -46,3 +47,9 @@ add_executable(test_timesync tests/test_timesync.c)
 target_link_libraries(test_timesync PRIVATE trackcan)
 target_compile_options(test_timesync PRIVATE -Wall -Wextra)
 add_test(NAME timesync COMMAND test_timesync)
+
+# TCAN-48 IMU calibration math (apply, mount rotation, bias estimator, record CRC)
+add_executable(test_imucal tests/test_imucal.c)
+target_link_libraries(test_imucal PRIVATE trackcan)
+target_compile_options(test_imucal PRIVATE -Wall -Wextra)
+add_test(NAME imucal COMMAND test_imucal)

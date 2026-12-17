@@ -11,6 +11,8 @@ Claude the results so they go into `docs/journal/`.
   only you know (ECU, sensor, tune). Items are ordered **safest first**: do the bench
   measurements before anything is connected to the ECU.
 
+- [imu-calibration-todo.md](imu-calibration-todo.md): mount the IMU, level and forward-event calibration, verify (TCAN-48).
+
 Rules for this folder:
 
 - Part numbers and measurements only. No addresses, payment details or invoice scans
