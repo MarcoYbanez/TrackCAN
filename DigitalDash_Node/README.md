@@ -76,7 +76,7 @@ See `docs/user-todo/dash-todo.md` for the bench test.
 **Three M4 images** (`scripts/dash_build_flash.sh build|all live|loopback|demo`, live is the default):
 
 - `live`: the M4 runs the real FDCAN controller (FDCAN1, classic CAN, 500 kbit/s) and publishes only what it received.
-  Speed, RPM, boost, battery, AFR and gear have no source yet, so they show `--` (the snapshot carries a validity bit for each).
+  RPM and speed come from timer input capture on the M4 (TCAN-7, `shared/dash_pulse.c`, `m4/src/dash_capture.c`, TIM1 CH1 on D5 and TIM15 CH2 on D6, host tested only); they show `--` with no pulses, a lost signal or unset speed constants. Boost, battery, AFR and gear have no source yet, so they show `--` (the snapshot carries a validity bit for each). See `docs/journal/2026-12-17-tcan7-rpm-speed.md`.
   With nothing on the bus the controller goes error-passive (the CAN lamp turns red) and the ethanol alert comes on 2 s after start.
 - `loopback`: bench, no wiring. The controller runs in internal loopback and simulated DataLogger and Ethanol Nodes send real
   TrackCAN frames through it. The data is simulated, so the DEMO marker is shown.
