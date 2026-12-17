@@ -3420,7 +3420,7 @@
 				)
 			)
 		)
-		(property "Value" "10uF 25V"
+		(property "Value" "10uF 50V"
 			(at 285.115 55.88 0)
 			(effects
 				(font

@@ -57,6 +57,14 @@ CUSTOM = {
               ("5", "A3", "passive"), ("6", "K3", "passive"), ("7", "A4", "passive"), ("8", "K4", "passive")],
         right=[("16", "C1", "passive"), ("15", "E1", "passive"), ("14", "C2", "passive"), ("13", "E2", "passive"),
                ("12", "C3", "passive"), ("11", "E3", "passive"), ("10", "C4", "passive"), ("9", "E4", "passive")], half_w=7.62),
+    "LM2940T-12": dict(
+        ref="U", desc="TI LM2940-N 12 V 1 A low-dropout regulator, TO-220 (NDE): 1 = IN, 2 = GND, 3 = OUT, tab = GND (SNVS769J)",
+        ds="https://www.ti.com/lit/gpn/LM2940-N",
+        left=[("1", "IN", "passive"), ("2", "GND", "passive")], right=[("3", "OUT", "passive")], half_w=5.08),
+    "2N3904": dict(
+        ref="Q", desc="onsemi 2N3904 NPN, TO-92: 1 = emitter, 2 = base, 3 = collector (2N3904/D Rev 3)",
+        ds="https://www.onsemi.com/download/data-sheet/pdf/2n3904-d.pdf",
+        left=[("2", "B", "passive")], right=[("3", "C", "passive"), ("1", "E", "passive")], half_w=5.08),
 }
 
 
@@ -244,6 +252,11 @@ NOTES = {
               "5 V leaves on J4 (USB-A): USB cable into the Discovery's USB PWR connector CN15 with JP8 on USBPWR (UM2488 6.4).",
               "The Discovery's own VIN (CN3 pin 8) is NOT used: it accepts only 7-12 V and a running car is 13.8-14.5 V.",
               "F2 2 A feeds the LCD adapter (J3) straight from J1: that board has its own reverse diode and TVS."],
+    "fan": ["EXHAUST FAN (TCAN-38): FUSED 12 V REGULATOR, PWM AND TACH INTERFACE, INLET AND LCD NTC INPUTS",
+            "F3 0.315 A T taps +12 V after Q1 and D3 -> U4 LM2940T-12.0 (11.4-12.6 V) -> J7 (1 red +12 V, 2 black GND, 3 yellow tach, 4 blue PWM).",
+            "PWM: PA6 (D3) -> R10 -> Q2 open collector, R8 pull-up to 5 V: MCU high = fan line low; high-Z in reset = line high. R9 series, TP3.",
+            "Tach: R12 pull-up to 3.3 V, R13 + C10 filter, D7 5.1 V clamp -> PB4 (D10, TIM3_CH1). RPM = 30 x Hz (2 pulses per revolution).",
+            "NTC: 10k pull-up to 3.3 V, 47k + 100 nF into A0 = PC0 (inlet, J8) and A1 = PF8 (LCD panel NTC, J9). TP1-TP4 = 12 V, GND, PWM, TACH."],
     "io": ["DISCOVERY ARDUINO HEADERS, CAN PASS-THROUGH, RPM AND SPEED INPUTS",
            "A1 = the Discovery's Arduino Uno V3 connectors (on its bottom side). Used: 3V3 (CN3 pin 4), GND, D5 = PA8 (TIM1_CH1), D6 = PE6 (TIM15_CH2).",
            "CAN H/L go to J5, wired to the Discovery's own CAN connector (it has its own transceivers). JP1 + R3 = optional 120 ohm terminator.",

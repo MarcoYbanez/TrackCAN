@@ -17,7 +17,7 @@ PCB = os.path.join(PRJ, "Dash_Shield.kicad_pcb")
 BUILD = os.path.join(PRJ, "build")
 FR = os.path.expanduser("~/Library/Application Support/konnect/freerouting/freerouting-2.5.0.jar")
 MM, T = pcbnew.FromMM, pcbnew.ToMM
-W, H = 68.58, 53.34
+from gen_pcb import X0, X1, Y0, Y1   # noqa: E402  (TCAN-38: the outline includes the mounting tail)
 HIDE_GND = False   # Rev B: route GND as tracks too, so no pad depends on a pour island (tools/gnd_islands.py checks)
 
 
@@ -33,7 +33,7 @@ def zone(board, layer, netname, inset=0.4):
     z.SetThermalReliefSpokeWidth(MM(0.4))
     o = z.Outline()
     o.NewOutline()
-    for x, y in ((inset, inset), (W - inset, inset), (W - inset, H - inset), (inset, H - inset)):
+    for x, y in ((X0 + inset, Y0 + inset), (X1 - inset, Y0 + inset), (X1 - inset, Y1 - inset), (X0 + inset, Y1 - inset)):
         o.Append(MM(x), MM(y))
     board.Add(z)
 
@@ -41,7 +41,7 @@ def zone(board, layer, netname, inset=0.4):
 def edge_keepout(board, width=1.0):
     """No tracks or vias within `width` of the board edge (the router otherwise hugs the outline past the 0.4 mm rule).
     Copper pours are still allowed, so the GND pour keeps its own 0.4 mm inset."""
-    for x1, y1, x2, y2 in ((0, 0, W, width), (0, H - width, W, H), (0, 0, width, H), (W - width, 0, W, H)):
+    for x1, y1, x2, y2 in ((X0, Y0, X1, Y0 + width), (X0, Y1 - width, X1, Y1), (X0, Y0, X0 + width, Y1), (X1 - width, Y0, X1, Y1)):
         z = pcbnew.ZONE(board)
         z.SetIsRuleArea(True)
         z.SetDoNotAllowTracks(True)
@@ -70,10 +70,10 @@ def stitch(board, pitch=4.0, r_free=0.9):
     gnd = board.FindNet("GND")
     pads = [p.GetPosition() for fp in board.GetFootprints() for p in fp.Pads()]
     n = 0
-    y = 2.5
-    while y < H - 2.0:
-        x = 2.5
-        while x < W - 2.0:
+    y = Y0 + 2.5
+    while y < Y1 - 2.0:
+        x = X0 + 2.5
+        while x < X1 - 2.0:
             if all(f.Contains(pcbnew.VECTOR2I(MM(x + dx), MM(y + dy))) and b.Contains(pcbnew.VECTOR2I(MM(x + dx), MM(y + dy)))
                    for dx, dy in ring) and all((T(p.x) - x) ** 2 + (T(p.y) - y) ** 2 > 2.2 ** 2 for p in pads):
                 v = pcbnew.PCB_VIA(board)
