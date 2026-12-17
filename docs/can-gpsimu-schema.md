@@ -123,7 +123,7 @@ Processed, calibrated samples in the **vehicle frame**. Axes are PROVISIONAL unt
 
 **Association across frames.** `NavSeq` (GNSS), `ImuSeq` (IMU) and `SyncSeq` (sync) are the sequence counters. Frames of one acquisition epoch are matched by that counter and, for time, by `ClockEpoch`.
 
-**Time sync (layout only; PROVISIONAL).** The protocol, the algorithm and the error budget belong to **TCAN-47** (not started). Only the message layout is fixed here, so the algorithm can change without a new ID as long as it fits the fields.
+**Time sync (layout unchanged by TCAN-47; still PROVISIONAL until the bench).** The protocol, algorithm, error budget and bench plan are in `docs/journal/2026-12-17-tcan47-time-sync.md`; the logic is in `trackcan_gpsimu.{h,c}` (`gi_clk_est`, `gi_tb`, `gi_net_clk`, `gi_fifo_ts`). TCAN-47 keeps the layout below, with two precisions: the wire uncertainty rounds up, and `SyncTxUs` is the start of frame.
 
 | ID | Message | Bytes | Signals |
 |---|---|---|---|

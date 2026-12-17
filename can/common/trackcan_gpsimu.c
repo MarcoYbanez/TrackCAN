@@ -452,7 +452,7 @@ void gi_sync_pack(const struct gi_sync_pair *p, tcan_frame_t *sync, tcan_frame_t
     uint32_t lag = p->sync_tx_us - p->pps_capture_us;
     bool pps = p->pps_valid && lag <= 65534u;
     bool time = p->time_valid && p->unix_sec != GI_U32_INVALID;
-    uint16_t unc = p->uncertainty_us / 10u;
+    uint16_t unc = (uint16_t)((p->uncertainty_us + 9u) / 10u); /* round UP: the wire value is a bound, never an optimistic truncation */
     struct trackcan_data_logger_time_sync_t s = {
         .sync_seq = p->sync_seq,
         .clock_epoch = p->clock_epoch,
@@ -482,6 +482,11 @@ void gi_sync_rx_init(struct gi_sync_rx *r)
 
 bool gi_sync_rx_feed(struct gi_sync_rx *r, const tcan_frame_t *f, uint32_t now_ms, struct gi_sync_pair *out)
 {
+    return gi_sync_rx_feed_us(r, f, now_ms, 0u, out);
+}
+
+bool gi_sync_rx_feed_us(struct gi_sync_rx *r, const tcan_frame_t *f, uint32_t now_ms, uint32_t rx_us, struct gi_sync_pair *out)
+{
     if (f->dlc != 8u) {
         return false;
     }
@@ -500,6 +505,7 @@ bool gi_sync_rx_feed(struct gi_sync_rx *r, const tcan_frame_t *f, uint32_t now_m
         r->epoch = s.clock_epoch;
         memset(&r->pending, 0, sizeof(r->pending));
         r->pending.sync_seq = s.sync_seq;
+        r->pending.sync_rx_us = rx_us;
         r->pending.clock_epoch = s.clock_epoch;
         r->pending.state = s.sync_state;
         r->pending.pps_valid = s.pps_valid;
@@ -565,4 +571,607 @@ bool gi_supplemental_gnss_speed(const struct gi_gnss_epoch *e, uint16_t *kmh_x10
     }
     *kmh_x100 = e->speed_kmh_x100;
     return true;
+}
+
+/*******************************************************
+ * TCAN-47 time model
+ *******************************************************/
+#define PPB 1000000000LL
+#define LAST_STATE_SAT 254u
+
+static int64_t iabs64(int64_t v)
+{
+    return v < 0 ? -v : v;
+}
+
+/* a / b rounded to nearest, half away from zero, b > 0 */
+static int64_t rdiv(int64_t a, int64_t b)
+{
+    return (a >= 0 ? a + b / 2 : a - b / 2) / b;
+}
+
+static uint32_t sat_u32(uint64_t v)
+{
+    return v > 0xFFFFFFFEu ? 0xFFFFFFFEu : (uint32_t)v;
+}
+
+static uint8_t sat_u8_254(uint64_t v)
+{
+    return v > LAST_STATE_SAT ? (uint8_t)LAST_STATE_SAT : (uint8_t)v;
+}
+
+/* ---- estimator ---- */
+void gi_clk_est_init(struct gi_clk_est *e, const struct gi_clk_params *p)
+{
+    memset(e, 0, sizeof(*e));
+    e->p = *p;
+}
+
+void gi_clk_est_reset(struct gi_clk_est *e)
+{
+    e->init = false;
+    e->skew_ppb = 0;
+    e->n = 0;
+    e->sigma_us = 0;
+    e->outliers = 0;
+}
+
+static uint32_t gate_ppm(const struct gi_clk_est *e)
+{
+    return e->n >= 3u ? e->p.skew_unc_ppm : e->p.max_ppm;
+}
+
+uint32_t gi_clk_est_age_us(const struct gi_clk_est *e, uint32_t x_now32)
+{
+    int32_t d;
+
+    if (!e->init) {
+        return 0u;
+    }
+    d = gi_us_diff(x_now32, e->x0);
+    return d > 0 ? (uint32_t)d : 0u;
+}
+
+uint32_t gi_clk_est_unc_us(const struct gi_clk_est *e, uint32_t x_now32)
+{
+    uint64_t age = gi_clk_est_age_us(e, x_now32);
+
+    if (!e->init) {
+        return 0xFFFFFFFFu;
+    }
+    return sat_u32((uint64_t)e->p.floor_us + 2u * (uint64_t)e->sigma_us + (age * gate_ppm(e) + 999999u) / 1000000u);
+}
+
+bool gi_clk_est_map(const struct gi_clk_est *e, uint32_t x32, uint64_t *y)
+{
+    int64_t dx;
+
+    if (!e->init) {
+        return false;
+    }
+    dx = gi_us_diff(x32, e->x0);
+    *y = (uint64_t)((int64_t)e->y0 + dx + rdiv(dx * (int64_t)e->skew_ppb, PPB));
+    return true;
+}
+
+static int32_t clamp_skew(const struct gi_clk_est *e, int64_t ppb)
+{
+    int64_t lim = (int64_t)e->p.max_ppm * 1000;
+
+    return (int32_t)(ppb > lim ? lim : (ppb < -lim ? -lim : ppb));
+}
+
+enum gi_clk_result gi_clk_est_observe(struct gi_clk_est *e, uint32_t x32, uint64_t y, int64_t *resid_us)
+{
+    int64_t dx, pred, r, gate;
+
+    if (!e->init) {
+        e->init = true;
+        e->x0 = x32;
+        e->y0 = y;
+        e->skew_ppb = 0;
+        e->n = 1;
+        e->sigma_us = 0;
+        e->outliers = 0;
+        e->accepted++;
+        return GI_CLK_INIT;
+    }
+    dx = gi_us_diff(x32, e->x0);
+    if (dx <= 0) {
+        e->rejected++;
+        return GI_CLK_ORDER;
+    }
+    pred = (int64_t)e->y0 + dx + rdiv(dx * (int64_t)e->skew_ppb, PPB);
+    r = (int64_t)y - pred;
+    if (resid_us != NULL) {
+        *resid_us = r;
+    }
+    gate = (int64_t)e->p.reject_us + 3 * e->sigma_us + (dx * (int64_t)gate_ppm(e) + 999999) / 1000000;
+    if (iabs64(r) > gate) {
+        int64_t odx = gi_us_diff(x32, e->out_x);
+        int64_t ody = (int64_t)(y - e->out_y);
+        bool consistent = e->outliers > 0 && odx > 0 &&
+                          iabs64(ody - odx) <= (int64_t)e->p.reject_us + (odx * (int64_t)e->p.max_ppm + 999999) / 1000000;
+
+        e->outliers = consistent ? (uint8_t)(e->outliers + 1u) : 1u;
+        e->out_x = x32;
+        e->out_y = y;
+        if (e->outliers >= GI_CLK_STEP_AFTER) { /* the reference moved: re-anchor, keep the skew */
+            e->x0 = x32;
+            e->y0 = y;
+            e->outliers = 0;
+            e->sigma_us = 0;
+            e->steps++;
+            e->accepted++;
+            return GI_CLK_STEP;
+        }
+        e->rejected++;
+        return GI_CLK_OUTLIER;
+    }
+    if (e->n == 1u) { /* two points: take the whole slope, the filter refines it */
+        e->skew_ppb = clamp_skew(e, rdiv(r * PPB, dx));
+        e->y0 = y;
+        e->x0 = x32;
+        e->n = 2u; /* the fit residual is the slope, not noise: sigma stays 0 */
+        e->outliers = 0;
+        e->accepted++;
+        return GI_CLK_ACCEPTED;
+    }
+    {
+        int64_t to = e->p.offset_tau_us != 0u ? (int64_t)e->p.offset_tau_us : (int64_t)GI_CLK_OFFSET_TAU_US;
+        int64_t ts = e->p.skew_tau_us != 0u ? (int64_t)e->p.skew_tau_us : (int64_t)GI_CLK_SKEW_TAU_US;
+
+        e->y0 = (uint64_t)(pred + r * (dx < to ? dx : to) / to);
+        e->skew_ppb = clamp_skew(e, (int64_t)e->skew_ppb + rdiv(r * PPB, dx) * (dx < ts ? dx : ts) / ts);
+    }
+    e->x0 = x32;
+    e->sigma_us += (iabs64(r) - e->sigma_us) / 8;
+    if (e->n < 255u) {
+        e->n++;
+    }
+    e->outliers = 0;
+    e->accepted++;
+    return GI_CLK_ACCEPTED;
+}
+
+/* ---- UBX-TIM-TP ---- */
+bool gi_ubx_tim_tp_parse(const uint8_t *p, uint32_t len, struct gi_tim_tp *o)
+{
+    if (len != 16u) {
+        return false;
+    }
+    o->tow_ms = (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+    o->tow_sub_ms = (uint32_t)p[4] | (uint32_t)p[5] << 8 | (uint32_t)p[6] << 16 | (uint32_t)p[7] << 24;
+    o->qerr_ps = (int32_t)((uint32_t)p[8] | (uint32_t)p[9] << 8 | (uint32_t)p[10] << 16 | (uint32_t)p[11] << 24);
+    o->week = (uint16_t)(p[12] | p[13] << 8);
+    o->utc_base = (p[14] & 0x01u) != 0u;
+    o->utc_available = (p[14] & 0x02u) != 0u;
+    o->qerr_invalid = (p[14] & 0x10u) != 0u;
+    o->not_locked = (p[14] & 0x20u) != 0u;
+    return true;
+}
+
+#define GPS_EPOCH_UNIX 315964800u /* 1980-01-06 00:00:00 UTC */
+#define SECS_PER_WEEK 604800u
+
+bool gi_tim_tp_unix_sec(const struct gi_tim_tp *t, int32_t leap_s, uint32_t *unix_sec)
+{
+    int64_t u;
+
+    if (t->not_locked || (t->utc_base && !t->utc_available) || t->tow_ms % 1000u != 0u || t->tow_sub_ms != 0u) {
+        return false; /* week/tow may be invalid, or the pulse is not on a whole second (CFG-TP align-to-TOW is off) */
+    }
+    u = (int64_t)GPS_EPOCH_UNIX + (int64_t)t->week * SECS_PER_WEEK + t->tow_ms / 1000u - (t->utc_base ? 0 : leap_s);
+    if (u < 0 || u > 0xFFFFFFFE) {
+        return false;
+    }
+    *unix_sec = (uint32_t)u;
+    return true;
+}
+
+/* ---- producer: GNSS time base ---- */
+void gi_tb_params_default(struct gi_tb_params *p)
+{
+    memset(p, 0, sizeof(*p));
+    p->clk.floor_us = 2u;          /* assumed: a 1 us counter step plus the u-blox pulse accuracy of 30 ns RMS (datasheet) */
+    p->clk.reject_us = 100u;       /* a wrong second is 1 000 000 us away: any gate far below that finds it */
+    p->clk.max_ppm = 200u;         /* assumed worst crystal error until learned: UNVERIFIED */
+    p->clk.skew_unc_ppm = 2u;      /* assumed residual skew drift once learned: UNVERIFIED, set from the bench */
+    p->loss_us = 2500000u;
+    p->expire_unc_us = 10000u;
+    p->expire_age_us = 1800000000u;
+    p->tp_max_age_us = 1010000u;   /* a message announces the NEXT pulse: sent after pulse N (Figure 22), so at pulse N+1 it is at most 1 s old */
+    p->guard_us = 5000u;
+    p->min_edge_gap_us = 500000u;
+    p->lock_after = 2u;
+    p->qerr_sign = 0;
+}
+
+void gi_tb_init(struct gi_tb *tb, const struct gi_tb_params *p, uint8_t clock_epoch)
+{
+    memset(tb, 0, sizeof(*tb));
+    tb->p = *p;
+    tb->clock_epoch = clock_epoch;
+    gi_clk_est_init(&tb->est, &p->clk);
+    tb->state = GI_TS_NO_TIME;
+}
+
+/* Time-driven transitions: Locked to Holdover by the age of the last accepted edge, Holdover to Expired by uncertainty or age. */
+static void tb_update(struct gi_tb *tb, uint32_t now_us)
+{
+    int32_t d;
+    uint32_t age;
+
+    if (!tb->have_ok || tb->state == GI_TS_NO_TIME || tb->state == GI_TS_EXPIRED) {
+        return;
+    }
+    d = gi_us_diff(now_us, tb->last_ok_us);
+    if (d < 0) {
+        return;
+    }
+    age = (uint32_t)d;
+    if (tb->state == GI_TS_LOCKED && age > tb->p.loss_us) {
+        tb->state = GI_TS_HOLDOVER;
+        tb->streak = 0; /* relock needs lock_after fresh accepted edges */
+        tb->reacq_first = true;
+    }
+    if (tb->state == GI_TS_HOLDOVER &&
+        (gi_clk_est_unc_us(&tb->est, now_us) > tb->p.expire_unc_us || age > tb->p.expire_age_us)) {
+        tb->state = GI_TS_EXPIRED;
+    }
+}
+
+void gi_tb_on_time_msg(struct gi_tb *tb, uint32_t now_us, uint32_t unix_sec, int32_t qerr_ps, bool qerr_valid)
+{
+    if (tb->have_edge) {
+        int32_t d = gi_us_diff(now_us, tb->last_edge_us);
+
+        if (d >= 0 && (uint32_t)d < tb->p.guard_us) { /* so close behind an edge that the ISR order is in doubt: which pulse does it announce? */
+            tb->tp_guarded++;
+            return;
+        }
+    }
+    if (tb->tp_pending) {
+        tb->tp_replaced++;
+    }
+    tb->tp_pending = true;
+    tb->tp_unix = unix_sec;
+    tb->tp_arrival_us = now_us;
+    tb->tp_corr_us = (qerr_valid && tb->p.qerr_sign != 0) ? (int32_t)rdiv((int64_t)tb->p.qerr_sign * qerr_ps, 1000000) : 0;
+}
+
+enum gi_edge_result gi_tb_on_edge(struct gi_tb *tb, uint32_t cap)
+{
+    uint64_t y = 0;
+    bool have_label = false, extrapolated = false;
+    int64_t r = 0;
+    enum gi_clk_result res;
+
+    tb->edges++;
+    tb_update(tb, cap);
+    if (tb->have_edge) {
+        int32_t gap = gi_us_diff(cap, tb->last_edge_us);
+
+        if (gap < 0 || (uint32_t)gap < tb->p.min_edge_gap_us) {
+            tb->glitches++;
+            return GI_EDGE_GLITCH;
+        }
+    }
+    tb->have_edge = true;
+    tb->last_edge_us = cap;
+
+    if (tb->tp_pending) {
+        int32_t age = gi_us_diff(cap, tb->tp_arrival_us);
+
+        if (age >= 0 && (uint32_t)age < tb->p.guard_us) { /* arrived just before this edge: delayed by about a second, or racing the capture */
+            tb->tp_guarded++;
+            tb->tp_pending = false;
+        } else if (age >= 0 && (uint32_t)age <= tb->p.tp_max_age_us) {
+            y = (uint64_t)tb->tp_unix * GI_US_PER_S + (uint64_t)(int64_t)tb->tp_corr_us;
+            have_label = true;
+            tb->tp_pending = false;
+        } else if (age >= 0) {
+            tb->tp_stale++;
+            tb->tp_pending = false;
+        } /* age < 0: the message arrived after this edge, so it announces the next one: keep it */
+    }
+    if (!have_label) {
+        uint64_t m;
+
+        if (tb->state == GI_TS_LOCKED && gi_clk_est_unc_us(&tb->est, cap) < 100000u && gi_clk_est_map(&tb->est, cap, &m)) {
+            uint64_t sec = (m + GI_US_PER_S / 2u) / GI_US_PER_S;
+
+            y = sec * GI_US_PER_S;
+            have_label = true;
+            extrapolated = true;
+        } else {
+            tb->unlabelled++;
+            return GI_EDGE_UNLABELLED;
+        }
+    }
+    if (tb->state == GI_TS_EXPIRED) { /* the old model is too old to unwrap: start again */
+        gi_clk_est_reset(&tb->est);
+        tb->streak = 0;
+        tb->locked_once = false;
+        tb->state = GI_TS_NO_TIME;
+        tb->have_ok = false;
+    }
+    res = gi_clk_est_observe(&tb->est, cap, y, &r);
+    switch (res) {
+    case GI_CLK_OUTLIER:
+        tb->inconsistent++;
+        tb->streak = 0;
+        return GI_EDGE_INCONSISTENT;
+    case GI_CLK_ORDER:
+        tb->glitches++;
+        return GI_EDGE_GLITCH;
+    case GI_CLK_STEP:
+        tb->steps++;
+        tb->streak = 1u;
+        if (tb->state == GI_TS_LOCKED) {
+            tb->state = GI_TS_HOLDOVER;
+        }
+        break;
+    default:
+        tb->streak = (uint8_t)(tb->streak < 255u ? tb->streak + 1u : 255u);
+        if (tb->reacq_first && res == GI_CLK_ACCEPTED) {
+            tb->last_reacq_err_us = sat_u32((uint64_t)iabs64(r));
+            tb->reacq_first = false;
+        }
+        break;
+    }
+    tb->have_ok = true;
+    tb->last_ok_us = cap;
+    tb->last_edge_unix = (uint32_t)(y / GI_US_PER_S);
+    if (extrapolated) {
+        tb->extrapolated++;
+    } else {
+        tb->labelled++;
+    }
+    if (tb->streak >= tb->p.lock_after && tb->state != GI_TS_LOCKED) {
+        if (tb->locked_once) {
+            tb->reacquisitions++;
+        }
+        tb->state = GI_TS_LOCKED;
+        tb->locked_once = true;
+    }
+    return res == GI_CLK_STEP ? GI_EDGE_STEP : (extrapolated ? GI_EDGE_EXTRAPOLATED : GI_EDGE_LABELLED);
+}
+
+void gi_tb_status(struct gi_tb *tb, uint32_t now_us, struct gi_tb_status *o)
+{
+    tb_update(tb, now_us);
+    o->state = tb->state;
+    o->time_valid = tb->state == GI_TS_LOCKED || tb->state == GI_TS_HOLDOVER;
+    o->pps_valid = tb->state == GI_TS_LOCKED;
+    o->unc_us = tb->have_ok ? gi_clk_est_unc_us(&tb->est, now_us) : 0xFFFFFFFFu;
+    o->holdover_age_s = !tb->locked_once ? 255u
+                        : (tb->state == GI_TS_LOCKED ? 0u : sat_u8_254(gi_clk_est_age_us(&tb->est, now_us) / GI_US_PER_S));
+    o->jitter_us = sat_u8_254((uint64_t)tb->est.sigma_us);
+    o->skew_ppb = tb->est.skew_ppb;
+}
+
+bool gi_tb_utc(struct gi_tb *tb, uint32_t local_us, uint32_t *unix_sec, uint32_t *us_in_sec)
+{
+    uint64_t y;
+
+    tb_update(tb, local_us);
+    if ((tb->state != GI_TS_LOCKED && tb->state != GI_TS_HOLDOVER) || !gi_clk_est_map(&tb->est, local_us, &y)) {
+        return false;
+    }
+    *unix_sec = (uint32_t)(y / GI_US_PER_S);
+    *us_in_sec = (uint32_t)(y % GI_US_PER_S);
+    return true;
+}
+
+void gi_tb_fill_pair(struct gi_tb *tb, uint32_t sync_tx_us, uint8_t sync_seq, struct gi_sync_pair *o)
+{
+    struct gi_tb_status st;
+    uint32_t sec, us;
+
+    memset(o, 0, sizeof(*o));
+    gi_tb_status(tb, sync_tx_us, &st);
+    o->sync_seq = sync_seq;
+    o->clock_epoch = tb->clock_epoch;
+    o->state = (uint8_t)st.state;
+    o->sync_tx_us = sync_tx_us;
+    o->uncertainty_valid = st.time_valid;
+    o->uncertainty_us = st.unc_us > 2540u ? 2540u : (uint16_t)st.unc_us;
+    o->time_valid = st.time_valid && gi_tb_utc(tb, sync_tx_us, &sec, &us);
+    o->pps_valid = st.pps_valid;
+    if (o->pps_valid) { /* the last accepted edge, tied to its UTC second */
+        o->unix_sec = tb->last_edge_unix;
+        o->pps_capture_us = tb->last_ok_us;
+    } else if (o->time_valid) {
+        o->unix_sec = sec; /* estimated second, not tied to a captured edge */
+    } else {
+        o->unix_sec = GI_U32_INVALID;
+    }
+}
+
+/* ---- receiver: network time ---- */
+void gi_net_params_default(struct gi_net_params *p)
+{
+    memset(p, 0, sizeof(*p));
+    p->clk.floor_us = 50u;     /* assumed timestamp spread of a software-stamped receiver: UNVERIFIED, replaces by the bench number */
+    p->clk.reject_us = 500u;
+    p->clk.max_ppm = 200u;
+    p->clk.skew_unc_ppm = 5u;
+    p->frame_delay_us = 240u;  /* mid-point of 216..264 us from start of frame to the end of EOF, 8 data bytes: see journal */
+    p->lost_us = GI_SYNC_LOST_MS * 1000u;
+    p->expire_unc_us = 10000u;
+    p->expire_age_us = 1800000000u;
+    p->lock_after = 2u;
+}
+
+void gi_net_init(struct gi_net_clk *n, const struct gi_net_params *p)
+{
+    memset(n, 0, sizeof(*n));
+    n->p = *p;
+    gi_clk_est_init(&n->est, &p->clk);
+    gi_sync_rx_init(&n->rx);
+}
+
+static void net_restart(struct gi_net_clk *n)
+{
+    gi_clk_est_reset(&n->est);
+    n->have_seq = false;
+    n->locked_once = false;
+    n->streak = 0;
+    n->have_pps = false;
+}
+
+enum gi_ts_state gi_net_state(const struct gi_net_clk *n, uint32_t now)
+{
+    uint32_t age;
+
+    if (!n->locked_once) {
+        return GI_TS_NO_TIME;
+    }
+    age = gi_clk_est_age_us(&n->est, now);
+    if (age <= n->p.lost_us) {
+        return GI_TS_LOCKED;
+    }
+    return (gi_clk_est_unc_us(&n->est, now) > n->p.expire_unc_us || age > n->p.expire_age_us) ? GI_TS_EXPIRED : GI_TS_HOLDOVER;
+}
+
+enum gi_net_result gi_net_feed(struct gi_net_clk *n, const tcan_frame_t *f, uint32_t rx_us)
+{
+    struct gi_sync_pair p;
+    enum gi_net_result out = GI_NET_USED;
+    uint32_t x;
+    uint64_t y;
+    int8_t d;
+
+    if (!gi_sync_rx_feed_us(&n->rx, f, rx_us / 1000u, rx_us, &p)) {
+        return GI_NET_NONE;
+    }
+    if (n->epoch_known && p.clock_epoch != n->epoch) {
+        n->epoch_resets++;
+        net_restart(n);
+        out = GI_NET_EPOCH_RESET;
+    }
+    n->epoch_known = true;
+    n->epoch = p.clock_epoch;
+    if (n->have_seq) {
+        d = seq_diff(p.sync_seq, n->last_seq);
+        if (d == 0) {
+            n->duplicates++;
+            return GI_NET_DUPLICATE;
+        }
+        if (d < 0) {
+            n->reordered++;
+            return GI_NET_REORDERED;
+        }
+        n->missed += (uint32_t)(d - 1);
+    }
+    x = p.sync_rx_us - n->p.frame_delay_us; /* when the TimeSync frame arrived, not the follow-up */
+    if (n->locked_once && gi_net_state(n, x) == GI_TS_EXPIRED) { /* too old to unwrap */
+        net_restart(n);
+    }
+    y = n->est.init ? gi_us_unwrap(n->y_ext, p.sync_tx_us) : p.sync_tx_us;
+    switch (gi_clk_est_observe(&n->est, x, y, NULL)) {
+    case GI_CLK_OUTLIER:
+        n->outliers++;
+        return GI_NET_OUTLIER;
+    case GI_CLK_ORDER:
+        n->reordered++;
+        return GI_NET_REORDERED;
+    case GI_CLK_STEP:
+        n->steps++;
+        n->streak = 1u;
+        out = GI_NET_STEP;
+        break;
+    default:
+        n->streak = (uint8_t)(n->streak < 255u ? n->streak + 1u : 255u);
+        break;
+    }
+    n->y_ext = y;
+    n->have_seq = true;
+    n->last_seq = p.sync_seq;
+    n->last_ok_x = x;
+    n->used++;
+    if (p.pps_valid && p.time_valid) {
+        n->have_pps = true;
+        n->pps_y = y - (uint32_t)(p.sync_tx_us - p.pps_capture_us);
+        n->pps_unix = p.unix_sec;
+        n->pps_unc_us = (p.uncertainty_valid && p.uncertainty_us < 2540u) ? p.uncertainty_us : 0xFFFFFFFFu; /* 2540 on the wire means "or more" */
+    }
+    if (n->streak >= n->p.lock_after) {
+        n->locked_once = true;
+    }
+    return out;
+}
+
+bool gi_net_to_producer(const struct gi_net_clk *n, uint32_t local_us, uint64_t *producer_us)
+{
+    return gi_clk_est_map(&n->est, local_us, producer_us);
+}
+
+uint32_t gi_net_unc_us(const struct gi_net_clk *n, uint32_t now)
+{
+    return gi_clk_est_unc_us(&n->est, now);
+}
+
+bool gi_net_to_utc(const struct gi_net_clk *n, uint32_t local_us, uint64_t *utc_us, uint32_t *unc_us)
+{
+    uint64_t py;
+    int64_t since;
+    uint64_t unc;
+
+    if (!n->have_pps || !gi_clk_est_map(&n->est, local_us, &py)) {
+        return false;
+    }
+    since = (int64_t)(py - n->pps_y);
+    *utc_us = (uint64_t)n->pps_unix * GI_US_PER_S + (uint64_t)since;
+    unc = (uint64_t)gi_clk_est_unc_us(&n->est, local_us) +
+          (n->pps_unc_us == 0xFFFFFFFFu ? 0xFFFFFFFFu : n->pps_unc_us) +
+          ((uint64_t)(since < 0 ? -since : since) * n->p.clk.max_ppm + 999999u) / 1000000u;
+    *unc_us = sat_u32(unc);
+    return true;
+}
+
+/* ---- IMU FIFO timestamps ---- */
+void gi_fifo_ts_init(struct gi_fifo_ts *s, uint32_t expected_delta)
+{
+    memset(s, 0, sizeof(*s));
+    s->expected = expected_delta;
+}
+
+void gi_fifo_ts_reset(struct gi_fifo_ts *s)
+{
+    s->have = false;
+    s->ext = 0;
+}
+
+uint64_t gi_fifo_ts_step(struct gi_fifo_ts *s, uint16_t raw, uint32_t *lost)
+{
+    uint32_t delta, k;
+
+    *lost = 0;
+    s->packets++;
+    if (!s->have) {
+        s->have = true;
+        s->last_raw = raw;
+        s->ext = raw;
+        return s->ext;
+    }
+    delta = (uint16_t)(raw - s->last_raw);
+    s->ext += delta;
+    s->last_raw = raw;
+    if (s->expected > 0u) {
+        k = (delta + s->expected / 2u) / s->expected; /* samples this delta spans */
+        if (k == 0u) {
+            s->odd++; /* closer than half a sample: duplicate or a bad timestamp */
+        } else {
+            *lost = k - 1u;
+            s->lost += k - 1u;
+        }
+    }
+    return s->ext;
+}
+
+uint64_t gi_fifo_ts_to_us(uint64_t raw, uint32_t num, uint32_t den)
+{
+    return (raw * num + den / 2u) / den;
 }
