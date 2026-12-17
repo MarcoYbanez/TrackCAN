@@ -30,3 +30,12 @@ Missing: RM0399, Littelfuse 1.5KE24A, OKI-78SR, FQP47P06, Nichicon UPV ESR, the 
 ## Open
 See design-notes section 13: order type (PCB + assembly for D4), standoff height and the J4 USB-A plug under the adapter, cranking window, connector latch, panel NTC lead,
 transient profile, fan behaviour at PWM high/floating/0 %, regulator stability and heat, fit on the Discovery. Nothing ordered, nothing merged, Jira status untouched.
+
+## Audit round (PR #27, verdict READY AFTER FIXES) and the fixes
+- R4/R6 1.8 k were marked owned but are on no invoice: now on the buy list; `check_owned.py` checks every owned line against the invoices (18 codes, 0 FAIL).
+- U4 would be about 126 C at 70 C ambient in free air: Aavid 576802B00000G clip-on heat sink (27.3 C/W, datasheet read) added; U4 and C7 moved for it; footprint clearance checked by script.
+- The 0.14 A branch and 45 mA ground current are estimates (5 V part's figure): labelled, bench step A0 measures them.
+- PB4 NJTRST pull-up: firmware sets AF2 no-pull first; bench step added. LM2940T-12.0 status unconfirmed: spare + fallback LM2940CT-12 named.
+- D4: diode test, JLC rotation check, "Not for Design In", options, no through-hole CAN ESD found. Old JLC order folder warned about.
+- A silent failure found in `route_until_clean.sh` (a failing `gen_pcb.py` was hidden and a stale board passed DRC): fixed, the build now stops on it.
+- J1/J7 and J3/J8/J9 mis-mating: Micro-Fit for J7 evaluated and recommended, not applied (no datasheet read, new crimper, no room).

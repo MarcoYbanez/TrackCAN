@@ -1,35 +1,39 @@
 ** Drc report for Dash_Shield.kicad_pcb **
-** Created on 2026-12-17T01:36:07 **
+** Created on 2026-12-17T01:57:24 **
 ** Report includes: Errors, Warnings, Exclusions **
 
-** Found 54 DRC violations **
-[lib_footprint_mismatch]: Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'
-    Local override; warning
-    @(70.2000 mm, 52.5000 mm): Footprint H4
-[lib_footprint_mismatch]: Footprint 'Arduino_UNO_R3_WithMountingHoles' does not match copy in library 'Module'
-    Local override; warning
-    @(27.9400 mm, 2.5400 mm): Footprint A1
-[lib_footprint_mismatch]: Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'
-    Local override; warning
-    @(-2.8000 mm, 3.5000 mm): Footprint H1
+** Found 48 DRC violations **
 [lib_footprint_mismatch]: Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'
     Local override; warning
     @(70.2000 mm, 3.5000 mm): Footprint H2
 [lib_footprint_mismatch]: Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'
     Local override; warning
+    @(70.2000 mm, 52.5000 mm): Footprint H4
+[lib_footprint_mismatch]: Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'
+    Local override; warning
     @(-2.8000 mm, 52.5000 mm): Footprint H3
-[silk_overlap]: Silkscreen clearance
-    Rule: board setup constraints silk; warning
-    @(18.6300 mm, 76.7300 mm): Reference field of J8
-    @(18.8700 mm, 75.3800 mm): Segment of C11 on F.Silkscreen
+[lib_footprint_mismatch]: Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'
+    Local override; warning
+    @(-2.8000 mm, 3.5000 mm): Footprint H1
+[lib_footprint_mismatch]: Footprint 'Arduino_UNO_R3_WithMountingHoles' does not match copy in library 'Module'
+    Local override; warning
+    @(27.9400 mm, 2.5400 mm): Footprint A1
 [silk_overlap]: Silkscreen clearance
     Rule: board setup constraints silk; warning
     @(4.3700 mm, 75.3800 mm): Segment of C10 on F.Silkscreen
     @(4.3800 mm, 76.6900 mm): Reference field of D7
 [silk_overlap]: Silkscreen clearance
     Rule: board setup constraints silk; warning
-    @(4.3700 mm, 75.3800 mm): Segment of C10 on F.Silkscreen
     @(4.7000 mm, 80.5000 mm): Footprint text of D7 (K)
+    @(4.3700 mm, 75.3800 mm): Segment of C10 on F.Silkscreen
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(18.8700 mm, 75.3800 mm): Segment of C11 on F.Silkscreen
+    @(18.6300 mm, 76.7300 mm): Reference field of J8
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(26.0000 mm, 72.5000 mm): PCB text 'J9 LCD NTC' on F.Silkscreen
+    @(19.5000 mm, 71.8000 mm): PCB text 'J8 inlet NTC' on F.Silkscreen
 [silk_overlap]: Silkscreen clearance
     Rule: board setup constraints silk; warning
     @(19.7200 mm, 79.3800 mm): Rectangle of J8 on F.Silkscreen
@@ -40,12 +44,20 @@
     @(62.3700 mm, 67.8800 mm): Segment of C9 on F.Silkscreen
 [silk_overlap]: Silkscreen clearance
     Rule: board setup constraints silk; warning
-    @(23.0000 mm, 41.5000 mm): Footprint text of D6 (K)
-    @(23.2900 mm, 41.0900 mm): Segment of R6 on F.Silkscreen
+    @(10.8900 mm, 16.4100 mm): Segment of F1 on F.Silkscreen
+    @(22.2500 mm, 17.0000 mm): Reference field of F2
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(10.8900 mm, 27.9100 mm): Segment of F2 on F.Silkscreen
+    @(16.3100 mm, 28.1700 mm): Reference field of U2
 [silk_overlap]: Silkscreen clearance
     Rule: board setup constraints silk; warning
     @(28.0800 mm, 41.1300 mm): Reference field of D6
     @(23.2900 mm, 41.4200 mm): Segment of R6 on F.Silkscreen
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(23.0000 mm, 41.5000 mm): Footprint text of D6 (K)
+    @(23.2900 mm, 41.0900 mm): Segment of R6 on F.Silkscreen
 [silk_overlap]: Silkscreen clearance
     Rule: board setup constraints silk; warning
     @(28.0800 mm, 30.8300 mm): Reference field of D5
@@ -56,53 +68,28 @@
     @(40.7500 mm, 40.6200 mm): Reference field of JP1
 [silk_overlap]: Silkscreen clearance
     Rule: board setup constraints silk; warning
+    @(40.7500 mm, 40.6200 mm): Reference field of JP1
+    @(40.5400 mm, 40.6200 mm): Segment of R3 on F.Silkscreen
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
     @(50.5400 mm, 36.3700 mm): Segment of R2 on F.Silkscreen
     @(51.0000 mm, 36.1000 mm): Reference field of D4
 [silk_overlap]: Silkscreen clearance
     Rule: board setup constraints silk; warning
-    @(40.5400 mm, 40.6200 mm): Segment of R3 on F.Silkscreen
-    @(40.7500 mm, 40.6200 mm): Reference field of JP1
-[silk_overlap]: Silkscreen clearance
-    Rule: board setup constraints silk; warning
-    @(49.7000 mm, 38.1200 mm): Polygon of D4 on F.Silkscreen
-[silk_overlap]: Silkscreen clearance
-    Rule: board setup constraints silk; warning
-    @(50.2400 mm, 38.8900 mm): Segment of D4 on F.Silkscreen
-[silk_overlap]: Silkscreen clearance
-    Rule: board setup constraints silk; warning
-    @(51.7600 mm, 36.9400 mm): Segment of D4 on F.Silkscreen
-[silk_overlap]: Silkscreen clearance
-    Rule: board setup constraints silk; warning
-    @(22.2500 mm, 17.0000 mm): Reference field of F2
-    @(10.8900 mm, 16.4100 mm): Segment of F1 on F.Silkscreen
-[silk_overlap]: Silkscreen clearance
-    Rule: board setup constraints silk; warning
-    @(10.8900 mm, 27.9100 mm): Segment of F2 on F.Silkscreen
-    @(16.3100 mm, 28.1700 mm): Reference field of U2
-[silk_overlap]: Silkscreen clearance
-    Rule: board setup constraints silk; warning
-    @(52.5400 mm, 10.3700 mm): Segment of R1 on F.Silkscreen
     @(54.0600 mm, 10.8800 mm): Reference field of D2
+    @(52.5400 mm, 10.3700 mm): Segment of R1 on F.Silkscreen
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(23.0000 mm, 31.2000 mm): Footprint text of D5 (K)
     @(22.7500 mm, 29.8500 mm): PTH pad 1 [/Discovery Arduino headers, CAN pass-through, RPM and speed inputs/RPM_OUT] of R5
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
-    @(51.0000 mm, 36.1000 mm): Reference field of D4
-    @(50.0000 mm, 35.0000 mm): PTH pad 1 [+5V] of R2
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
     @(40.7500 mm, 40.6200 mm): Reference field of JP1
     @(40.0000 mm, 39.2500 mm): PTH pad 1 [/Discovery Arduino headers, CAN pass-through, RPM and speed inputs/CAN_TERM] of R3
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(51.0000 mm, 36.1000 mm): Reference field of D4
+    @(50.0000 mm, 35.0000 mm): PTH pad 1 [+5V] of R2
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(34.0000 mm, 10.0000 mm): PCB text 'TrackCAN DASH SHIELD (TCAN-35) Rev A' on B.Silkscreen

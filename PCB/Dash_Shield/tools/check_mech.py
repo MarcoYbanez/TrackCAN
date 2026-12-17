@@ -150,6 +150,28 @@ print(f"INFO  fan-side copper reaches up to y = {ymin_noisy:.1f} mm (the tail st
 print("INFO  heights above the shield board [library 3D models or datasheet body size, NOT measured]: TO-220 Q1/U4 about 15-19 mm, "
       "J4 USB-A socket + mated plug and cable: owner to measure, Rubycon 50YXJ100 8 x 11.5 mm = 11.5 mm (invoice description), fuse holders and KK housings about 12 mm")
 
+# ---------------------------------------------------------------- 4d: room for the clip-on heat sink of U4 (Aavid 576802B00000G)
+u4 = [f for f in shield.GetFootprints() if f.GetReference() == "U4"][0]
+mid = [p for p in u4.Pads() if p.GetNumber() == "2"][0]
+hx, hy = T(mid.GetPosition().x), T(mid.GetPosition().y) - 1.0     # sink centred on the pin row middle, body about 1 mm toward -y
+HS_W, HS_D = 14.48, 12.70       # plan size read from the Aavid drawing (U-channel 14.48 max wide, 12.70 deep); orientation to confirm with the part
+sink = (hx - HS_W / 2, hy - HS_D / 2, hx + HS_W / 2, hy + HS_D / 2)
+clash = []
+for f in shield.GetFootprints():
+    if f.GetReference() in ("U4",) or f.GetReference().startswith("H"):
+        continue
+    for p in f.Pads():
+        px, py, r = T(p.GetPosition().x), T(p.GetPosition().y), max(T(p.GetSize().x), T(p.GetSize().y)) / 2
+        if sink[0] - r < px < sink[2] + r and sink[1] - r < py < sink[3] + r:
+            clash.append(f.GetReference())
+    cy = f.GetCourtyard(pcbnew.F_CrtYd)
+    if cy.OutlineCount() and f.GetReference() != "A1":     # A1's courtyard is the union of its header strips: its pads are tested above
+        b = cy.BBox()
+        if T(b.GetLeft()) < sink[2] and sink[0] < T(b.GetRight()) and T(b.GetTop()) < sink[3] and sink[1] < T(b.GetBottom()):
+            clash.append(f.GetReference())
+ok(not clash, f"clip-on heat sink footprint {sink[0]:.1f}..{sink[2]:.1f} x {sink[1]:.1f}..{sink[3]:.1f} mm clear of every other part (touching: {sorted(set(clash))}); Q1, whose tab is live, is {math.hypot(hx - 40, hy - 11):.0f} mm away")
+print("INFO  the sink is at U4's tab potential = GND (TI pin table: tab = GND); keep it off Q1 (drain tab = live battery) and off the adapter standoffs")
+
 # ---------------------------------------------------------------- 5: the J3 cable
 aj3 = [f for f in adapter.GetFootprints() if f.GetReference() == "J3"][0]
 ax, ay = T(aj3.GetPosition().x) + off[0], T(aj3.GetPosition().y) + off[1]

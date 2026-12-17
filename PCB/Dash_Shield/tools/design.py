@@ -39,8 +39,8 @@ def add(ref, sym, value, fp, pins, sheet, mpn="", own="", dnp=False, note="", lc
     parts.append(dict(ref=ref, sym=sym, value=value, fp=fp, pins=pins, sheet=sheet, mpn=mpn, own=own, dnp=dnp, note=note, lcsc=lcsc))
 
 
-def R(ref, value, a, b, sheet, note="", own="have"):
-    add(ref, "Device:R", value, RES, {"1": a, "2": b}, sheet, f"1/4 W metal film {value}", own, False, note)
+def R(ref, value, a, b, sheet, note="", own="have", mpn=""):
+    add(ref, "Device:R", value, RES, {"1": a, "2": b}, sheet, mpn or f"1/4 W metal film {value}", own, False, note)
 
 
 def C(ref, value, a, b, sheet, own="have"):
@@ -100,8 +100,8 @@ add("D4", "trackcan:PESD1CAN", "PESD1CAN", SOT23, {"1": "CANH", "2": "CANL", "3"
 add("J6", "Connector_Generic:Conn_01x03", "RPM SPEED GND", KK3, {"1": "RPM_IN", "2": "SPEED_IN", "3": "GND"}, S, "Molex 22-27-2031", "buy",
     note="tach and vehicle-speed signals from the car, referenced to car ground")
 for ref, rin, dz, rpu, cap, sig in (("U2", "R4", "D5", "R5", "C5", "RPM"), ("U3", "R6", "D6", "R7", "C6", "SPEED")):
-    R(rin, "1.8k", f"{sig}_IN", f"{sig}_A", S,
-      note="LED current 2.1 mA at 5 V, 6 mA at 12 V, 7.4 mA at 14.5 V (H11L1M: turn-on 1.6 mA max at VCC 5 V, continuous IF max 30 mA, VCC 3-15 V: onsemi datasheet)")
+    R(rin, "1.8k", f"{sig}_IN", f"{sig}_A", S, own="buy", mpn="Stackpole/Yageo MFR-25FRF52-1K8 (1/4 W 1 % metal film 1.8k, same family as your owned 13-MFR-25FRF52-xxx codes)",
+      note="LED current 2.1 mA at 5 V, 6 mA at 12 V, 7.4 mA at 14.5 V (H11L1M: turn-on 1.6 mA max at VCC 5 V, continuous IF max 30 mA, VCC 3-15 V: onsemi datasheet). 1.8k is NOT on any of your DigiKey invoices (audit B1): buy it")
     D(dz, "1N5819", f"{sig}_A", "GND", S, note="reverse protection across the LED (H11L1 LED reverse voltage max 6 V)")
     add(ref, "Isolator:H11L1", "H11L1", DIP6, {"1": f"{sig}_A", "2": "GND", "3": None, "4": f"{sig}_OUT", "5": "GND", "6": "+3V3"}, S,
         "onsemi H11L1M (you have 4)", "have", note="Schmitt-trigger output, open collector, LOW while the input LED is on")
@@ -111,11 +111,11 @@ for ref, rin, dz, rpu, cap, sig in (("U2", "R4", "D5", "R5", "C5", "RPM"), ("U3"
 # ======================================= sheet: fan (TCAN-38) ==================================================
 S = "fan"
 add("F3", "Device:Fuse", "0.315 A slow-blow 5x20", FUSEH, {"1": "+12V", "2": "FAN_IN"}, S,
-    "Schurter 0031.8201 holder + Schurter 0034.3112 (0.315 A T, FST 5x20)", "buy",
+    "Schurter 0031.8201 holder + Schurter 0034.3112 plain cartridge (0.315 A T, FST 5x20; NOT the .PT pigtail version)", "buy",
     note="own current limit for the fan branch, after Q1 and D3 (reverse and surge protected), separate from F2 and below F1; 0.315 A so a regulator short (1.6 A min) is 5 x In and clears in 3 s or less (Schurter FST 5x20 pre-arcing table)")
 add("U4", "trackcan:LM2940T-12", "LM2940T-12.0", TO220, {"1": "FAN_IN", "2": "GND", "3": "FAN_12V"}, S,
     "TI LM2940T-12.0/NOPB (TO-220, LM2940-N, -40 to 125 C)", "buy",
-    note="12 V low-dropout regulator: 11.4-12.6 V out over temperature, 60 V / 100 ms line transient, short-circuit current at least 1.6 A (TI SNVS769J)")
+    note="needs the Aavid 576802B00000G clip-on heat sink (27.3 C/W) on its body, see design notes 4.1; 12 V low-dropout regulator: 11.4-12.6 V out over temperature, 60 V / 100 ms line transient, short-circuit current at least 1.6 A (TI SNVS769J)")
 add("C7", "Device:C", "1uF 50V X7R", CDISC, {"1": "FAN_IN", "2": "GND"}, S, "TDK FK16X7R1H105K (DigiKey 445-8356-ND)", "have",
     note="LM2940 input capacitor (datasheet: 0.47 uF if far from the supply filter)")
 add("C8", "Device:C_Polarized", "47uF 50V", CP100, {"1": "FAN_12V", "2": "GND"}, S, "Nichicon UPV1H470MGD1TA (DigiKey 493-UPV1H470MGD1TACT-ND)", "have",

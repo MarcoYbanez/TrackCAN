@@ -91,6 +91,9 @@ fact(DS, r"VIL.*?0\.3VDD", "DS12923 table 59: VIL 0.3 VDD")
 fact(DS, r"0\.7VDD", "DS12923 table 59: VIH 0.7 VDD")
 fact(DS, r"RPU.*?30 40 50", "DS12923 table 59: pull-up 30/40/50 kOhm")
 fact(DS, r"I/O FT -", "DS12923 PB4 is an FT pin")
+fact(LM, r"RθJC\(bot\) Junction-to-case \(bottom\) thermal resistance 1\.1", "LM2940 TO-220 RthJC(bottom) 1.1 C/W")
+fact("aavid-576802b00000g-to220-clip-heatsink.pdf", r"Thermal Resistance: 27\.30", "Aavid 576802B00000G clip-on TO-220 heat sink: 27.30 C/W")
+fact("aavid-576802b00000g-to220-clip-heatsink.pdf", r"four spring action clips", "576802B00000G is a plug-in clip-on heat sink")
 fact(TR, r"V\(BR\)EBO Emitter −Base Breakdown Voltage IE = 10 mA, IC = 0 6\.0", "2N3904 VEBO 6 V")
 fact(TR, r"VCE\(sat\) Collector −Emitter Saturation Voltage IC = 10 mA, IB = 1\.0 mA − 0\.2", "2N3904 VCE(sat) 0.2 V max (10 mA / 1 mA)")
 fact(TR, r"VBE\(sat\) Base −Emitter Saturation Voltage IC = 10\.0 mA, IB = 1\.0 mA 0\.65 0\.85", "2N3904 VBE(sat) 0.65-0.85 V")
@@ -129,8 +132,9 @@ ASSUME = dict(
     vbat_engine_off=12.0,       # lead-acid at rest, low end of normal
     r_q1_tracks=0.2,            # ohm: Q1 Rds(on) (FQP47P06 datasheet not read) + tracks, upper-bound allowance
     i_discovery=0.25,           # A at 12 V through F1 (design-notes section 2, estimate)
-    iq_ldo=0.045,               # A: LM2940 ground current when Vin - Vout < about 3 V (always the case here): about 45 mA at 100 mA load, READ BY EYE from fig. 5 (a 5 V part); 10-15 mA otherwise (table 6.7)
-    rtheta_ja=50.0,             # C/W TO-220 in free air, typical, NOT from the datasheet (its 23.3 assumes a heat sink on a JEDEC board)
+    iq_ldo=0.045,               # A: ESTIMATE. LM2940 ground current when Vin - Vout < about 3 V (always the case here): about 45 mA at 100 mA load, READ BY EYE from fig. 5 (a 5 V part); 10-15 mA otherwise (table 6.7)
+    rtheta_ja_free=62.5,        # C/W TO-220 in free air: onsemi FQP47P06 sheet (same package), reported by the audit, not read by me; LM2940's own 23.3 assumes a heat sink
+    r_contact=2.0,              # C/W case to a dry clip-on heat sink: a guess
     t_ambient=70.0,             # C: top of the fan's own rating
     c_load_pwm=470e-12,         # F: fan PWM pin + cable, a guess
     tvs_clamp=33.0,             # V: 1.5KE24A as written in PCB/Datalogger/to_buy.csv ('clamps ~33 V'), not read from Littelfuse
@@ -166,9 +170,12 @@ ok(ASSUME["tvs_clamp"] <= 60.0, f"TVS clamp {ASSUME['tvs_clamp']} V (doc) < LM29
 
 # ------------------------------------------------------------------ B. regulator heat
 p_w = (ASSUME["vbat_charge_max"] - v_drop_series - VREG_MIN) * I_FAN_MAX + (ASSUME["vbat_charge_max"] - v_drop_series) * ASSUME["iq_ldo"]
-tj = ASSUME["t_ambient"] + p_w * ASSUME["rtheta_ja"]
-ok(tj < 125.0, f"U4 dissipation {p_w:.2f} W at 14.8 V, fan 90 mA -> Tj {tj:.0f} C at 70 C ambient with {ASSUME['rtheta_ja']:.0f} C/W (limit 125 C recommended, 150 C max)")
-
+R_JC_BOT = 1.1   # LM2940 table 6.4, TO-220 junction to case (bottom)
+R_SINK = 27.3    # Aavid 576802B00000G datasheet (verified above)
+tj_sink = ASSUME["t_ambient"] + p_w * (R_JC_BOT + ASSUME["r_contact"] + R_SINK)
+tj_free = ASSUME["t_ambient"] + p_w * ASSUME["rtheta_ja_free"]
+ok(tj_sink < 125.0, f"U4 ESTIMATED dissipation {p_w:.2f} W at 14.8 V (ground current {ASSUME['iq_ldo'] * 1e3:.0f} mA is an ESTIMATE) -> Tj {tj_sink:.0f} C at 70 C ambient WITH the 27.3 C/W clip-on heat sink (limit 125 C recommended, 150 C max)")
+warn(f"WITHOUT the heat sink Tj would be {tj_free:.0f} C at 70 C ambient (62.5 C/W free air, {p_w:.2f} W): the heat sink is required, not optional")
 # ------------------------------------------------------------------ C. fuses and current limit
 print("== fuse and current-limit coordination")
 f1, f2, f3 = (val(r) for r in ("F1", "F2", "F3"))
@@ -178,7 +185,7 @@ ok(net("F3", 1) == "+12V" and net("F1", 2) == "VIN_F", "F3 taps +12V (after Q1 r
 ok(net("F2", 1) == "VBAT_RAW" and net("F2", 2) == "LCD_12V", "F2 (LCD adapter) is on the raw battery node, not on any node the fan fault current flows through after F3")
 ok({p["ref"] for p in design.parts if any(n == "LCD_12V" for n in p["pins"].values())} == {"F2", "J3"}, "LCD_12V is only F2 and J3: the fan branch cannot load it")
 ok(f3 < f1, f"F3 {f3} A < F1 {f1} A, same 5x20 time-lag family")
-ok(f3 * 0.75 >= 0.2, f"F3 {f3} A derated 75 % = {f3 * 0.75:.2f} A >= spec budget 0.2 A; the branch needs {I_IN:.2f} A (fan 0.09 A + regulator ground current {ASSUME['iq_ldo']} A)")
+ok(f3 * 0.75 >= 0.2, f"F3 {f3} A derated 75 % = {f3 * 0.75:.2f} A >= spec budget 0.2 A; the branch needs {I_IN:.2f} A (fan 0.09 A + regulator ground current {ASSUME['iq_ldo']} A: that 0.045 A is an ESTIMATE from the 5 V part's fig. 5, MEASURE IT: bench A0)")
 ok(f3 >= 2.0 * I_IN, f"F3 is {f3 / I_IN:.1f} x the branch current at the fan's maximum; locked-rotor restart current is NOT in the fan datasheet (MISSING)")
 ok(4.0 < mult < 10.0, f"regulator short circuit (>= {i_short} A) = {mult:.1f} x F3: Schurter pre-arcing table gives 4 x In 0.15-3 s, 10 x In 0.02-0.3 s, so F3 opens within 3 s at the very latest")
 ok(i_short + ASSUME["i_discovery"] < 2.1 * f1 and 2.1 * f1 < 99, f"F1 sees {(i_short + ASSUME['i_discovery']) / f1:.2f} x In during that time: its table gives 2.1 x In max 120 s, 2.75 x In min 0.6 s; the minimum at 1.85 x In is NOT tabulated (curve, read by eye: about 10 s)")

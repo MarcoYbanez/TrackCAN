@@ -22,6 +22,9 @@ PASS  datasheet fact [stm32h745-ds12923-rev3.pdf] DS12923 table 59: VIL 0.3 VDD
 PASS  datasheet fact [stm32h745-ds12923-rev3.pdf] DS12923 table 59: VIH 0.7 VDD
 PASS  datasheet fact [stm32h745-ds12923-rev3.pdf] DS12923 table 59: pull-up 30/40/50 kOhm
 PASS  datasheet fact [stm32h745-ds12923-rev3.pdf] DS12923 PB4 is an FT pin
+PASS  datasheet fact [lm2940-snvs769j.pdf] LM2940 TO-220 RthJC(bottom) 1.1 C/W
+PASS  datasheet fact [aavid-576802b00000g-to220-clip-heatsink.pdf] Aavid 576802B00000G clip-on TO-220 heat sink: 27.30 C/W
+PASS  datasheet fact [aavid-576802b00000g-to220-clip-heatsink.pdf] 576802B00000G is a plug-in clip-on heat sink
 PASS  datasheet fact [2n3904-d-rev3.pdf] 2N3904 VEBO 6 V
 PASS  datasheet fact [2n3904-d-rev3.pdf] 2N3904 VCE(sat) 0.2 V max (10 mA / 1 mA)
 PASS  datasheet fact [2n3904-d-rev3.pdf] 2N3904 VBE(sat) 0.65-0.85 V
@@ -52,7 +55,7 @@ PASS  A1 pin 20 -> RPM_OUT (D5 = PA8 RPM (unchanged))
 PASS  A1 pin 21 -> SPEED_OUT (D6 = PE6 speed (unchanged))
 PASS  5V and VIN of the Arduino header still not connected
 PASS  no other header pin used (D2, D4 free)
-== assumptions (not from a datasheet): vbat_charge_max=14.8, vbat_engine_off=12.0, r_q1_tracks=0.2, i_discovery=0.25, iq_ldo=0.045, rtheta_ja=50.0, t_ambient=70.0, c_load_pwm=4.7e-10, tvs_clamp=33.0
+== assumptions (not from a datasheet): vbat_charge_max=14.8, vbat_engine_off=12.0, r_q1_tracks=0.2, i_discovery=0.25, iq_ldo=0.045, rtheta_ja_free=62.5, r_contact=2.0, t_ambient=70.0, c_load_pwm=4.7e-10, tvs_clamp=33.0
 == fan rail window (U4 LM2940T-12.0, fan 10.8-13.2 V, starts at 7 V)
 PASS  battery 12.0-14.8 V -> fan rail 11.19-12.60 V (needs 10.8-13.2 V)
       fan rail stays >= 10.8 V while the battery is >= 11.61 V; the fan can still start (7 V) down to a battery of 7.81 V
@@ -60,13 +63,14 @@ PASS  battery 12.0-14.8 V -> fan rail 11.19-12.60 V (needs 10.8-13.2 V)
 PASS  engine off, 12.0 V battery -> 11.19 V worst case >= 10.8 V
 PASS  regulator input never above its 26 V operating limit in normal charging
 PASS  TVS clamp 33.0 V (doc) < LM2940-N 60 V / 100 ms survival (verified); regulator shuts down above ~26-30 V by design
-PASS  U4 dissipation 0.89 W at 14.8 V, fan 90 mA -> Tj 115 C at 70 C ambient with 50 C/W (limit 125 C recommended, 150 C max)
+PASS  U4 ESTIMATED dissipation 0.89 W at 14.8 V (ground current 45 mA is an ESTIMATE) -> Tj 97 C at 70 C ambient WITH the 27.3 C/W clip-on heat sink (limit 125 C recommended, 150 C max)
+WARN  WITHOUT the heat sink Tj would be 126 C at 70 C ambient (62.5 C/W free air, 0.89 W): the heat sink is required, not optional
 == fuse and current-limit coordination
 PASS  F3 taps +12V (after Q1 reverse protection and the D3 TVS), F1 feeds Q1
 PASS  F2 (LCD adapter) is on the raw battery node, not on any node the fan fault current flows through after F3
 PASS  LCD_12V is only F2 and J3: the fan branch cannot load it
 PASS  F3 0.315 A < F1 1.0 A, same 5x20 time-lag family
-PASS  F3 0.315 A derated 75 % = 0.24 A >= spec budget 0.2 A; the branch needs 0.14 A (fan 0.09 A + regulator ground current 0.045 A)
+PASS  F3 0.315 A derated 75 % = 0.24 A >= spec budget 0.2 A; the branch needs 0.14 A (fan 0.09 A + regulator ground current 0.045 A: that 0.045 A is an ESTIMATE from the 5 V part's fig. 5, MEASURE IT: bench A0)
 PASS  F3 is 2.3 x the branch current at the fan's maximum; locked-rotor restart current is NOT in the fan datasheet (MISSING)
 PASS  regulator short circuit (>= 1.6 A) = 5.1 x F3: Schurter pre-arcing table gives 4 x In 0.15-3 s, 10 x In 0.02-0.3 s, so F3 opens within 3 s at the very latest
 PASS  F1 sees 1.85 x In during that time: its table gives 2.1 x In max 120 s, 2.75 x In min 0.6 s; the minimum at 1.85 x In is NOT tabulated (curve, read by eye: about 10 s)
@@ -119,4 +123,4 @@ PASS  the only pull-ups on the fan lines go to the shield's own 3.3 V (tach) and
 WARN  double fault (yellow wire shorted to 12-14.8 V AND the Discovery 3V3 not powered) would push about 2.4 mA through R12 into the 3V3 net: harmless with the Discovery running (it loads that rail), untested otherwise
 WARN  fan internal PWM / tach pin structure is not in the datasheet (internal pull-up voltage, clamp): a fan powered while the shield 5 V / 3V3 are off may leak a little through R8 / R12: bench test A6
 
-0 FAIL, 7 WARN
+0 FAIL, 8 WARN

@@ -15,6 +15,7 @@ tail -1 reports/fan_checks.txt
 $PY tools/check_mech.py 2>&1 | grep -v -E "swig|wxApp|Debug: Adding|stdpbase|Fontconfig" > reports/mech_checks.txt || true
 grep -q "^0 FAIL" reports/mech_checks.txt || { cat reports/mech_checks.txt; exit 1; }
 tail -1 reports/mech_checks.txt
+python3 tools/check_owned.py
 python3 tools/check_jlc.py || true
 python3 tools/fab.py
 $K sch export pdf -o fab/Dash_Shield_schematic.pdf Dash_Shield.kicad_sch >/dev/null 2>&1 || true

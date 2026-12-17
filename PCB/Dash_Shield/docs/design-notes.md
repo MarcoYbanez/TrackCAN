@@ -10,6 +10,18 @@ SMD part, **D4 (SOT-23 PESD1CAN, existing since TCAN-35)**. The owner has no hot
 `tools/check_jlc.py`]); files: `fab/Dash_Shield_JLC_BOM.csv`, `fab/Dash_Shield_JLC_CPL.csv` (check the part rotation in JLC's preview).
 Everything else is through-hole and hand-soldered. All parts added by TCAN-38 are through-hole.
 
+**D4 in detail (audit B2/B3, decision: the part is not changed):**
+- **Pinout is not confirmed from a primary source** (the Nexperia SOT-23 datasheet could not be fetched). Before trusting it, diode-test the 10 PESD1CAN parts you own
+  (DigiKey 5272-PESD1CANCT-ND): in diode-test mode the common pin (pin 3, the single pin on one side of the SOT-23) must read about 0.5-0.9 V to each of the other two pins in one
+  polarity and open in the other (a bidirectional array: two back-to-back diode pairs share the common pin), and pins 1 and 2 must read open to each other. If a different pin is the common one, stop.
+- **Rotation in JLC's preview:** upload gerbers + BOM + CPL; in the 3D/placement preview the SOT-23 must sit with its single pin (pin 3, GND) on the single-pad side of the footprint,
+  the two-pad side carrying CAN H and CAN L. If it is turned 180 degrees, fix the rotation in the JLC CPL screen. A 180 degree error puts the CAN lines on the common pin and shorts the bus.
+- **Status:** Nexperia lists the SOT-23 PESD1CAN as **"Not for Design In"** (nexperia.com/product/PESD1CAN, seen in a web search 2026-12-17, the page itself not opened by me); the
+  production family it lists, PESD1CANFD24L-Q, was not read. JLC still stocks C15771.
+- **Options** (owner decides; the owner prefers JLC for SMD): (1) keep JLC assembly after the preview check (default); (2) PCB-only and hand-solder one owned PESD1CAN with flux, or on the
+  owned SparkFun SOT-23-to-DIP adapter (1568-00717-ND) only if you accept a SOT-23 joint: that needs a new footprint (design change); (3) omit D4, which breaks the node rule (ESD diode on the pair).
+- **Through-hole alternative: none found.** I searched for an axial/DIP CAN ESD array: every CAN-specific part found (TI ESD2CAN24/ESD2CANFD24, Littelfuse SM24CANB, Bourns CDSOT23-T24CAN, Nexperia
+  PESD2CAN) is SOT-23 or smaller, and an axial TVS (1.5KE/P6KE class) has far too much capacitance for CAN edges (no datasheet read for a through-hole CAN part: none found).
 ## 1. What it does
 Arduino Uno V3 shield (68.58 x 53.34 mm body, Uno mounting holes) that plugs into the Discovery's Arduino connectors CN2/CN3/CN6/CN7.
 Those connectors are on the Discovery's **bottom** side [verified, UM2488 Rev 10 figure 5]; the shield sits behind the Discovery,
@@ -32,11 +44,11 @@ LCD adapter and for the fan circuit. The Uno body (header pattern, its four hole
 - H11L1M [verified, onsemi datasheet]: VCC 3-15 V (3.3 V used), IF(on) max 1.6 mA (at VCC 5 V), IF max 30 mA, LED reverse 6 V.
   With 1.8k [estimate]: 2.1 mA at 5 V, 6 mA at 12 V, 7.4 mA at 14.5 V. Check on the bench with the real signal (to-do).
 - Power budget [estimate]: Discovery <= 0.5 A at 5 V -> about 0.25 A at 12 V through F1; LCD 0.69-0.92 A through F2; fan branch
-  up to 0.14 A through F3 and F1 (section 4). J1 / VBAT_RAW carries about 1.3 A on 0.6 mm tracks (1.65 A, IPC-2221 [estimate]).
+  up to about 0.14 A through F3 and F1 (section 4; **this 0.14 A is an ESTIMATE**: 0.09 A fan + a guessed 0.045 A regulator ground current). J1 / VBAT_RAW carries about 1.3 A on 0.6 mm tracks (1.65 A, IPC-2221 [estimate]).
 
 ## 3. Checks (all run by `sh tools/build_all.sh`, from PCB/Dash_Shield)
 Result of the last run [verified]: netlist == design (166 pins, 59 components), **ERC 0**, **DRC 0 errors / 0 unconnected / 0 schematic
-parity**, GND connectivity 0 isolated groups, trace audit, `check_fan.py` 0 FAIL (7 WARN), `check_mech.py` 0 FAIL,
+parity**, GND connectivity 0 isolated groups, trace audit, `check_fan.py` 0 FAIL (8 WARN), `check_owned.py` 0 FAIL, `check_mech.py` 0 FAIL,
 `verify_independent.py` 0 FAIL, `check_jlc.py` D4 found. Silkscreen DRC warnings only, plus five expected `lib_footprint_mismatch`
 warnings: A1 (its whole-board courtyard replaced by courtyards around the header rows and holes) and H1-H4 (the 3.45 mm courtyard of
 the tail holes removed so it does not clash with the Uno hole keep-out). The audit still flags the thinnest GND *track*: GND is a
@@ -48,6 +60,7 @@ solid pour on both layers with stitching vias, which carries the return current 
 | `check_fan.py` | every datasheet number it uses is looked up in the saved PDF text first; fan rail window, regulator heat, fuse and current-limit coordination, PWM levels and reset default, tach current and levels, NTC ranges, MCU pin limits, isolation graph |
 | `verify_independent.py` | second path: reads KiCad's own netlist (not `design.py`), checks spec sections 4-5 item by item, re-derives the rail window by corner enumeration and a closed form |
 | `check_mech.py` | tail holes vs the adapter's holes read from `LCD_Adapter.kicad_pcb` (73 x 49 mm, rigid fit), existing parts unmoved against commit 9c2a6d9, standoff clearance, J7 footprint vs the Molex drawing, C9 distance to J7, fan copper at least 3 mm from the RPM/SPEED/CAN copper (measured 6.6 mm) |
+| `check_owned.py` | every part marked owned is on the owner's DigiKey invoices in sufficient quantity (part numbers only; private folder read-only) |
 | `check_jlc.py` | D4's LCSC code exists in the JLC library with stock (needs network) |
 
 ## 4. Fan circuit (TCAN-38)
@@ -84,9 +97,17 @@ own fuse, separate from F2 (F2 is on the raw `VBAT_RAW` node and feeds only J3).
   datasheet not read], so the Discovery stays up; the LCD feed `LCD_12V` is only F2 and J3, on the battery side [verified: netlist check].
   Not proved: that F3 opens before F1 for worst-case tolerances (F1 at 1.85 x In: minimum time not tabulated, about 10 s read by eye
   from the curve). The MCU does not depend on it.
-- **Heat:** 0.89 W worst case at 14.8 V (regulator ground current in dropout about 45 mA at 100 mA, read by eye from fig. 5 of the
-  datasheet, which is for the 5 V part) -> Tj 115 C at 70 C ambient with 50 C/W free-air TO-220 [estimate, not from the datasheet: its
-  23.3 C/W assumes a heat sink]. Below the 125 C recommended limit with little margin at the fan's own 70 C ceiling: **OPEN**, measure it.
+- **Heat (ESTIMATE, audit R1/R2):** the LM2940's ground current is in its high "dropout mode" for the whole 12-14.8 V battery range (Vin - Vout < 3 V, TI p1). The 12 V table gives
+  no number for that region; fig. 5 (a **5 V part**, read by eye) shows about 40-48 mA at 100 mA load, so **0.045 A is an estimate** and so are the 0.14 A branch current and 0.89 W
+  (14.8 V in, 12 V out, 0.09 A). **Without a heat sink** the free-air TO-220 (62.5 C/W, onsemi FQP47P06 sheet, same package, reported by the audit: LM2940's own 23.3 C/W assumes a heat
+  sink) gives Tj 126 C at 70 C ambient: above the 125 C recommended limit. **So U4 gets a clip-on heat sink: Aavid/Boyd 576802B00000G**, plug-in style with four spring clips, 27.3 C/W,
+  19.05 mm high, 14.48 x 12.70 mm plan [verified, its datasheet, saved]. With TI's 1.1 C/W junction-to-case (bottom) and a guessed 2 C/W dry contact: Tj 97 C at 70 C ambient [estimate].
+  The sink is at the tab potential = GND (TI pin table: tab = GND), clear of Q1 (whose tab is the live drain, 50 mm away) and the adapter standoffs; `check_mech.py` proves the sink's footprint
+  touches no other part (U4 and C7 were moved to make room). Orientation of the 14.48 x 12.70 box is my reading of the drawing: confirm with the part.
+  **The first bench step (A0) measures the real branch current and ground current**, then `check_fan.py`'s ASSUME is updated.
+- **Part status (audit R8):** the audit reported a TI end-of-life / last-time-buy flag on LM2940T-12.0/NOPB. My own search (2026-12-17) found Octopart "LIFEBUY" on the sibling LM2940T-12.0 (stale,
+  two years old), "Production/Active" on the NOPB part and no TI or DigiKey notice: **unconfirmed**. Buy 2 now. **Fallback:** LM2940CT-12/NOPB, same TO-220 pinout, same datasheet (C grade: 45 V / 1 ms
+  instead of 60 V / 100 ms, 0 to 125 C instead of -40 to 125 C [verified, SNVS769J 6.1, orderable table]): still above the 33 V clamp for short pulses, weaker for a long load dump.
 - **Output capacitor:** C8 47 uF 50 V Nichicon UPV1H470 (owned). TI requires >= 22 uF and ESR 0.1-1 ohm (about 0.1-1.8 ohm at this light
   load, fig. 27) [verified]. The UPV's ESR (0.42 ohm max at 100 kHz, 20 C) is from a distributor listing [unverified], and
   aluminium ESR rises sharply when cold (TI: about 30 x from 25 to -40 C): **OPEN, bench step A-LDO.** C7 1 uF input capacitor (TI: 0.47 uF
@@ -137,8 +158,12 @@ Both: 10k from +3V3, **47k + 100 nF** into the ADC pin, 2-pin KK connector (pin 
   (pitch 2.54, hole 1.02 mm recommended); that 22-01-3047 is a 2695-series housing is a distributor listing [doc]].
   Pin order = the fan's wire list: 1 red +12 V, 2 black GND, 3 yellow tach, 4 blue PWM [verified, fan p5; check the colours on the
   delivered fan before energising]. **A friction lock is a retention ramp, not a positive latch: OPEN, connector choice for the owner;**
-  the alternative is a Micro-Fit 3.0 4-position (not read). **J1 and J7 are both 4-pin KK with the same housing: do not mix them**
-  (the trunk harness in J7 would put battery voltage on the regulator output and CAN H/L on the tach and PWM lines). Colour-code them.
+  **J1 and J7 are both 4-pin KK with the same housing: nothing stops a mis-mate** (the trunk harness in J7 would put battery voltage on the regulator output and CAN H/L on the tach and
+  PWM lines); likewise J3 (fused 12 V out), J8 and J9 are all 2-pin KK. **Design fix evaluated (audit R3), not applied:** a different through-hole family for J7 (Molex Micro-Fit 3.0, 4-position,
+  positive latch, physically incompatible with KK) and different pin counts for J8/J9 would remove the mis-mate. Not applied because: no Micro-Fit datasheet or footprint was read, it needs a new
+  crimp tool and terminals you do not own (no crimp tool is on your invoices), the tail has no room for 5- and 6-pin NTC headers beside the heat sink, and every change re-routes the board.
+  **Recommendation (owner decision):** before ordering, change **J7 only** to Micro-Fit 3.0 if you will buy the crimper; keep J8/J9 KK, 47 k protected, and colour-code and label all
+  KK leads (J1 red, J7 white with a "FAN" sleeve, J3/J8/J9 different colours).
 - Test points (2 mm THT pads): TP1 fan rail, TP2 GND, TP3 PWM at the fan pin, TP4 tach at the connector, grouped beside J7.
 - Noise: the fan circuit lives in the tail; its copper stays at least 6.6 mm from the RPM/SPEED opto and CAN copper (rule 3 mm) [verified, `check_mech.py`].
   The fan runs from its own regulator output, and its return current goes straight to the GND pour.
@@ -219,8 +244,9 @@ is to feed the Discovery's 5 V by wires from U1 instead of J4 (owner decision). 
 - **Reset and failsafe:** the pin must be high-Z or low, so Q2 is off and the line sits high (full speed, **if** bench test A3 confirms high = full speed). Failsafe =
   release the pin (analog/input) or force the timer output low; the hardware default is the same. Do not rely on 0 % duty or a floating input being "off": undefined in the fan datasheet.
   Start with the line high for 15 s, then control.
-- **Tach:** PB4, **TIM3_CH1, AF2**, input capture with the digital filter on (the RC passes about 1.7 kHz); count rising edges, **RPM = 30 x Hz**. PB4 comes out of reset as **NJTRST**:
-  remap it to TIM3_CH1 and **disable the internal pull-up/pull-down** (DS12923 table 10 note 4 and the 0.86 V margin in 4.3). A stall is a steady level: detect it with an
+- **Tach:** PB4, **TIM3_CH1, AF2**, input capture with the digital filter on (the RC passes about 1.7 kHz); count rising edges, **RPM = 30 x Hz**. PB4 comes out of reset as **NJTRST with its internal pull-up on** (RM0399 12.3.1: MODER B reset 0xFFFFFEBF, PUPDR B reset 0x00000100; read by the audit, not by me): **at the very start
+  of boot, before anything else, set PB4 to AF2 (TIM3_CH1) with no pull.** Consequence if late: the 30-50 k pull-up is on, the tach low level rises toward the 0.94 V limit (0.86 V worst case) and a
+  yellow-wire short to 12 V violates DS12923 table 10 note 4 (clamped by D7 at 5.1 V, small, but out of spec). SWD debugging is unaffected. Remap it to TIM3_CH1 and **disable the internal pull-up/pull-down** (DS12923 table 10 note 4 and the 0.86 V margin in 4.3). A stall is a steady level: detect it with an
   **edge timeout** (no edge for about 2 s while commanded above the minimum duty, allowing the 15 s start-up), never by reading the level. Missing tach while commanded -> report the fault.
 - **ADC:** PC0 (A0) and PF8 (A1), input <= 3.3 V (3.22 V at -40 C). Source impedance about 57 k with 100 nF at the pin: long sampling time, average 16+ samples. Open circuit reads
   3.30 V and a short 0 V (fault detection). Convert with Beta 3977 K, R25 10 k for J8; J9 needs the panel's own calibration.
@@ -233,11 +259,14 @@ saturation arithmetic; tach levels and clamp; NTC ranges; hole pattern fit; exis
 
 | risk | step |
 |---|---|
+| **Branch current and LM2940 ground current are ESTIMATES (0.045 A guessed from the 5 V part)** | **A0 (first step): measure the F3-branch input current with the fan connected and with it unplugged; update `check_fan.py`** |
+| U4 runs hot without a heat sink (126 C estimate at 70 C ambient; 97 C with the 27.3 C/W clip-on) | A-HEAT with the sink fitted |
+| PB4 pull-up on between reset and firmware setup (NJTRST) | A4: probe TP4 with the Discovery held in reset, then after boot; confirm AF2 no-pull is set first thing in main |
+| D4 pinout and JLC rotation not confirmed | diode-test the 10 owned parts; check JLC's preview before paying |
 | LM2940 oscillates with the electrolytic's ESR, worse cold | A-LDO: scope TP1 at no load and 90 mA, then cold |
 | High line = full speed; floating = full speed (fan datasheet silent) | A3: 0 %, 100 %, floating at the PWM pin on the real fan |
 | Fan pin / tach pin structure; back-feed with the shield off | A6 |
 | Tach VOL margin (0.86 V vs 0.94 V worst case) and the Discovery 3V3 value | A4: scope TP4 with firmware pulls off; measure 3V3 |
-| U4 junction temperature (115 C estimate at 70 C ambient) | A-HEAT: thermocouple on the tab at 14.5 V, warm |
 | OKI 5 V accuracy vs the fan's VIH | measure the PWM high level |
 | F3 vs F1 ordering at a regulator short; nuisance trips at locked-rotor restart | A6: short TP1 to GND on a current-limited supply |
 | 1.5KE24A clamp is [doc] 33 V (not read) | read the Littelfuse datasheet before trusting the 60 V margin |
@@ -249,17 +278,24 @@ saturation arithmetic; tach levels and clamp; NTC ranges; hole pattern fit; exis
 
 Limits of this work: no SPICE; the fan's start-up and locked-rotor current are MISSING; the project's transient test profile does not exist.
 
+## 11b. Independent audit of PR #27 (verdict READY AFTER FIXES) and what was done
+Fixed in this revision: B1 (R4/R6 1.8 k not owned: now on the buy list; `check_owned.py` checks every "owned" line against the invoices, 18 codes, 0 FAIL); R1 (heat sink, section 4.1);
+R2 (current numbers labelled ESTIMATE, bench A0); R4 (PB4 early-boot rule, section 10); R8 (LM2940 status and fallback); B2/B3 (D4 procedure, top); R10 (to-do warns about the old order folder);
+a silent failure in `route_until_clean.sh` (a failing `gen_pcb.py` left a stale board that still passed DRC) now stops the build. Evaluated and left open: R3 (section 4.5). Unchanged and open:
+R5 (F3 vs F1 and thermal-shutdown cycling, bench A6), R6 (load-dump profile), R7 and the fit tests, R9 (fan PWM behaviour).
+
 ## 12. Sources read this session [verified] and missing
 Read: Same Sky CFM-60BG68 datasheet; TI LM2940 SNVS769J (incl. figs 5, 27); ST DS12923 Rev 3 (tables 10, 11, 13, 58, 59, 87, AF and pin tables); ST UM2488 Rev 10 (tables 8, 17);
-onsemi 2N3904/D Rev 3, 2N7000/D Rev 8, 1N52xxB; ST L4940 DocID2141 Rev 14; Schurter FST 5x20; Vishay NTCLE100E3; Molex 22112042 product page and SD-6373-001; JLC parts API.
+onsemi 2N3904/D Rev 3, 2N7000/D Rev 8, 1N52xxB; ST L4940 DocID2141 Rev 14; Schurter FST 5x20; Aavid 576802B00000G; Vishay NTCLE100E3; Molex 22112042 product page and SD-6373-001; JLC parts API.
 **Missing (owner or a later session):** RM0399 (reset states, core/peripheral allocation); Littelfuse 1.5KE24A; Murata OKI-78SR (input range, 5 V accuracy); onsemi FQP47P06 (Rds(on));
 Nichicon UPV ESR curve; the Molex 22-01-3047 housing datasheet; Youritech NTC R/T; the project's transient test profile; DigiKey codes for the new parts.
 
 ## 13. OPEN (needs the owner or the bench)
-1. **Order type:** PCB + JLC assembly for D4 (or hand-solder D4 and order PCB only).
+0. **Buy 1.8 k resistors** for R4/R6 (not owned), the clip-on heat sink, a spare LM2940 (sections 4.1, to_buy.csv).
+1. **Order type:** PCB + JLC assembly for D4 after the diode test and the JLC rotation check (top of this file); or hand-solder D4 and order PCB only; or omit it.
 2. **Standoff height and the J4 USB-A plug** under the adapter (section 8): right-angle plug or wires; measure.
 3. **Cranking window:** default = the fan rail follows the battery below 11.6 V (fan stops below about 7.8 V, restarts).
-4. **Connector:** friction-lock KK 22-23-2041 (default) vs a positive-latch family; J1/J7 and J3/J8/J9 mis-mating.
+4. **Connector:** friction-lock KK 22-23-2041 (default) vs Micro-Fit 3.0 for J7 (recommended, needs a crimper); J1/J7 and J3/J8/J9 mis-mating stays a risk until then (4.5).
 5. **Panel NTC:** new 2-wire lead to J9, and a Youritech table or bench calibration.
 6. **Transient test profile** for the fan branch (none exists); the 1.5KE24A clamp from its datasheet.
 7. Fan behaviour with the line floating / high / 0 % (A3); regulator stability and heat (A-LDO, A-HEAT); tach margin (A4).

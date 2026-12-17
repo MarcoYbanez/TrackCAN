@@ -41,7 +41,7 @@ PLACE = {
     "J5": (36.0, 37.0, 0), "JP1": (36.0, 41.5, 0), "R3": (40.0, 41.5, 0), "D4": (45.0, 37.0, 0),
     "U2": (12.5, 30.5, 0), "R4": (21.5, 30.0, 0), "D5": (21.5, 33.3, 0), "R5": (21.5, 36.6, 0), "C5": (9.4, 35.2, 90),
     # TCAN-38 fan circuit in the tail (y > 56: below the LCD adapter's 56 mm outline); vertical (rot 90) axial parts keep it compact
-    "F3": (-3.6, 62.8, 0), "U4": (24.0, 61.0, 0), "C7": (34.0, 59.5, 0), "C8": (46.0, 63.0, 0), "Q2": (56.0, 60.0, 0), "C9": (61.0, 73.0, 90),
+    "F3": (-3.6, 62.8, 0), "U4": (28.0, 61.0, 0), "C7": (30.0, 69.5, 0), "C8": (46.0, 63.0, 0), "Q2": (56.0, 60.0, 0), "C9": (61.0, 73.0, 90),
     "J7": (67.0, 74.5, 90),
     "R12": (-4.0, 80.5, 90), "R13": (-0.5, 80.5, 90), "C10": (3.0, 80.5, 90), "D7": (6.5, 80.5, 90),
     "R14": (10.5, 80.5, 90), "R15": (14.0, 80.5, 90), "C11": (17.5, 80.5, 90), "J8": (23.0, 78.0, 90), "J9": (30.0, 78.0, 90),
@@ -169,7 +169,7 @@ def outline_drawings(board):
     for i, line in enumerate(lines):
         back_label(board, line, 34.0, 10.0 + 4.2 * i, 1.0)
     for x, y, line in ((59.8, 77.6, "1 +12V red"), (59.8, 78.8, "2 GND blk"), (59.8, 80.0, "3 TACH yel"), (59.8, 81.2, "4 PWM blue"),
-                       (19.5, 71.3, "J8 inlet NTC"), (26.0, 72.5, "J9 LCD NTC"), (-5.4, 56.3, "F3 0.315A T")):
+                       (19.5, 71.8, "J8 inlet NTC"), (26.0, 72.5, "J9 LCD NTC"), (-5.4, 56.3, "F3 0.315A T")):
         label(board, line, x, y, 1.0)
 
 
@@ -212,7 +212,9 @@ def main():
         fp.SetSheetfile(c["sheetfile"])
         if c["lcsc"]:
             fp.SetField("LCSC", c["lcsc"])
-            fp.GetFieldByName("LCSC").SetVisible(False)
+            for fld in fp.GetFields():
+                if fld.GetName() == "LCSC":
+                    fld.SetVisible(False)
         if c["dnp"]:
             fp.SetDNP(True)
             fp.SetExcludedFromBOM(True)

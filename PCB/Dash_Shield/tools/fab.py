@@ -56,6 +56,9 @@ EXTRAS = [   # not board parts: what you need to connect and mount it (quantitie
     (1, "Short USB-A to Micro-B cable (power)", "J4 to the Discovery's CN15", "set the Discovery's JP8 jumper to USBPWR"),
     (2, "2.54 mm jumper shunts", "JP1", "CAN termination (only at a bus end)"),
     (1, "Female 3-pin 2.54 mm jumper lead", "J5 to the Discovery's CAN connector", "check that connector's pinout first"),
+    (1, "Aavid/Boyd 576802B00000G TO-220 plug-in (clip-on) heat sink, 27.3 C/W, 19.05 mm high (aavid-576802b00000g datasheet read; check stock)", "U4", "regulator heat: about 126 C without it at 70 C ambient (estimate), about 97 C with it (design notes 4.1)"),
+    (1, "Spare TI LM2940T-12.0/NOPB (buy 2 in total; fallback LM2940CT-12/NOPB, same pinout, 45 V / 1 ms, 0 to 125 C)", "U4 spare", "a TI end-of-life flag on the part was reported by an audit and could not be confirmed"),
+    (3, "1/4 W 1 % metal film 1.8k spares (Stackpole/Yageo MFR-25FRF52-1K8)", "R4, R6 spares", "not owned (audit B1)"),
     (4, "M3 standoffs + screws", "the 4 Uno mounting holes", "mounting in the enclosure"),
     (4, "M3 standoffs + screws (height OPEN: taller than the tallest shield part, see design notes 9)", "the 4 LCD-adapter holes (TCAN-38 tail)", "the adapter stands on the shield"),
     (1, "Same Sky CFM-6025BG68-135-253-22 fan (DigiKey 2223-CFM-6025BG68-135-253-22-ND, per the fan spec)", "J7", "exhaust fan, 4-wire, 26 AWG leads: crimp KK terminals onto the leads (red, black, yellow, blue)"),
@@ -72,11 +75,17 @@ WHY = {   # one line per buy-list part: why it is on the board (TCAN-38 addition
     "Q2": "TCAN-38: open-collector PWM stage so PA6 never touches the fan and the line defaults high in reset; onsemi 2N3904/D read",
     "D7": "TCAN-38: clamps a harness short on the tach wire below PB4's 6 V limit; onsemi 1N52xxB sheet read",
     "D3": "existing TCAN-35: 24 V surge clamp on the 12 V input",
+    "R4": "existing TCAN-35: opto LED series resistor; 1.8k is NOT on your invoices (audit B1)",
     "F1": "existing TCAN-35", "F2": "existing TCAN-35", "J1": "existing TCAN-35", "J3": "existing TCAN-35", "J4": "existing TCAN-35", "J6": "existing TCAN-35",
     "LED1": "existing TCAN-35",
 }
-DK = {   # DigiKey codes read from the owner's invoices or the fan spec; everything else: search the MPN
+DK = {   # DigiKey codes: seen on DigiKey pages through web-search snippets by the independent audit (not a live order, stock/status may differ); the rest: search the MPN
     "J7": "search MPN 22-23-2041 (code not looked up)",
+    "U4": "LM2940T-12.0/NOPB-ND (web snippet, not live; check stock, see design notes 4.1 on the TI status)",
+    "Q2": "2N3904FS-ND (web snippet, not live; buy exactly the onsemi 2N3904BU: other makers can be C-B-E)",
+    "D7": "1N5231B-ND (web snippet, not live)",
+    "D3": "1.5KE24ALFCT-ND (web snippet, not live)",
+    "R4": "search MPN MFR-25FRF52-1K8; by the pattern of your owned codes 13-MFR-25FRF52-1K8CT-ND (NOT looked up)",
 }
 
 

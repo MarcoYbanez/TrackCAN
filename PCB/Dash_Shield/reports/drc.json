@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-17T01:36:06",
+    "date": "2026-12-17T01:57:22",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -38,57 +38,27 @@
             "description": "Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'",
             "items": [
                 {
-                    "description": "Footprint H4",
-                    "pos": {
-                        "x": 70.2,
-                        "y": 52.5
-                    },
-                    "uuid": "150de2f5-6ddf-4f86-b364-afcc441462f7"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_mismatch"
-        },
-        {
-            "description": "Footprint 'Arduino_UNO_R3_WithMountingHoles' does not match copy in library 'Module'",
-            "items": [
-                {
-                    "description": "Footprint A1",
-                    "pos": {
-                        "x": 27.94,
-                        "y": 2.54
-                    },
-                    "uuid": "24b72bd2-df94-422f-b53f-395b2d25d5cb"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_mismatch"
-        },
-        {
-            "description": "Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'",
-            "items": [
-                {
-                    "description": "Footprint H1",
-                    "pos": {
-                        "x": -2.8,
-                        "y": 3.5
-                    },
-                    "uuid": "385e7eb6-1337-45dc-a86d-a9e676ce81ca"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_mismatch"
-        },
-        {
-            "description": "Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'",
-            "items": [
-                {
                     "description": "Footprint H2",
                     "pos": {
                         "x": 70.2,
                         "y": 3.5
                     },
-                    "uuid": "3c4b6047-8719-40fc-a8c1-5cafef4da03d"
+                    "uuid": "544a80b4-377d-49d9-a2dc-89f33480b02e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'",
+            "items": [
+                {
+                    "description": "Footprint H4",
+                    "pos": {
+                        "x": 70.2,
+                        "y": 52.5
+                    },
+                    "uuid": "bc1a56df-73cd-4a0e-a5b3-d289e8cdb44f"
                 }
             ],
             "severity": "warning",
@@ -103,7 +73,37 @@
                         "x": -2.8,
                         "y": 52.5
                     },
-                    "uuid": "4b925abe-fe33-4f15-992b-b4c9a3262f33"
+                    "uuid": "c028521e-5832-41db-8161-783786b58317"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'",
+            "items": [
+                {
+                    "description": "Footprint H1",
+                    "pos": {
+                        "x": -2.8,
+                        "y": 3.5
+                    },
+                    "uuid": "c55ae5f5-774c-45e7-83e0-1499207bde14"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'Arduino_UNO_R3_WithMountingHoles' does not match copy in library 'Module'",
+            "items": [
+                {
+                    "description": "Footprint A1",
+                    "pos": {
+                        "x": 27.94,
+                        "y": 2.54
+                    },
+                    "uuid": "f017535e-7b43-4bb6-9727-c2306a98a7f1"
                 }
             ],
             "severity": "warning",
@@ -113,35 +113,12 @@
             "description": "Silkscreen clearance",
             "items": [
                 {
-                    "description": "Reference field of J8",
-                    "pos": {
-                        "x": 18.63,
-                        "y": 76.73
-                    },
-                    "uuid": "34637f5d-927f-4a4f-8868-d0fe036fe24f"
-                },
-                {
-                    "description": "Segment of C11 on F.Silkscreen",
-                    "pos": {
-                        "x": 18.87,
-                        "y": 75.38
-                    },
-                    "uuid": "934efcb5-055c-48da-b9d1-aeff404de78c"
-                }
-            ],
-            "severity": "warning",
-            "type": "silk_overlap"
-        },
-        {
-            "description": "Silkscreen clearance",
-            "items": [
-                {
                     "description": "Segment of C10 on F.Silkscreen",
                     "pos": {
                         "x": 4.37,
                         "y": 75.38
                     },
-                    "uuid": "005d0a53-4611-4989-85d3-5f759c3771a3"
+                    "uuid": "c2369544-40c2-4099-b378-74fb75b5b07b"
                 },
                 {
                     "description": "Reference field of D7",
@@ -149,7 +126,7 @@
                         "x": 4.38,
                         "y": 76.69
                     },
-                    "uuid": "9622feac-93e7-456b-a9d0-2514809c290a"
+                    "uuid": "e91a52ca-c60a-473b-be91-a19b2e220fa0"
                 }
             ],
             "severity": "warning",
@@ -159,20 +136,66 @@
             "description": "Silkscreen clearance",
             "items": [
                 {
-                    "description": "Segment of C10 on F.Silkscreen",
-                    "pos": {
-                        "x": 4.37,
-                        "y": 75.38
-                    },
-                    "uuid": "005d0a53-4611-4989-85d3-5f759c3771a3"
-                },
-                {
                     "description": "Footprint text of D7 (K)",
                     "pos": {
                         "x": 4.7,
                         "y": 80.5
                     },
-                    "uuid": "40ac7677-041f-4e45-9ab6-66e06e6bc046"
+                    "uuid": "10802bc7-2da6-4bb4-93ab-74fc3fe2b309"
+                },
+                {
+                    "description": "Segment of C10 on F.Silkscreen",
+                    "pos": {
+                        "x": 4.37,
+                        "y": 75.38
+                    },
+                    "uuid": "c2369544-40c2-4099-b378-74fb75b5b07b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of C11 on F.Silkscreen",
+                    "pos": {
+                        "x": 18.87,
+                        "y": 75.38
+                    },
+                    "uuid": "094399e5-3d10-4ec0-bbd3-ebb03418c5c1"
+                },
+                {
+                    "description": "Reference field of J8",
+                    "pos": {
+                        "x": 18.63,
+                        "y": 76.73
+                    },
+                    "uuid": "cf3d0e9c-52b7-444f-adf9-e3a22cc3c62e"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "PCB text 'J9 LCD NTC' on F.Silkscreen",
+                    "pos": {
+                        "x": 26.0,
+                        "y": 72.5
+                    },
+                    "uuid": "b130a2eb-f74e-4219-b102-d9e6f8e92335"
+                },
+                {
+                    "description": "PCB text 'J8 inlet NTC' on F.Silkscreen",
+                    "pos": {
+                        "x": 19.5,
+                        "y": 71.8
+                    },
+                    "uuid": "c4606d7d-b449-40ff-9274-3cc8e4146a0f"
                 }
             ],
             "severity": "warning",
@@ -187,7 +210,7 @@
                         "x": 19.72,
                         "y": 79.38
                     },
-                    "uuid": "123a0cd8-a9da-41e2-a42e-00682a04626b"
+                    "uuid": "453865b2-7b81-4e2e-b576-5f8a2a39d18e"
                 },
                 {
                     "description": "Reference field of J9",
@@ -195,7 +218,7 @@
                         "x": 25.88,
                         "y": 76.73
                     },
-                    "uuid": "682e6986-0891-4f94-89e5-05947681733e"
+                    "uuid": "ebf48823-012b-4352-8d78-ff0e5974ce40"
                 }
             ],
             "severity": "warning",
@@ -210,7 +233,7 @@
                         "x": 62.88,
                         "y": 70.69
                     },
-                    "uuid": "5c1a5b5c-02ee-46d0-99f2-88bf5dab0ea6"
+                    "uuid": "1566052b-ab7c-4fce-9a08-9928583a5d64"
                 },
                 {
                     "description": "Segment of C9 on F.Silkscreen",
@@ -218,7 +241,7 @@
                         "x": 62.37,
                         "y": 67.88
                     },
-                    "uuid": "d6ee3a6a-0a5e-4842-a28a-38930fe30190"
+                    "uuid": "a62efa80-d105-440a-809b-afa8d4d61b21"
                 }
             ],
             "severity": "warning",
@@ -227,204 +250,21 @@
         {
             "description": "Silkscreen clearance",
             "items": [
-                {
-                    "description": "Footprint text of D6 (K)",
-                    "pos": {
-                        "x": 23.0,
-                        "y": 41.5
-                    },
-                    "uuid": "417e7f99-afac-49a2-9ff4-1c2efc6997d9"
-                },
-                {
-                    "description": "Segment of R6 on F.Silkscreen",
-                    "pos": {
-                        "x": 23.29,
-                        "y": 41.09
-                    },
-                    "uuid": "dfd5ede5-f14b-406b-bfc2-94b1f2d9d404"
-                }
-            ],
-            "severity": "warning",
-            "type": "silk_overlap"
-        },
-        {
-            "description": "Silkscreen clearance",
-            "items": [
-                {
-                    "description": "Reference field of D6",
-                    "pos": {
-                        "x": 28.08,
-                        "y": 41.13
-                    },
-                    "uuid": "0e608d9a-a100-4dd4-b14b-3eb40be6b34c"
-                },
-                {
-                    "description": "Segment of R6 on F.Silkscreen",
-                    "pos": {
-                        "x": 23.29,
-                        "y": 41.42
-                    },
-                    "uuid": "b1e20d16-89be-4da3-a9ce-3b6ac0654c38"
-                }
-            ],
-            "severity": "warning",
-            "type": "silk_overlap"
-        },
-        {
-            "description": "Silkscreen clearance",
-            "items": [
-                {
-                    "description": "Reference field of D5",
-                    "pos": {
-                        "x": 28.08,
-                        "y": 30.83
-                    },
-                    "uuid": "3d9b6ec3-67b7-4894-ab3f-961b2112586d"
-                },
-                {
-                    "description": "Segment of R5 on F.Silkscreen",
-                    "pos": {
-                        "x": 23.29,
-                        "y": 31.22
-                    },
-                    "uuid": "95df3e80-1ba6-4e51-b537-ca67b384c40f"
-                }
-            ],
-            "severity": "warning",
-            "type": "silk_overlap"
-        },
-        {
-            "description": "Silkscreen clearance",
-            "items": [
-                {
-                    "description": "Segment of R3 on F.Silkscreen",
-                    "pos": {
-                        "x": 40.54,
-                        "y": 40.29
-                    },
-                    "uuid": "07be78af-57f6-4287-b9b8-05f5de800c18"
-                },
-                {
-                    "description": "Reference field of JP1",
-                    "pos": {
-                        "x": 40.75,
-                        "y": 40.62
-                    },
-                    "uuid": "b335bd7e-0931-4166-b25c-bb763d218828"
-                }
-            ],
-            "severity": "warning",
-            "type": "silk_overlap"
-        },
-        {
-            "description": "Silkscreen clearance",
-            "items": [
-                {
-                    "description": "Segment of R2 on F.Silkscreen",
-                    "pos": {
-                        "x": 50.54,
-                        "y": 36.37
-                    },
-                    "uuid": "2aa0ce44-9e7d-4563-9a03-1300dd11b603"
-                },
-                {
-                    "description": "Reference field of D4",
-                    "pos": {
-                        "x": 51.0,
-                        "y": 36.1
-                    },
-                    "uuid": "d6a7683a-f541-45f3-8572-78460cfcc53b"
-                }
-            ],
-            "severity": "warning",
-            "type": "silk_overlap"
-        },
-        {
-            "description": "Silkscreen clearance",
-            "items": [
-                {
-                    "description": "Segment of R3 on F.Silkscreen",
-                    "pos": {
-                        "x": 40.54,
-                        "y": 40.62
-                    },
-                    "uuid": "33755c24-be04-4477-ad25-e42e80109a63"
-                },
-                {
-                    "description": "Reference field of JP1",
-                    "pos": {
-                        "x": 40.75,
-                        "y": 40.62
-                    },
-                    "uuid": "b335bd7e-0931-4166-b25c-bb763d218828"
-                }
-            ],
-            "severity": "warning",
-            "type": "silk_overlap"
-        },
-        {
-            "description": "Silkscreen clearance",
-            "items": [
-                {
-                    "description": "Polygon of D4 on F.Silkscreen",
-                    "pos": {
-                        "x": 49.7,
-                        "y": 38.12
-                    },
-                    "uuid": "14f41c2c-89ca-4167-82fd-a39962b5da40"
-                }
-            ],
-            "severity": "warning",
-            "type": "silk_overlap"
-        },
-        {
-            "description": "Silkscreen clearance",
-            "items": [
-                {
-                    "description": "Segment of D4 on F.Silkscreen",
-                    "pos": {
-                        "x": 50.24,
-                        "y": 38.89
-                    },
-                    "uuid": "35871767-d159-4805-8b1d-4fd334418501"
-                }
-            ],
-            "severity": "warning",
-            "type": "silk_overlap"
-        },
-        {
-            "description": "Silkscreen clearance",
-            "items": [
-                {
-                    "description": "Segment of D4 on F.Silkscreen",
-                    "pos": {
-                        "x": 51.76,
-                        "y": 36.94
-                    },
-                    "uuid": "36e4a639-b4e4-4f2e-8955-ee8c728b839d"
-                }
-            ],
-            "severity": "warning",
-            "type": "silk_overlap"
-        },
-        {
-            "description": "Silkscreen clearance",
-            "items": [
-                {
-                    "description": "Reference field of F2",
-                    "pos": {
-                        "x": 22.25,
-                        "y": 17.0
-                    },
-                    "uuid": "156834b3-02a4-43cc-b798-7293df3e2d00"
-                },
                 {
                     "description": "Segment of F1 on F.Silkscreen",
                     "pos": {
                         "x": 10.89,
                         "y": 16.41
                     },
-                    "uuid": "c5cbd569-487a-4e8a-9f78-ade6836fc24e"
+                    "uuid": "307406d7-f0e5-46d6-b2bf-036379019520"
+                },
+                {
+                    "description": "Reference field of F2",
+                    "pos": {
+                        "x": 22.25,
+                        "y": 17.0
+                    },
+                    "uuid": "c67369c3-112f-4560-8d49-54ce59874988"
                 }
             ],
             "severity": "warning",
@@ -439,7 +279,7 @@
                         "x": 10.89,
                         "y": 27.91
                     },
-                    "uuid": "51468e5b-ab25-47fd-914c-7334d87baafa"
+                    "uuid": "0280763e-6da1-4bc1-8e2c-bd99ea69980a"
                 },
                 {
                     "description": "Reference field of U2",
@@ -447,7 +287,7 @@
                         "x": 16.31,
                         "y": 28.17
                     },
-                    "uuid": "643a92ea-b602-4fc0-9527-cc691a353f40"
+                    "uuid": "2cd35523-7a8e-4acd-9292-7dbdfdc5ee57"
                 }
             ],
             "severity": "warning",
@@ -457,20 +297,158 @@
             "description": "Silkscreen clearance",
             "items": [
                 {
-                    "description": "Segment of R1 on F.Silkscreen",
+                    "description": "Reference field of D6",
                     "pos": {
-                        "x": 52.54,
-                        "y": 10.37
+                        "x": 28.08,
+                        "y": 41.13
                     },
-                    "uuid": "7cc720a1-3cc6-4ac3-b5e6-bb0340a450b6"
+                    "uuid": "1f9c09c2-2b65-4d60-8c06-a243a5770cff"
                 },
+                {
+                    "description": "Segment of R6 on F.Silkscreen",
+                    "pos": {
+                        "x": 23.29,
+                        "y": 41.42
+                    },
+                    "uuid": "81c414e5-d475-4c23-ab19-16ab2a3c6d03"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Footprint text of D6 (K)",
+                    "pos": {
+                        "x": 23.0,
+                        "y": 41.5
+                    },
+                    "uuid": "53bedab2-4cef-46ed-b320-ddaadad03e6b"
+                },
+                {
+                    "description": "Segment of R6 on F.Silkscreen",
+                    "pos": {
+                        "x": 23.29,
+                        "y": 41.09
+                    },
+                    "uuid": "9c564cf9-7b2f-419c-8a16-dc41bf1765cd"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of D5",
+                    "pos": {
+                        "x": 28.08,
+                        "y": 30.83
+                    },
+                    "uuid": "388af0d9-55ca-4403-80c3-8cc208a669a8"
+                },
+                {
+                    "description": "Segment of R5 on F.Silkscreen",
+                    "pos": {
+                        "x": 23.29,
+                        "y": 31.22
+                    },
+                    "uuid": "fd647d34-7b5d-4439-a0e8-fab7a0623490"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of R3 on F.Silkscreen",
+                    "pos": {
+                        "x": 40.54,
+                        "y": 40.29
+                    },
+                    "uuid": "98e0a102-0f6f-45ae-b78e-1cec873fd9d1"
+                },
+                {
+                    "description": "Reference field of JP1",
+                    "pos": {
+                        "x": 40.75,
+                        "y": 40.62
+                    },
+                    "uuid": "bd17652e-88fc-4ccd-96c8-be6a0c2d1a44"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of JP1",
+                    "pos": {
+                        "x": 40.75,
+                        "y": 40.62
+                    },
+                    "uuid": "bd17652e-88fc-4ccd-96c8-be6a0c2d1a44"
+                },
+                {
+                    "description": "Segment of R3 on F.Silkscreen",
+                    "pos": {
+                        "x": 40.54,
+                        "y": 40.62
+                    },
+                    "uuid": "d95f871c-7806-49a2-8b26-06793781396a"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of R2 on F.Silkscreen",
+                    "pos": {
+                        "x": 50.54,
+                        "y": 36.37
+                    },
+                    "uuid": "9b106a5c-79da-4f5e-87be-3049a6438a92"
+                },
+                {
+                    "description": "Reference field of D4",
+                    "pos": {
+                        "x": 51.0,
+                        "y": 36.1
+                    },
+                    "uuid": "9b47d3e3-8cf3-4845-8c9a-3354647df3b6"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
                 {
                     "description": "Reference field of D2",
                     "pos": {
                         "x": 54.06,
                         "y": 10.88
                     },
-                    "uuid": "bfc03b75-bb79-4653-afe3-0784ea4b1e27"
+                    "uuid": "098f8ad1-f17d-4ac9-84c4-43d9cecbe3f7"
+                },
+                {
+                    "description": "Segment of R1 on F.Silkscreen",
+                    "pos": {
+                        "x": 52.54,
+                        "y": 10.37
+                    },
+                    "uuid": "2bd7a59b-451d-463f-ab81-e2df48d2fec3"
                 }
             ],
             "severity": "warning",
@@ -485,7 +463,7 @@
                         "x": 23.0,
                         "y": 31.2
                     },
-                    "uuid": "81d74d7b-c87c-4807-a1e1-e2c237991db4"
+                    "uuid": "07c61f1f-ccfc-43d9-bc5a-d948ffbc9d3b"
                 },
                 {
                     "description": "PTH pad 1 [/Discovery Arduino headers, CAN pass-through, RPM and speed inputs/RPM_OUT] of R5",
@@ -493,90 +471,7 @@
                         "x": 22.75,
                         "y": 29.85
                     },
-                    "uuid": "d8445355-7f06-4aa4-8504-1fbe04421496"
-                }
-            ],
-            "severity": "warning",
-            "type": "silk_over_copper"
-        },
-        {
-            "description": "Silkscreen clipped by solder mask",
-            "items": [
-                {
-                    "description": "Reference field of D4",
-                    "pos": {
-                        "x": 51.0,
-                        "y": 36.1
-                    },
-                    "uuid": "d6a7683a-f541-45f3-8572-78460cfcc53b"
-                },
-                {
-                    "description": "PTH pad 1 [+5V] of R2",
-                    "pos": {
-                        "x": 50.0,
-                        "y": 35.0
-                    },
-                    "uuid": "80dbee53-b627-4a73-9807-158eaa25496e"
-                }
-            ],
-            "severity": "warning",
-            "type": "silk_over_copper"
-        },
-        {
-            "description": "Silkscreen clipped by solder mask",
-            "items": [
-                {
-                    "description": "Pad 1 [CANH] of D4 on F.Cu",
-                    "pos": {
-                        "x": 50.0625,
-                        "y": 37.55
-                    },
-                    "uuid": "ed13795d-eae8-4535-9bca-7944ce09a5bf"
-                }
-            ],
-            "severity": "warning",
-            "type": "silk_over_copper"
-        },
-        {
-            "description": "Silkscreen clipped by solder mask",
-            "items": [
-                {
-                    "description": "Pad 2 [CANL] of D4 on F.Cu",
-                    "pos": {
-                        "x": 50.0625,
-                        "y": 39.45
-                    },
-                    "uuid": "dae2da0b-1a0b-4e0f-b6a8-b4b4e7ad24a9"
-                }
-            ],
-            "severity": "warning",
-            "type": "silk_over_copper"
-        },
-        {
-            "description": "Silkscreen clipped by solder mask",
-            "items": [
-                {
-                    "description": "Pad 3 [GND] of D4 on F.Cu",
-                    "pos": {
-                        "x": 51.9375,
-                        "y": 38.5
-                    },
-                    "uuid": "8d5e8707-2f4c-411e-ae10-db916615f2de"
-                }
-            ],
-            "severity": "warning",
-            "type": "silk_over_copper"
-        },
-        {
-            "description": "Silkscreen clipped by solder mask",
-            "items": [
-                {
-                    "description": "PTH pad 2 [CANL] of R3",
-                    "pos": {
-                        "x": 47.62,
-                        "y": 39.25
-                    },
-                    "uuid": "da5571da-24b1-4537-b4c3-7b1b7938f33e"
+                    "uuid": "04ee9e0c-ac34-4a83-9ea7-fe98fa619403"
                 }
             ],
             "severity": "warning",
@@ -591,7 +486,7 @@
                         "x": 40.75,
                         "y": 40.62
                     },
-                    "uuid": "b335bd7e-0931-4166-b25c-bb763d218828"
+                    "uuid": "bd17652e-88fc-4ccd-96c8-be6a0c2d1a44"
                 },
                 {
                     "description": "PTH pad 1 [/Discovery Arduino headers, CAN pass-through, RPM and speed inputs/CAN_TERM] of R3",
@@ -599,7 +494,30 @@
                         "x": 40.0,
                         "y": 39.25
                     },
-                    "uuid": "1ce4127f-dde8-4109-a113-44fc98bc9c8a"
+                    "uuid": "49332258-9e6f-4938-bdf5-457056ee1704"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of D4",
+                    "pos": {
+                        "x": 51.0,
+                        "y": 36.1
+                    },
+                    "uuid": "9b47d3e3-8cf3-4845-8c9a-3354647df3b6"
+                },
+                {
+                    "description": "PTH pad 1 [+5V] of R2",
+                    "pos": {
+                        "x": 50.0,
+                        "y": 35.0
+                    },
+                    "uuid": "c9996799-295e-44d0-89ab-9586d166b5b1"
                 }
             ],
             "severity": "warning",
@@ -614,7 +532,7 @@
                         "x": 34.0,
                         "y": 10.0
                     },
-                    "uuid": "8589f9a6-8224-4eab-92d5-7adddd349d95"
+                    "uuid": "c956a02f-0ea5-42c5-8a1e-0c0f2c453db6"
                 },
                 {
                     "description": "PTH pad 3 [+12V] of Q1",
@@ -622,7 +540,7 @@
                         "x": 45.08,
                         "y": 11.0
                     },
-                    "uuid": "b735f850-9bf6-432f-8971-953849b974f7"
+                    "uuid": "94571a9d-6b16-48ce-9828-9a46019bbebf"
                 }
             ],
             "severity": "warning",
@@ -637,7 +555,7 @@
                         "x": 34.0,
                         "y": 10.0
                     },
-                    "uuid": "8589f9a6-8224-4eab-92d5-7adddd349d95"
+                    "uuid": "c956a02f-0ea5-42c5-8a1e-0c0f2c453db6"
                 },
                 {
                     "description": "PTH pad 2 [/12 V input, fuses, protection, 5 V to the Discovery, 12 V to the LCD adapter/VIN_F] of Q1",
@@ -645,7 +563,7 @@
                         "x": 42.54,
                         "y": 11.0
                     },
-                    "uuid": "0e96fd39-896b-49b5-a32c-7aeb9130f7a4"
+                    "uuid": "505f0f82-ec91-4e2e-8a93-a5da1ccc08b0"
                 }
             ],
             "severity": "warning",
@@ -660,7 +578,7 @@
                         "x": 34.0,
                         "y": 10.0
                     },
-                    "uuid": "8589f9a6-8224-4eab-92d5-7adddd349d95"
+                    "uuid": "c956a02f-0ea5-42c5-8a1e-0c0f2c453db6"
                 },
                 {
                     "description": "PTH pad 1 [/12 V input, fuses, protection, 5 V to the Discovery, 12 V to the LCD adapter/GATE] of Q1",
@@ -668,7 +586,7 @@
                         "x": 40.0,
                         "y": 11.0
                     },
-                    "uuid": "ca655533-8a54-4c63-8f5b-35651f68f3f4"
+                    "uuid": "9b215a9d-09ec-4dda-b8bb-2c4d6df23001"
                 }
             ],
             "severity": "warning",
@@ -683,7 +601,7 @@
                         "x": 34.0,
                         "y": 14.2
                     },
-                    "uuid": "1396160b-27ee-4daa-ba75-de7ace851b14"
+                    "uuid": "0a4e55e6-0674-45c3-8239-a796bd38fbc4"
                 },
                 {
                     "description": "PTH pad 1 [+12V] of D2",
@@ -691,7 +609,7 @@
                         "x": 50.25,
                         "y": 13.0
                     },
-                    "uuid": "622d5313-61e0-4e43-bb39-fffb0522e947"
+                    "uuid": "e54aeccd-da36-406e-aafa-25f288d7018e"
                 }
             ],
             "severity": "warning",
@@ -706,7 +624,7 @@
                         "x": 34.0,
                         "y": 26.8
                     },
-                    "uuid": "d9294b95-f174-46f5-a03c-99f800a774c1"
+                    "uuid": "05c314d4-f813-4631-a728-9c1e45b78477"
                 },
                 {
                     "description": "PTH pad 2 [GND] of U1",
@@ -714,7 +632,7 @@
                         "x": 42.54,
                         "y": 28.0
                     },
-                    "uuid": "600a0499-6c77-47df-9bbf-048c76739666"
+                    "uuid": "c4a5e2c6-e168-4d0d-8648-6672b0501371"
                 }
             ],
             "severity": "warning",
@@ -729,7 +647,7 @@
                         "x": 34.0,
                         "y": 26.8
                     },
-                    "uuid": "d9294b95-f174-46f5-a03c-99f800a774c1"
+                    "uuid": "05c314d4-f813-4631-a728-9c1e45b78477"
                 },
                 {
                     "description": "PTH pad 1 [+12V] of U1",
@@ -737,7 +655,7 @@
                         "x": 40.0,
                         "y": 28.0
                     },
-                    "uuid": "8d49a9d1-47b1-4abd-a4ef-cd254905e205"
+                    "uuid": "4d21dadd-7d1b-45bb-a599-3d0f976af741"
                 }
             ],
             "severity": "warning",
@@ -752,7 +670,7 @@
                         "x": 34.0,
                         "y": 26.8
                     },
-                    "uuid": "d9294b95-f174-46f5-a03c-99f800a774c1"
+                    "uuid": "05c314d4-f813-4631-a728-9c1e45b78477"
                 },
                 {
                     "description": "PTH pad 1 [+5V] of C3",
@@ -760,7 +678,7 @@
                         "x": 52.5,
                         "y": 27.5
                     },
-                    "uuid": "dfd3a08c-9800-4e31-9689-4cf116b1fbef"
+                    "uuid": "5c4a5d7e-451c-43e9-a485-a75ab4f0164f"
                 }
             ],
             "severity": "warning",
@@ -775,7 +693,7 @@
                         "x": 34.0,
                         "y": 26.8
                     },
-                    "uuid": "d9294b95-f174-46f5-a03c-99f800a774c1"
+                    "uuid": "05c314d4-f813-4631-a728-9c1e45b78477"
                 },
                 {
                     "description": "PTH pad 3 [+5V] of U1",
@@ -783,7 +701,7 @@
                         "x": 45.08,
                         "y": 28.0
                     },
-                    "uuid": "c2fc4d91-d388-45b2-85cc-d027109e622f"
+                    "uuid": "68097eba-132b-400a-ade7-d5cd5294ead7"
                 }
             ],
             "severity": "warning",
@@ -798,7 +716,7 @@
                         "x": 34.0,
                         "y": 35.2
                     },
-                    "uuid": "33cb6e7a-93f9-4b95-b5d3-1da00853adb9"
+                    "uuid": "622a8955-cbd5-4212-953d-9f71ab93d18a"
                 },
                 {
                     "description": "PTH pad 1 [+5V] of R2",
@@ -806,7 +724,7 @@
                         "x": 50.0,
                         "y": 35.0
                     },
-                    "uuid": "80dbee53-b627-4a73-9807-158eaa25496e"
+                    "uuid": "c9996799-295e-44d0-89ab-9586d166b5b1"
                 }
             ],
             "severity": "warning",
@@ -821,7 +739,7 @@
                         "x": 34.0,
                         "y": 39.4
                     },
-                    "uuid": "658aa31e-8c8a-49b1-9dc7-1fb6d54ad18e"
+                    "uuid": "ef368e82-5007-46ca-bf65-b3b9e9ac8f1a"
                 },
                 {
                     "description": "PTH pad 1 [+5V] of C4",
@@ -829,7 +747,7 @@
                         "x": 56.0,
                         "y": 38.5
                     },
-                    "uuid": "65f3ae06-d1ee-4e34-8b5b-908f8a8a084c"
+                    "uuid": "64c3812a-94ca-4ba2-b61d-448f1bae6e07"
                 }
             ],
             "severity": "warning",
@@ -844,7 +762,7 @@
                         "x": 34.0,
                         "y": 39.4
                     },
-                    "uuid": "658aa31e-8c8a-49b1-9dc7-1fb6d54ad18e"
+                    "uuid": "ef368e82-5007-46ca-bf65-b3b9e9ac8f1a"
                 },
                 {
                     "description": "PTH pad 2 [CANL] of R3",
@@ -852,7 +770,7 @@
                         "x": 47.62,
                         "y": 39.25
                     },
-                    "uuid": "da5571da-24b1-4537-b4c3-7b1b7938f33e"
+                    "uuid": "b1bb419f-a280-4d5a-9c98-2f6b214477c3"
                 }
             ],
             "severity": "warning",
@@ -867,7 +785,7 @@
                         "x": 34.0,
                         "y": 39.4
                     },
-                    "uuid": "658aa31e-8c8a-49b1-9dc7-1fb6d54ad18e"
+                    "uuid": "ef368e82-5007-46ca-bf65-b3b9e9ac8f1a"
                 },
                 {
                     "description": "PTH pad 1 [/Discovery Arduino headers, CAN pass-through, RPM and speed inputs/CAN_TERM] of R3",
@@ -875,7 +793,7 @@
                         "x": 40.0,
                         "y": 39.25
                     },
-                    "uuid": "1ce4127f-dde8-4109-a113-44fc98bc9c8a"
+                    "uuid": "49332258-9e6f-4938-bdf5-457056ee1704"
                 }
             ],
             "severity": "warning",
@@ -890,7 +808,7 @@
                         "x": 34.0,
                         "y": 39.4
                     },
-                    "uuid": "658aa31e-8c8a-49b1-9dc7-1fb6d54ad18e"
+                    "uuid": "ef368e82-5007-46ca-bf65-b3b9e9ac8f1a"
                 },
                 {
                     "description": "PTH pad 2 [GND] of J5",
@@ -898,7 +816,7 @@
                         "x": 36.75,
                         "y": 39.54
                     },
-                    "uuid": "25148210-8018-4e21-8c9a-0a0824de3339"
+                    "uuid": "ba266704-3ce2-42d5-a3ba-fec0d4103e9b"
                 }
             ],
             "severity": "warning",
@@ -913,7 +831,7 @@
                         "x": 34.0,
                         "y": 10.0
                     },
-                    "uuid": "8589f9a6-8224-4eab-92d5-7adddd349d95"
+                    "uuid": "c956a02f-0ea5-42c5-8a1e-0c0f2c453db6"
                 },
                 {
                     "description": "PTH pad 2 [/12 V input, fuses, protection, 5 V to the Discovery, 12 V to the LCD adapter/VIN_F] of F1",
@@ -921,7 +839,7 @@
                         "x": 33.5,
                         "y": 11.5
                     },
-                    "uuid": "4c16748f-2340-4fb9-82aa-c1d28b951844"
+                    "uuid": "19204e5e-5679-4593-9e81-2254738693ff"
                 }
             ],
             "severity": "warning",
@@ -936,7 +854,7 @@
                         "x": 34.0,
                         "y": 10.0
                     },
-                    "uuid": "8589f9a6-8224-4eab-92d5-7adddd349d95"
+                    "uuid": "c956a02f-0ea5-42c5-8a1e-0c0f2c453db6"
                 },
                 {
                     "description": "NPTH pad of F1",
@@ -944,7 +862,7 @@
                         "x": 22.25,
                         "y": 11.5
                     },
-                    "uuid": "74120a1c-8216-4d31-ac09-c2c3236acefb"
+                    "uuid": "27087aaf-5b6b-4cfb-9c0d-b6d6d037b35c"
                 }
             ],
             "severity": "warning",
@@ -959,7 +877,7 @@
                         "x": 34.0,
                         "y": 18.4
                     },
-                    "uuid": "52ccc7ec-0ee0-4a9e-91ac-712622c76ef8"
+                    "uuid": "98902930-bf71-4177-b972-49674e6559c4"
                 },
                 {
                     "description": "PTH pad 1 [+12V] of D3",
@@ -967,7 +885,7 @@
                         "x": 38.0,
                         "y": 19.0
                     },
-                    "uuid": "991dd813-715a-4a5a-bdb7-8b40c9f2d03b"
+                    "uuid": "16ef150f-8876-4896-8a6f-c390ec96628e"
                 }
             ],
             "severity": "warning",
@@ -982,7 +900,7 @@
                         "x": 34.0,
                         "y": 22.6
                     },
-                    "uuid": "52ddb116-fa93-4fbb-9ab1-78d98e3cc0cd"
+                    "uuid": "f39e8489-5fc7-418d-8850-450dc74d590e"
                 },
                 {
                     "description": "PTH pad 2 [/12 V input, fuses, protection, 5 V to the Discovery, 12 V to the LCD adapter/LCD_12V] of F2",
@@ -990,7 +908,7 @@
                         "x": 33.5,
                         "y": 23.0
                     },
-                    "uuid": "23ac2357-22de-4e5c-b189-8415e388ef37"
+                    "uuid": "19349f80-10a4-4a8e-9916-d51da0f74920"
                 }
             ],
             "severity": "warning",
@@ -1005,7 +923,7 @@
                         "x": 34.0,
                         "y": 22.6
                     },
-                    "uuid": "52ddb116-fa93-4fbb-9ab1-78d98e3cc0cd"
+                    "uuid": "f39e8489-5fc7-418d-8850-450dc74d590e"
                 },
                 {
                     "description": "NPTH pad of F2",
@@ -1013,7 +931,7 @@
                         "x": 22.25,
                         "y": 23.0
                     },
-                    "uuid": "4c68c187-3aab-42e1-9b8f-8813f0280ae4"
+                    "uuid": "46bdd4fb-07d4-42f1-8ff0-b11e1fc877f1"
                 }
             ],
             "severity": "warning",
@@ -1028,7 +946,7 @@
                         "x": 34.0,
                         "y": 31.0
                     },
-                    "uuid": "0203b6a8-ed1a-4164-bb9c-8b4ab568a857"
+                    "uuid": "5fa1fef1-cf01-4337-9c94-12f6b6f9742a"
                 },
                 {
                     "description": "PTH pad 1 [/Discovery Arduino headers, CAN pass-through, RPM and speed inputs/RPM_OUT] of R5",
@@ -1036,7 +954,7 @@
                         "x": 22.75,
                         "y": 29.85
                     },
-                    "uuid": "d8445355-7f06-4aa4-8504-1fbe04421496"
+                    "uuid": "04ee9e0c-ac34-4a83-9ea7-fe98fa619403"
                 }
             ],
             "severity": "warning",
@@ -1051,7 +969,7 @@
                         "x": 34.0,
                         "y": 31.0
                     },
-                    "uuid": "0203b6a8-ed1a-4164-bb9c-8b4ab568a857"
+                    "uuid": "5fa1fef1-cf01-4337-9c94-12f6b6f9742a"
                 },
                 {
                     "description": "PTH pad 6 [+3V3] of U2",
@@ -1059,7 +977,7 @@
                         "x": 20.12,
                         "y": 30.5
                     },
-                    "uuid": "61e3799f-c5e4-4f7c-be3a-4fe26e515125"
+                    "uuid": "67017362-307b-414f-99c7-09c8eae95206"
                 }
             ],
             "severity": "warning",
@@ -1074,7 +992,7 @@
                         "x": 34.0,
                         "y": 35.2
                     },
-                    "uuid": "33cb6e7a-93f9-4b95-b5d3-1da00853adb9"
+                    "uuid": "622a8955-cbd5-4212-953d-9f71ab93d18a"
                 },
                 {
                     "description": "PTH pad 4 [/Discovery Arduino headers, CAN pass-through, RPM and speed inputs/RPM_OUT] of U2",
@@ -1082,7 +1000,7 @@
                         "x": 20.12,
                         "y": 35.58
                     },
-                    "uuid": "c4e5a2ee-a1f3-4c18-b436-a6a34e57f856"
+                    "uuid": "61c53506-e1b0-4511-bc0a-e9d49f681bb4"
                 }
             ],
             "severity": "warning",
@@ -1097,7 +1015,7 @@
                         "x": 34.0,
                         "y": 39.4
                     },
-                    "uuid": "658aa31e-8c8a-49b1-9dc7-1fb6d54ad18e"
+                    "uuid": "ef368e82-5007-46ca-bf65-b3b9e9ac8f1a"
                 },
                 {
                     "description": "PTH pad 2 [/Discovery Arduino headers, CAN pass-through, RPM and speed inputs/SPEED_A] of R6",
@@ -1105,7 +1023,7 @@
                         "x": 30.37,
                         "y": 40.05
                     },
-                    "uuid": "3f2a6647-83bc-4db2-a7f4-a19269d3460b"
+                    "uuid": "05889097-cbd6-4913-8d41-8b0f37994cda"
                 }
             ],
             "severity": "warning",
@@ -1120,7 +1038,7 @@
                         "x": 34.0,
                         "y": 39.4
                     },
-                    "uuid": "658aa31e-8c8a-49b1-9dc7-1fb6d54ad18e"
+                    "uuid": "ef368e82-5007-46ca-bf65-b3b9e9ac8f1a"
                 },
                 {
                     "description": "PTH pad 1 [/Discovery Arduino headers, CAN pass-through, RPM and speed inputs/SPEED_IN] of R6",
@@ -1128,7 +1046,7 @@
                         "x": 22.75,
                         "y": 40.05
                     },
-                    "uuid": "541582e6-88ac-4ddd-a4f3-0b2ed7f03deb"
+                    "uuid": "3fa03c7e-1a8f-44c0-98f5-2aca1debeabd"
                 }
             ],
             "severity": "warning",
@@ -1143,7 +1061,7 @@
                         "x": 34.0,
                         "y": 39.4
                     },
-                    "uuid": "658aa31e-8c8a-49b1-9dc7-1fb6d54ad18e"
+                    "uuid": "ef368e82-5007-46ca-bf65-b3b9e9ac8f1a"
                 },
                 {
                     "description": "PTH pad 6 [+3V3] of U3",
@@ -1151,7 +1069,7 @@
                         "x": 20.12,
                         "y": 40.25
                     },
-                    "uuid": "b8279688-7f0d-4e63-8c4f-35c409e4be6b"
+                    "uuid": "537b9ff7-6174-41ca-9d6a-89d495c96202"
                 }
             ],
             "severity": "warning",
@@ -1166,7 +1084,7 @@
                         "x": 34.0,
                         "y": 39.4
                     },
-                    "uuid": "658aa31e-8c8a-49b1-9dc7-1fb6d54ad18e"
+                    "uuid": "ef368e82-5007-46ca-bf65-b3b9e9ac8f1a"
                 },
                 {
                     "description": "PTH pad 1 [/Discovery Arduino headers, CAN pass-through, RPM and speed inputs/SPEED_A] of U3",
@@ -1174,7 +1092,7 @@
                         "x": 12.5,
                         "y": 40.25
                     },
-                    "uuid": "074c39ef-518f-47fc-96f1-9cd42bec4130"
+                    "uuid": "2b8c0553-daf9-475e-8a7e-2d0bb20e50d6"
                 }
             ],
             "severity": "warning",
