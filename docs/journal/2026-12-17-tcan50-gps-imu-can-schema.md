@@ -39,7 +39,7 @@ Reference: `docs/can-gpsimu-schema.md` (every field). ID rules: `docs/can-id-reg
 | 11 | **Rates: GNSS 10 Hz nominal (DBC cycle 100 ms), 20 Hz maximum; IMU 100 Hz nominal (10 ms), 200 Hz maximum.** | The low end of the owner's table and of the brief, as `docs/logging-rates.md` did for oil pressure. The DataLogger CAN thread runs every 5 ms [repo], so 200 Hz equals the thread period and is a firmware decision, not assumed. |
 | 12 | **Time sync is layout only, marked PROVISIONAL (TCAN-47).** | Sync frame + follow-up with the transmit timestamp and the PPS lag. The algorithm, thresholds and error budget are TCAN-47's. |
 | 13 | **Versioning: `SchemaMajor.SchemaMinor` in 0x5E0; minor = reserved bits only; major = new IDs.** | Old receivers count a frame of another length as bad [repo]. |
-| 14 | **Core table gets 13 new rows; no `tcan_tx_due` call exists for them.** | So producer/consumer code can use the existing `tcan_tx`, `tcan_poll`, `tcan_rx_get`. The cost is about 13 x (8 bytes + 4 + 4 + 1) of RAM per `tcan_t` (about 220 bytes) on every node, [derived]; no transmit or receive behaviour of an existing message changes. |
+| 14 | **Core table gets 13 new rows; no `tcan_tx_due` call exists for them.** | So producer/consumer code can use the existing `tcan_tx`, `tcan_poll`, `tcan_rx_get`. The cost is 13 x 18 bytes (8 data + 4 + 4 + 1 + 1) of RAM per `tcan_t`, about 240 bytes, on every node, [derived]; no transmit or receive behaviour of an existing message changes. |
 
 ## Rates and bus load (ESTIMATED, not measured)
 
