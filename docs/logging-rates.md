@@ -66,6 +66,6 @@ oil pressure is its own 2-byte message, 0x203. Logs from before the split must b
 
 ## Channels in the table with no sensor, node or CAN message yet (gaps)
 
-Boost / MAP, throttle position, AFR / wideband, fuel pressure, DCCD lock command, accelerometer / G-force, GPS. Each needs hardware and a message before it can be logged
-at these rates. Engine RPM capture is TCAN-7. A rough bus-load check: every channel in the table at its top high-res rate, as separate frames, is about 900 frames per
-second, which is roughly 23% of a 500 kbit/s classic CAN bus at the worst-case frame length (an estimate, to be confirmed on the real bus, TCAN-11).
+Boost / MAP, throttle position, AFR / wideband, fuel pressure, DCCD lock command. Each needs hardware and a message before it can be logged
+at these rates. **Accelerometer / G-force and GPS now have messages (TCAN-50, `docs/can-gpsimu-schema.md`, 0x500 to 0x5E1) but no sensor or sender yet**: nominal 10 Hz GNSS and 100 Hz IMU (the low end of the table's 10 to 20 Hz and 100 to 200 Hz), up to 20 and 200 Hz. They are not in `seg_daily_interval_ms()` yet, so they would take the 1 Hz daily default; see the schema doc for why that needs a logger change. Engine RPM capture is TCAN-7. A rough bus-load check: every channel in the table at its top high-res rate, as separate frames, is about 900 frames per
+second, which is roughly 23% of a 500 kbit/s classic CAN bus at the worst-case frame length (an estimate, to be confirmed on the real bus, TCAN-11). TCAN-50 recomputed it with the real GPS/IMU frames: `python3 scripts/can_bus_load.py`, 35% in total with the GPS/IMU schema at its maximum (journal 2026-12-17-tcan50).

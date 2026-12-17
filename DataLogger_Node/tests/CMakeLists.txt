@@ -37,3 +37,16 @@ target_link_libraries(test_logger_segments PRIVATE logger_segments logger_core)
 target_compile_options(test_logger_segments PRIVATE -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=undefined)
 target_link_options(test_logger_segments PRIVATE -fsanitize=address,undefined)
 add_test(NAME logger_segments COMMAND test_logger_segments)
+
+# GPS/IMU schema end to end through the logger's CSV and daily rules (TCAN-50). Host only.
+add_library(trackcan_gpsimu STATIC
+	${CMAKE_CURRENT_LIST_DIR}/../../can/generated/trackcan.c
+	${CMAKE_CURRENT_LIST_DIR}/../../can/common/trackcan_core.c
+	${CMAKE_CURRENT_LIST_DIR}/../../can/common/trackcan_gpsimu.c)
+target_include_directories(trackcan_gpsimu PUBLIC ${CMAKE_CURRENT_LIST_DIR}/../../can/generated ${CMAKE_CURRENT_LIST_DIR}/../../can/common)
+target_compile_options(trackcan_gpsimu PRIVATE -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=undefined)
+add_executable(test_logger_gpsimu test_logger_gpsimu.c)
+target_link_libraries(test_logger_gpsimu PRIVATE trackcan_gpsimu logger_segments logger_core)
+target_compile_options(test_logger_gpsimu PRIVATE -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=undefined)
+target_link_options(test_logger_gpsimu PRIVATE -fsanitize=address,undefined)
+add_test(NAME logger_gpsimu COMMAND test_logger_gpsimu)
