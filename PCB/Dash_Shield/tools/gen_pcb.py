@@ -18,7 +18,14 @@ from sexpr import find, first, parse  # noqa: E402
 
 PRJ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 KFP = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
-W, H = 68.58, 53.34                     # Arduino Uno V3 shield outline (2.70 x 2.10 in)
+W, H = 68.58, 53.34                     # Arduino Uno V3 shield body (2.70 x 2.10 in); the Uno header pattern and holes stay at their origin
+# TCAN-38 mounting tail: the outline grows to 80 mm wide (the LCD adapter's width) so four M3 holes can sit 73 x 49 mm apart, 3.5 mm
+# in from the adapter-sized corners, and 29 mm down for the fan circuit. Body coordinates are unchanged (the left ear is x < 0).
+X0, X1, BT = -6.3, 73.7, 29.0
+Y0, Y1 = 0.0, H + BT
+# 73 x 49 mm, M3, 3.5 mm in from the corners of an adapter-sized 80 mm outline. The pattern is shifted 0.7 mm right of the corner-aligned
+# position so a standoff at the top right stays 5.85 mm from the shield's own Uno hole at (66.04, 7.62) and the left ones clear J1.
+LCD_HOLES = [(-2.8, 3.5), (70.2, 3.5), (-2.8, 52.5), (70.2, 52.5)]
 MM = pcbnew.FromMM
 AX, AY = 27.94, 2.54                    # Module:Arduino_UNO_R3_WithMountingHoles origin (pin 1 = NC of the power header)
 
@@ -33,9 +40,20 @@ PLACE = {
     "J4": (49.0, 47.5, 0),
     "J5": (36.0, 37.0, 0), "JP1": (36.0, 41.5, 0), "R3": (40.0, 41.5, 0), "D4": (45.0, 37.0, 0),
     "U2": (12.5, 30.5, 0), "R4": (21.5, 30.0, 0), "D5": (21.5, 33.3, 0), "R5": (21.5, 36.6, 0), "C5": (9.4, 35.2, 90),
+    # TCAN-38 fan circuit in the tail (y > 56: below the LCD adapter's 56 mm outline); vertical (rot 90) axial parts keep it compact
+    "F3": (-3.6, 62.8, 0), "U4": (24.0, 61.0, 0), "C7": (34.0, 59.5, 0), "C8": (46.0, 63.0, 0), "Q2": (56.0, 60.0, 0), "C9": (61.0, 73.0, 90),
+    "J7": (67.0, 74.5, 90),
+    "R12": (-4.0, 80.5, 90), "R13": (-0.5, 80.5, 90), "C10": (3.0, 80.5, 90), "D7": (6.5, 80.5, 90),
+    "R14": (10.5, 80.5, 90), "R15": (14.0, 80.5, 90), "C11": (17.5, 80.5, 90), "J8": (23.0, 78.0, 90), "J9": (30.0, 78.0, 90),
+    "R16": (36.5, 80.5, 90), "R17": (40.0, 80.5, 90), "C12": (43.5, 80.5, 90),
+    "R10": (47.0, 80.5, 90), "R11": (50.5, 80.5, 90), "R8": (54.0, 80.5, 90), "R9": (57.5, 80.5, 90),
+    "TP1": (64.5, 58.5, 0), "TP2": (69.0, 58.5, 0), "TP3": (64.5, 62.5, 0), "TP4": (69.0, 62.5, 0),
     "U3": (12.5, 40.5, 0), "R6": (21.5, 40.3, 0), "D6": (21.5, 43.6, 0), "R7": (21.5, 46.9, 0), "C6": (9.4, 46.3, 90),
 }
-HOLES = []
+HOLES = list(LCD_HOLES)
+# parts added by TCAN-38 may use the whole tail; the original TCAN-35 parts keep the old body-only search area so they land where they did
+TAIL_PARTS = {"F3", "U4", "C7", "C8", "C9", "J7", "Q2", "R8", "R9", "R10", "R11", "R12", "R13", "C10", "D7", "R14", "R15", "C11", "J8", "R16",
+              "R17", "C12", "J9", "TP1", "TP2", "TP3", "TP4"}
 # keep-out boxes for the Arduino headers and holes (board coords), used instead of the module's whole-board courtyard
 ARD_KEEPOUT = [(AX - 1.6, AY - 1.6, AX + 35.56 + 1.6, AY + 1.6), (AX - 9.14 - 1.6, AY + 48.26 - 1.6, AX + 35.56 + 1.6, AY + 48.26 + 1.6),
                (AX - 13.97 - 3.6, AY - 3.6, AX - 13.97 + 3.6, AY + 3.6), (AX - 12.7 - 3.6, AY + 48.26 - 3.6, AX - 12.7 + 3.6, AY + 48.26 + 3.6),
@@ -73,12 +91,13 @@ def box(fp, margin=0.0):
     return bb.GetLeft() - m, bb.GetTop() - m, bb.GetRight() + m, bb.GetBottom() + m
 
 
-FIXED = {"A1", "J1", "J3", "J4", "J6", "F1", "F2", "U1", "Q1", "D3"}   # everything else may shift to the nearest free spot
+FIXED = {"A1", "J1", "J3", "J4", "J6", "F1", "F2", "U1", "Q1", "D3", "F3", "U4", "J7"}   # everything else may shift to the nearest free spot
 
 
 def legalize(board):
     """Keep big parts where placed; move each small part to the nearest free spot (0.25 mm spiral) around its target."""
-    fps = sorted(board.GetFootprints(), key=lambda f: (f.GetReference() not in FIXED, -f.GetArea()))
+    fps = sorted((f for f in board.GetFootprints() if not f.GetReference().startswith("H")),   # the mounting holes stay where specified
+                 key=lambda f: (f.GetReference() not in FIXED, -f.GetArea()))
     placed = []
     edge = MM(0.6)
     for fp in fps:
@@ -94,7 +113,8 @@ def legalize(board):
             for dx, dy in ring:
                 fp.SetPosition(pcbnew.VECTOR2I(x0 + MM(0.25 * dx), y0 + MM(0.25 * dy)))
                 b = box(fp, 0.1)
-                off = b[0] < edge or b[1] < edge or b[2] > MM(W) - edge or b[3] > MM(H) - edge
+                bx0, bx1, by1 = (X0, X1, Y1) if fp.GetReference() in TAIL_PARTS else (0.0, W, H)
+                off = b[0] < MM(bx0) + edge or b[1] < MM(Y0) + edge or b[2] > MM(bx1) - edge or b[3] > MM(by1) - edge
                 if off and not fp.GetReference().startswith("H"):
                     continue
                 if all(not (b[0] < p[2] and p[0] < b[2] and b[1] < p[3] and p[1] < b[3]) for p in placed):
@@ -121,6 +141,7 @@ def rect(board, layer, x1, y1, x2, y2, w=0.15):
 
 def label(board, text, x, y, size=1.0):
     t = pcbnew.PCB_TEXT(board)
+    t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)
     t.SetText(text)
     t.SetLayer(pcbnew.F_SilkS)
     t.SetPosition(pcbnew.VECTOR2I(MM(x), MM(y)))
@@ -143,9 +164,13 @@ def back_label(board, text, x, y, size=1.0):
 def outline_drawings(board):
     lines = ["TrackCAN DASH SHIELD (TCAN-35) Rev A", "J1 trunk: 1 12V  2 GND  3 CAN H  4 CAN L", "J3 LCD 12V out: 1 +12V  2 GND (F2 2A T)",
              "J6: 1 RPM  2 SPEED  3 GND", "J4 USB-A 5V -> DISCO CN15, JP8 = USBPWR", "J5 -> DISCO CAN connector: 1 H  2 GND  3 L",
-             "JP1 = 120R CAN terminator (end of bus only)"]
+             "JP1 = 120R CAN terminator (end of bus only)",
+             "TCAN-38 tail: 4 x M3 for the LCD adapter (73 x 49 mm)"]
     for i, line in enumerate(lines):
         back_label(board, line, 34.0, 10.0 + 4.2 * i, 1.0)
+    for x, y, line in ((59.8, 77.6, "1 +12V red"), (59.8, 78.8, "2 GND blk"), (59.8, 80.0, "3 TACH yel"), (59.8, 81.2, "4 PWM blue"),
+                       (19.5, 71.3, "J8 inlet NTC"), (26.0, 72.5, "J9 LCD NTC"), (-5.4, 56.3, "F3 0.315A T")):
+        label(board, line, x, y, 1.0)
 
 
 def main():
@@ -187,6 +212,7 @@ def main():
         fp.SetSheetfile(c["sheetfile"])
         if c["lcsc"]:
             fp.SetField("LCSC", c["lcsc"])
+            fp.GetFieldByName("LCSC").SetVisible(False)
         if c["dnp"]:
             fp.SetDNP(True)
             fp.SetExcludedFromBOM(True)
@@ -211,11 +237,15 @@ def main():
         h = load_fp("MountingHole:MountingHole_3.2mm_M3")
         h.SetReference(f"H{HOLES.index((hx, hy)) + 1}")
         h.SetBoardOnly(True)                          # mechanical only, intentionally not in the schematic
+        h.Reference().SetVisible(False)
+        for g in h.GraphicalItems():                  # the 3.45 mm courtyard would clash with the Uno hole keep-out; the standoff check is tools/check_mech.py
+            if g.GetLayer() in (pcbnew.F_CrtYd, pcbnew.F_SilkS):
+                g.SetLayer(pcbnew.Cmts_User)
         h.SetPosition(pcbnew.VECTOR2I(MM(hx), MM(hy)))
         board.Add(h)
 
     # outline (straight segments only: the Specctra export used for routing rejects arcs)
-    pts = [(0, 0), (W, 0), (W, H), (0, H), (0, 0)]
+    pts = [(X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1), (X0, Y0)]
     for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
         s = pcbnew.PCB_SHAPE(board)
         s.SetShape(pcbnew.SHAPE_T_SEGMENT)
@@ -236,7 +266,7 @@ def main():
         for b in boxes[i + 1:]:
             if a[1] < b[3] and b[1] < a[3] and a[2] < b[4] and b[2] < a[4]:
                 clashes.append((a[0], b[0]))
-        if not a[0].startswith(("H", "A1")) and a[1] < 0 or a[2] < 0 or a[3] > MM(W) or a[4] > MM(H):
+        if not a[0].startswith(("H", "A1")) and a[1] < MM(X0) or a[2] < MM(Y0) or a[3] > MM(X1) or a[4] > MM(Y1):
             clashes.append((a[0], "board edge"))
     out = os.path.join(PRJ, "Dash_Shield.kicad_pcb")
     board.Save(out)
