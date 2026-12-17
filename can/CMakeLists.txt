@@ -13,6 +13,8 @@ set(TRACKCAN_CORE_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/generated/trackcan.c
     ${CMAKE_CURRENT_LIST_DIR}/common/trackcan_core.c
 )
+# GPS/IMU schema helpers (TCAN-50). Host-only for now: no firmware build compiles them yet.
+set(TRACKCAN_GPSIMU_SOURCES ${CMAKE_CURRENT_LIST_DIR}/common/trackcan_gpsimu.c)
 # Dash logic is hardware-independent, so it is built and tested on the host too.
 set(TRACKCAN_DASH_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/dash.c
@@ -24,7 +26,7 @@ set(TRACKCAN_INCLUDE_DIRS
     ${CMAKE_CURRENT_LIST_DIR}
 )
 
-add_library(trackcan STATIC ${TRACKCAN_CORE_SOURCES} ${TRACKCAN_DASH_SOURCES})
+add_library(trackcan STATIC ${TRACKCAN_CORE_SOURCES} ${TRACKCAN_DASH_SOURCES} ${TRACKCAN_GPSIMU_SOURCES})
 target_include_directories(trackcan PUBLIC ${TRACKCAN_INCLUDE_DIRS})
 target_compile_options(trackcan PRIVATE -Wall -Wextra)
 
@@ -33,3 +35,8 @@ add_executable(test_trackcan tests/test_trackcan.c)
 target_link_libraries(test_trackcan PRIVATE trackcan)
 target_compile_options(test_trackcan PRIVATE -Wall -Wextra)
 add_test(NAME trackcan COMMAND test_trackcan)
+
+add_executable(test_gpsimu tests/test_gpsimu.c)
+target_link_libraries(test_gpsimu PRIVATE trackcan)
+target_compile_options(test_gpsimu PRIVATE -Wall -Wextra)
+add_test(NAME gpsimu COMMAND test_gpsimu)
