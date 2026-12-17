@@ -1,0 +1,35 @@
+== spec section 4 (power) read from the netlist
+PASS  J7 pin 1 (red) is the LM2940 output net, not the battery or a raw rail
+PASS  U4 input comes only through F3
+PASS  F3 sits on the node after the reverse-polarity FET Q1 and the TVS D3
+PASS  the trunk connector J1 is not on any fan net
+PASS  LCD adapter supply net LCD_12V has only F2 and J3 (a fan fault cannot touch it)
+PASS  F2 and F3 are different branches (F2 raw battery, F3 after Q1)
+PASS  regulator ground and fan return are GND
+PASS  bulk and local bypass on the fan rail: ['C8', 'C9'] (47 uF at the regulator, TP1 + 100 nF at the connector)
+PASS  fan rail test point
+PASS  no fan-connector net lands directly on a Discovery header pin
+== spec section 5 (interface) read from the netlist
+PASS  J7 pin 3 yellow = tach, pin 4 blue = PWM (fan p5 order red, black, yellow, blue)
+PASS  tach pull-up 4.7 k to 3V3
+PASS  tach goes through a series resistor to D10 (A1 pin 25 = PB4)
+PASS  clamp diode on the MCU side of the tach resistor
+PASS  PWM timer pin (A1 pin 18 = D3 = PA6) drives Q2's base through a resistor
+PASS  Q2 emitter GND, base PWM_B, collector PWM_C (2N3904 pins 1 E, 2 B, 3 C)
+PASS  PWM_C pulled to 5 V (default high) and base pulled to GND (default off)
+PASS  series damping resistor in the PWM line (120 ohm, spec: about 100)
+PASS  test points for 12 V, GND, PWM and TACH
+PASS  footprints are through-hole (TO-92, TO-220, KK 254)
+PASS  inlet NTC on A0 (PC0), LCD NTC on A1 (PF8)
+PASS  the only SMD part on the board is ['D4'] (existing PESD1CAN: JLC assembly, LCSC C15771)
+== numbers re-derived a second way
+PASS  F3 0.315 A below F1 1.0 A (values read from the netlist, not design.py)
+      corners: series drop 0.61 V, fan rail 10.89 .. 12.60 V for battery 11.7 / 12.0 / 14.8 V
+PASS  corner enumeration agrees: 10.8 V <= fan rail <= 13.2 V for battery >= 11.7 V
+      closed form: rail >= 10.8 V needs battery >= 11.61 V (check_fan.py sweep said 11.61 V)
+PASS  closed form equals the sweep
+PASS  regulator short-circuit current (>= 1.6 A) is 5.1 x F3: inside the FST table's 4 x In (<= 3 s) to 10 x In (<= 0.3 s) band
+PASS  tach sink current 0.70 mA < 5 mA
+PASS  RPM = 30 x Hz: 116.67 Hz is 3500 RPM (two pulses per revolution)
+
+0 FAIL

@@ -1,4 +1,4 @@
-ERC report (2026-12-07T01:21:54, Encoding UTF8)
+ERC report (2026-12-17T01:36:00, Encoding UTF8)
 Report includes: Errors, Warnings, Exclusions
 
 ***** Sheet /
@@ -6,6 +6,8 @@ Report includes: Errors, Warnings, Exclusions
 ***** Sheet /12 V input, fuses, protection, 5 V to the Discovery, 12 V to the LCD adapter/
 
 ***** Sheet /Discovery Arduino headers, CAN pass-through, RPM and speed inputs/
+
+***** Sheet /Exhaust fan: fused 12 V regulator, PWM and tach interface, inlet and LCD NTC inputs/
 
  ** ERC messages: 0  Errors 0  Warnings 0
 
