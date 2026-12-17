@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-WLMFVVN');</script>
+<!-- End Google Tag Manager -->
+    <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- mobile mode if small screen device -->
+    
+    <title>SparkFun GPS NEO-M9N Hookup Guide - SparkFun Learn</title>
+
+          <link rel="canonical" href="https://learn.sparkfun.com/tutorials/sparkfun-gps-neo-m9n-hookup-guide/all">
+            
+    <link href="/css/bootstrap.min.css?rev=1797367052" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.github.css?rev=1797367052" type="text/css" media="screen" />    <link rel="alternate" type="application/atom+xml" title="Education Blog" href="https://learn.sparkfun.com/feeds/blog" />
+    <link rel="alternate" type="application/atom+xml" title="Tutorials" href="https://learn.sparkfun.com/feeds/tutorials" />
+    <link rel="alternate" type="application/atom+xml" title="Education Blog Comments" href="https://learn.sparkfun.com/feeds/blog_comments" />
+    <link rel="alternate" type="application/atom+xml" title="Tutorial Comments" href="https://learn.sparkfun.com/feeds/tutorial_comments" />
+  </head>
+
+  <body id=learn class="layout-default no-type tutorials-view" ontouchstart="">
+    <!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WLMFVVN"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+    <script>;
+    </script>
+    <div class="wrapper" itemscope itemtype="http://schema.org/WebSite">
+      <meta itemprop="url" content="https://learn.sparkfun.com/">
+      <div class=wrapper-inner>
+
+    <header>
+  <div class="support-nav-container container-fluid hidden-xs">
+    <div class="container">
+      <div class="support-nav">
+        <div aria-hidden="true">&nbsp;</div>
+
+        <div>
+          <ul class="professional-links">
+            <li><a href="https://www.sparkfun.com/professional">Professional</a></li>
+            <li><a href="https://www.sparkfun.com/education">EDU</a>            <li><a href="https://www.sparkfun.com/become-a-distributor">Distributor</a>          </ul>
+        </div>
+
+        <div class="cs">
+          <a href="https://www.sparkfun.com/support">Customer Support</a>        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="top-nav-buttons container-fluid hidden-xs">
+    <div class="container">
+      <div class="tab-bar">
+        <ul class="tab-navigation" aria-label="sparkfun.com navigation">
+  <li><a href="https://www.sparkfun.com/">Shop</a></li>
+  <li class="active"><a href="https://learn.sparkfun.com/">Documentation</a></li>
+  <li class=""><a href="https://news.sparkfun.com/">News</a></li>
+</ul>
+
+<ul class="sale-links" aria-label="Deals and special interests">
+  <li><a href="https://www.sparkfun.com/todays-deals"><span class="icon-header icon-header-sale" aria-hidden="true"></span>Today's Deals</a></li>
+  <li><a href="https://community.sparkfun.com/" target="_blank"><span class=" icon-header icon-header-community" aria-hidden="true"></span>Community</a></li>
+  <li><a class="sparkx" href="https://www.sparkpnt.com"><span class="logo-spark-pnt-primary"><span class="sr-only">SparkPNT (Position, Navigation & Timing)</span></span></a></li>
+</ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="header-content">
+      <div class="logo-container">
+        <button id="mobile-nav-menu-trigger" class="mobile-menu-button btn-unstyled hidden-sm hidden-md hidden-lg" type="button" aria-label="Open navigation menu">
+          <span class="glyphicon glyphicon-menu-hamburger" aria-hidden="true"></span>
+        </button>
+
+        <a class="logo" href="https://www.sparkfun.com/">
+          <span class="logo-sfe-primary"><span class="visuallyhidden">SparkFun Electronics - sparkfun.com</span></span>
+        </a>
+      </div>
+
+      <div class="search-block">
+                  <form id="search_form" class="search-block-form" action="https://learn.sparkfun.com/search/results" method="get">
+            <label for="global-search" class="sr-only">search documentation</label>
+            <input name="term" id="global-search" class="form-control" type="text" value="" placeholder="search documentation" autocomplete="off">
+            <button type="submit" class="glyphicon glyphicon-search global-search-icon" aria-label="Search"></button>
+          </form>
+        
+        <a href="https://www.sparkfun.com/" class="hidden-xs">Back to Webstore<span class="icon-header icon-header-undo" aria-hidden="true"></span></a>
+      </div>
+
+        <a class="account-link" href="https://www.sparkfun.com/customer/account">
+          <span class="img-account-silhouette visible-xs-inline-block"><span class="sr-only">My Account</span></span>
+          <span class="hidden-xs">My Account</span>
+        </a>
+
+    </div>
+  </div>
+
+  <div class="header-nav container-fluid hidden-xs">
+    <div class="container">
+      <ul class="nav-product-categories" aria-label="Featured product categories">
+  <li><a href="https://www.sparkfun.com/featured">Featured <span class="sr-only">Products</span></a></li>
+  <li><a href="https://www.sparkfun.com/gnss">GPS/GNSS</a></li>
+  <li><a href="https://www.sparkfun.com/sensors">Sensors</a></li>
+  <li><a href="https://www.sparkfun.com/development-boards">Development Boards</a></li>
+  <li class="header-nav-iot"><a href="https://www.sparkfun.com/iot-wireless">IoT & Wireless</a></li>
+  <li class="header-nav-components"><a href="https://www.sparkfun.com/components">Components</a></li>
+  <li class="header-nav-kits"><a href="https://www.sparkfun.com/kits">Kits</a></li>
+  <li class="all-cat"><a href="https://www.sparkfun.com/all-categories"><span class="visible-xs-inline">Shop </span>All <span class="sr-only">Product</span> Categories</a></li>
+</ul>
+    </div>
+  </div>
+  <div id="nav-mobile-menu" class="nav-mobile-menu" aria-labelledby="nav-mobile-menu-heading" aria-role="dialog" aria-modal="true">
+    <h2 id="nav-mobile-menu-heading" class="sr-only">Navigation menu</h2>
+    <ul class="mobile-menu-tabs">
+      <li class="active"><a>Menu</a></li>
+      <li><a href="https://www.sparkfun.com/customer/account">Account</a></li>
+    </ul>
+    <ul class="nav-product-categories" aria-label="Featured product categories">
+  <li><a href="https://www.sparkfun.com/featured">Featured <span class="sr-only">Products</span></a></li>
+  <li><a href="https://www.sparkfun.com/gnss">GPS/GNSS</a></li>
+  <li><a href="https://www.sparkfun.com/sensors">Sensors</a></li>
+  <li><a href="https://www.sparkfun.com/development-boards">Development Boards</a></li>
+  <li class="header-nav-iot"><a href="https://www.sparkfun.com/iot-wireless">IoT & Wireless</a></li>
+  <li class="header-nav-components"><a href="https://www.sparkfun.com/components">Components</a></li>
+  <li class="header-nav-kits"><a href="https://www.sparkfun.com/kits">Kits</a></li>
+  <li class="all-cat"><a href="https://www.sparkfun.com/all-categories"><span class="visible-xs-inline">Shop </span>All <span class="sr-only">Product</span> Categories</a></li>
+</ul>
+    <ul class="tab-navigation" aria-label="sparkfun.com navigation">
+  <li><a href="https://www.sparkfun.com/">Shop</a></li>
+  <li class="active"><a href="https://learn.sparkfun.com/">Documentation</a></li>
+  <li class=""><a href="https://news.sparkfun.com/">News</a></li>
+</ul>
+
+<ul class="sale-links" aria-label="Deals and special interests">
+  <li><a href="https://www.sparkfun.com/todays-deals"><span class="icon-header icon-header-sale" aria-hidden="true"></span>Today's Deals</a></li>
+  <li><a href="https://community.sparkfun.com/" target="_blank"><span class=" icon-header icon-header-community" aria-hidden="true"></span>Community</a></li>
+  <li><a class="sparkx" href="https://www.sparkpnt.com"><span class="logo-spark-pnt-primary"><span class="sr-only">SparkPNT (Position, Navigation & Timing)</span></span></a></li>
+</ul>
+  </div>
+</header>
+
+    
+    <div class=content>
+      <div class=container id=airlock>
+
+        
+        <div class=main-title>
+  <ul class="breadcrumb">
+    <li><a href="https://learn.sparkfun.com/">Home</a></li>
+    <li><a href="https://learn.sparkfun.com/tutorials">Tutorials</a></li>
+    <li>SparkFun GPS NEO-M9N Hookup Guide</li>
+      </ul>
+
+  <h1>
+    SparkFun GPS NEO-M9N Hookup Guide  </h1>
+
+</div>
+
+
+<a id=nav_toggle_pages class="nav_toggle nav-toggle-trigger" href="#"><span>&#8801;</span> Pages</a>
+
+<div id=tutorial class="row">
+
+  <div class="col-sm-8" id="sections">
+
+    <div class="contributors">
+                      Contributors:
+                <span class="contributor-alias"><img src="https://cdn.sparkfun.com/avatar/5c320824995fcd6990beaf7a3d3f6037?d=retro&s=20&r=pg" /> Elias The Sparkiest</span>          </div>
+
+    <div class="share-link-inline">
+
+  <a class="share-link-toggle" href="#">
+    <span class="share-title">
+      <span class="sfe-icon-share"></span>
+      Share    </span>
+  </a>
+
+  <div class="share-link-inner dialog">
+    Use this URL to share:<br>
+    <input class="form-control input-sm" type="text" value="https://sfe.io/t1102" onclick="$(this).trigger('select');">
+
+    <div class="share-social">
+
+      <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','tumblr');" href="https://www.tumblr.com/share/link?url=https%3A%2F%2Fsfe.io%2Ft1102&name=SparkFun+GPS+NEO-M9N+Hookup+Guide" title="Share on Tumblr"><span class="sfe-icon-tumblr hidetext"><span>Share on Tumblr</span></span></a>
+
+      <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','reddit');" href="https://www.reddit.com/submit?url=https%3A%2F%2Fsfe.io%2Ft1102" title="Submit to reddit"><span class="sfe-icon-reddit hidetext"><span>Submit to reddi</span></span></a>
+
+    </div>
+
+    </div>
+  
+  <div class="share-social">
+
+    <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','twitter');" href="https://twitter.com/intent/tweet?text=SparkFun+GPS+NEO-M9N+Hookup+Guide&url=https%3A%2F%2Fsfe.io%2Ft1102&via=sparkfun" title="Share on Twitter"><span class="sfe-icon-twitter hidetext"><span>Share on Twitter</span></span></a>
+
+    <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','facebook');" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Fsfe.io%2Ft1102&t=SparkFun+GPS+NEO-M9N+Hookup+Guide" title="Share on Facebook"><span class="sfe-icon-facebook-nobox hidetext"><span>Share on Facebook</span></span></a>
+
+          <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','pinterest');" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fsfe.io%2Ft1102&media=https%3A%2F%2Fcdn.sparkfun.com%2F%2Fr%2F500-1000%2Fassets%2Flearn_tutorials%2F1%2F1%2F0%2F2%2F15733-SparkFun_GPS_Breakout_-_NEO-M9N__Chip_Antenna__Qwiic_-01.jpg&description=SparkFun+GPS+NEO-M9N+Hookup+Guide" title="Pin It"><span class="sfe-icon-pinterest hidetext"><span>Pin It</span></span></a>
+    
+  </div>
+
+  
+</div>
+
+          <div class="section tutorial-page">
+        <h2 id="introduction">Introduction</h2>
+        <p>The SparkFun GPS NEO-M9N is the next iteration of u-blox's GPS offerings! We've developed three flavors of the board: one with a small chip antenna, u.FL connector, and SMA connector so that you can select an antenna of your choosing.</p>
+
+<div class="row">
+  <div class="col-md-4">
+
+<div >
+<div class="tile product-tile big grid " data-id="product-15733">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/sparkfun-gps-breakout-neo-m9n-chip-antenna-qwiic.html">
+        <img src="https://cdn.sparkfun.com/r/600-600/assets/parts/1/4/3/2/2/15733-SparkFun_GPS_Breakout_-_NEO-M9N__Chip_Antenna__Qwiic_-01.jpg" alt="SparkFun GPS Breakout - NEO-M9N, Chip Antenna (Qwiic)" height="600">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/sparkfun-gps-breakout-neo-m9n-chip-antenna-qwiic.html">
+          <span>SparkFun GPS Breakout - NEO-M9N, Chip Antenna (Qwiic)</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      GPS-15733    </span>
+
+          <p class="description" style="display:none">
+        The SparkFun NEO-M9N GPS Breakout with on-board chip antenna is a high quality GPS board with equally impressive configuratio&hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$76.50</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+</div>
+
+
+</div>
+  <div class="col-md-4">
+
+<div >
+<div class="tile product-tile big grid " data-id="product-15712">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/sparkfun-gps-breakout-neo-m9n-u-fl-qwiic.html">
+        <img src="https://cdn.sparkfun.com/r/600-600/assets/parts/1/4/2/9/3/15712-SparkFun_GPS_Breakout_-_NEO-M9N__U.FL__Qwiic_-01.jpg" alt="SparkFun GPS Breakout - NEO-M9N, U.FL (Qwiic)" height="600">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/sparkfun-gps-breakout-neo-m9n-u-fl-qwiic.html">
+          <span>SparkFun GPS Breakout - NEO-M9N, U.FL (Qwiic)</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      GPS-15712    </span>
+
+          <p class="description" style="display:none">
+        The SparkFun NEO-M9N GPS Breakout is a high quality GPS board with equally impressive configuration options.      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$70.95</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+</div>
+
+
+</div>
+  <div class="col-md-4">
+
+<div >
+<div class="tile product-tile big grid " data-id="product-17285">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/sparkfun-gps-breakout-neo-m9n-sma-qwiic.html">
+        <img src="https://cdn.sparkfun.com/r/600-600/assets/parts/1/6/3/0/3/17285-SparkFun_GPS_Breakout_-_NEO-M9N__SMA__Qwiic_-01.jpg" alt="SparkFun GPS Breakout - NEO-M9N, SMA (Qwiic)" height="600">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/sparkfun-gps-breakout-neo-m9n-sma-qwiic.html">
+          <span>SparkFun GPS Breakout - NEO-M9N, SMA (Qwiic)</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      GPS-17285    </span>
+
+          <p class="description" style="display:none">
+        The SparkFun NEO-M9N GPS Breakout is a high quality GPS board with equally impressive configuration options, now including SM&hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$76.50</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+</div>
+
+
+</div>
+</div>
+
+<div class="flex-video-wrap clearfix">
+  <div class="flex-video widescreen img">
+    <iframe src="https://www.youtube.com/embed/JwfEUatEebY/?autohide=1&amp;border=0&amp;wmode=opaque&amp;enablejsapi=1" frameborder=0 allowfullscreen width="560" height="315"></iframe>
+  </div>
+</div>
+
+
+<h3>Required Materials</h3>
+
+<p>To follow along with this tutorial, you will need the following materials. You may not need everything though depending on what you have. Add it to your cart, read through the guide, and adjust the cart as necessary.</p>
+
+
+
+<div class="tile-wrap">
+<div class="tile product-tile  grid " data-id="product-15123">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/sparkfun-redboard-qwiic.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/3/4/9/2/15123-SparkFun_RedBoard_Qwiic-01a.jpg" alt="SparkFun RedBoard Qwiic" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/sparkfun-redboard-qwiic.html">
+          <span>SparkFun RedBoard Qwiic</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      DEV-15123    </span>
+
+          <p class="description" style="display:none">
+        The SparkFun RedBoard Qwiic is an Arduino-compatible development board with a built in Qwiic connector, eliminating the need &hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$21.95</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+<div class="tile product-tile  grid " data-id="product-10215">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/usb-micro-b-cable-6-foot.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/4/5/5/8/10215-01.jpg" alt="USB Micro-B Cable - 6 Foot" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/usb-micro-b-cable-6-foot.html">
+          <span>USB Micro-B Cable - 6 Foot</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      CAB-10215    </span>
+
+          <p class="description" style="display:none">
+        USB 2.0 type A to Micro-B 5-pin. This is a new, smaller connector for USB devices. Micro-B connectors are about half the heig&hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$6.50</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+<div class="tile product-tile  grid retired" data-id="product-14427">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/qwiic-cable-100mm.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/2/4/5/3/14427-Qwiic_Cable_-_100mm-01.jpg" alt="Qwiic Cable - 100mm" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/qwiic-cable-100mm.html">
+          <span>Qwiic Cable - 100mm</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      PRT-14427    </span>
+
+          <p class="description" style="display:none">
+        This is a 100mm long 4-conductor cable with 1mm JST termination. It’s designed to connect Qwiic enabled components together&hellip;      </p>
+      </div>
+
+  
+      <strong class="retired">Retired</strong>
+  </div>
+</div>
+
+  <div class="clearfix"></div>
+
+
+
+<h4>Additional GPS Antenna Options</h4>
+
+<p>Below are some other GPS Antenna options. Make sure to get the u.FL to SMA cable if you decide to use the one with the u.FL connector. Link for that is below in the GPS accessories.</p>
+
+
+
+<div class="tile-wrap">
+<div class="tile product-tile  grid " data-id="product-15192">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/gnss-multi-band-magnetic-mount-antenna-5m-sma.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/3/6/1/1/15192-GNSS_Multi-band_Magnetic_Mount_Antenna_SMA_-_5m-01.jpg" alt="GNSS L1/L2 Multi-Band Magnetic Mount Antenna - 5m (SMA)" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/gnss-multi-band-magnetic-mount-antenna-5m-sma.html">
+          <span>GNSS L1/L2 Multi-Band Magnetic Mount Antenna - 5m (SMA)</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      GPS-15192    </span>
+
+          <p class="description" style="display:none">
+        The ANN-MB-00 GNSS multi-band antenna is extremely unique from other GNSS/GPS antennas in that it is designed to receive both&hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$109.95</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+<div class="tile product-tile  grid " data-id="product-14986">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/gps-gnss-magnetic-mount-antenna-3m-sma.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/3/2/9/0/14986-GPS_GNSS_Magnetic_Mount_Antenna_SMA_-_3m-01.jpg" alt="GPS/GNSS Magnetic Mount Antenna - 3m (SMA)" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/gps-gnss-magnetic-mount-antenna-3m-sma.html">
+          <span>GPS/GNSS Magnetic Mount Antenna - 3m (SMA)</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      GPS-14986    </span>
+
+          <p class="description" style="display:none">
+        This exceptional GPS/GNSS antenna is designed for both GPS and GLONASS reception.      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$16.50</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+<div class="tile product-tile  grid " data-id="product-177">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/gps-embedded-antenna-sma.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/4/7/00177-01.jpg" alt="GPS Embedded Antenna SMA" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/gps-embedded-antenna-sma.html">
+          <span>GPS Embedded Antenna SMA</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      GPS-00177    </span>
+
+          <p class="description" style="display:none">
+        Embedded antenna for small, mobile applications. Basic unpackaged antenna with LNA. 5inch cable terminated with standard male&hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$18.50</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+<div class="tile product-tile  grid " data-id="product-14987">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/gps-gnss-embedded-antenna-1m-sma.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/3/2/9/1/14987-GPS_GNSS_Embedded_Antenna_SMA_-_1m-01a.jpg" alt="GPS/GNSS Embedded Antenna - 1m (SMA)" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/gps-gnss-embedded-antenna-1m-sma.html">
+          <span>GPS/GNSS Embedded Antenna - 1m (SMA)</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      GPS-14987    </span>
+
+          <p class="description" style="display:none">
+        This tri-band GNSS antenna is ideal for GPS L1, GLONASS L1, and Beidou B2 reception.      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$95.95</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+</div>
+
+  <div class="clearfix"></div>
+
+
+
+<h4>GPS Antenna Accessories</h4>
+
+
+
+<div class="tile-wrap">
+<div class="tile product-tile  grid " data-id="product-9145">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/interface-cable-sma-to-u-fl.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/2/5/6/2/09145-01b.jpg" alt="Interface Cable SMA to U.FL - 100mm" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/interface-cable-sma-to-u-fl.html">
+          <span>Interface Cable SMA to U.FL - 100mm</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      WRL-09145    </span>
+
+          <p class="description" style="display:none">
+        This is a 4" connector cable that interfaces U.FL RF connectors to regular SMA connectors. This cable is commonly used to con&hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$5.75</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+<div class="tile product-tile  grid retired" data-id="product-15004">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/products/15004">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/3/3/1/9/15004-GPS_Antenna_Ground_Plate-01.jpg" alt="GPS Antenna Ground Plate" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/products/15004">
+          <span>GPS Antenna Ground Plate</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      GPS-15004    </span>
+
+          <p class="description" style="display:none">
+        Want to improve your GPS antenna multipath convergence time performance to near survey-grade GNSS levels? Just using this sim&hellip;      </p>
+      </div>
+
+  
+      <strong class="retired">Retired</strong>
+  </div>
+</div>
+
+  <div class="clearfix"></div>
+
+
+
+<h4>Other Qwiic Cable Accessories</h4>
+
+
+
+<div class="tile-wrap">
+<div class="tile product-tile  grid " data-id="product-15081">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/sparkfun-qwiic-cable-kit.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/3/4/3/1/15081-_01.jpg" alt="SparkFun Qwiic Cable Kit" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/sparkfun-qwiic-cable-kit.html">
+          <span>SparkFun Qwiic Cable Kit</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      KIT-15081    </span>
+
+          <p class="description" style="display:none">
+        To make it even easier to get started, we've assembled this Qwiic Cable Kit with a variety of Qwiic cables from 50mm to 500mm&hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$12.95</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+<div class="tile product-tile  grid retired" data-id="product-14426">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/qwiic-cable-50mm.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/2/4/5/2/14426-Qwiic_Cable_-_50mm-01.jpg" alt="Qwiic Cable - 50mm" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/qwiic-cable-50mm.html">
+          <span>Qwiic Cable - 50mm</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      PRT-14426    </span>
+
+          <p class="description" style="display:none">
+        This is a 50mm long 4-conductor cable with 1mm JST termination. It’s designed to connect Qwiic enabled components together &hellip;      </p>
+      </div>
+
+  
+      <strong class="retired">Retired</strong>
+  </div>
+<div class="tile product-tile  grid retired" data-id="product-14427">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/qwiic-cable-100mm.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/2/4/5/3/14427-Qwiic_Cable_-_100mm-01.jpg" alt="Qwiic Cable - 100mm" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/qwiic-cable-100mm.html">
+          <span>Qwiic Cable - 100mm</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      PRT-14427    </span>
+
+          <p class="description" style="display:none">
+        This is a 100mm long 4-conductor cable with 1mm JST termination. It’s designed to connect Qwiic enabled components together&hellip;      </p>
+      </div>
+
+  
+      <strong class="retired">Retired</strong>
+  </div>
+<div class="tile product-tile  grid retired" data-id="product-14428">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/products/14428">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/2/4/5/4/14428-Qwiic_Cable_-_200mm-01.jpg" alt="Qwiic Cable - 200mm" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/products/14428">
+          <span>Qwiic Cable - 200mm</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      PRT-14428    </span>
+
+          <p class="description" style="display:none">
+        This is a 200mm long 4-conductor cable with 1mm JST termination. It’s designed to connect Qwiic enabled components together&hellip;      </p>
+      </div>
+
+  
+      <strong class="retired">Retired</strong>
+  </div>
+</div>
+
+  <div class="clearfix"></div>
+
+
+
+<div class="alert alert-info" role="alert">
+  <strong>Heads up!</strong> If you are using the <a href="https://www.sparkfun.com/products/13975">RedBoard <b>without</b> a Qwiic connector</a>, we recommend getting the Qwiic Shield for Arduino.
+  <br />
+  <br />
+  
+
+<div >
+<div class="tile product-tile  grid " data-id="product-14352">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/sparkfun-qwiic-shield-for-arduino.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/2/3/4/3/14352-01.jpg" alt="SparkFun Qwiic Shield for Arduino" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/sparkfun-qwiic-shield-for-arduino.html">
+          <span>SparkFun Qwiic Shield for Arduino</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      DEV-14352    </span>
+
+          <p class="description" style="display:none">
+        The SparkFun Qwiic Shield is an easy-to-assemble board that provides a simple way to incorporate the Qwiic Connect System wit&hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$7.75</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+</div>
+
+
+
+  <div class="clearfix"></div>
+</div>
+
+<h3>Suggested Reading</h3>
+
+<p>If you aren't familiar with the Qwiic system, we recommend reading <a href="https://www.sparkfun.com/qwiic">here for an overview</a>.</p>
+
+<table class="table table-bordered">
+  <tr align="center">
+   <td><center><a href="https://www.sparkfun.com/qwiic"><img src="https://cdn.sparkfun.com/assets/custom_pages/2/7/2/qwiic-logo.png" alt="Qwiic Connect System" title="Qwiic Connect System"></a></center></td>
+  </tr>
+  <tr align="center">
+    <td><i><a href="https://www.sparkfun.com/qwiic">Qwiic Connect System</a></i></td>
+  </tr>
+</table>
+
+<p>We would also recommend taking a look at the following tutorials if you aren't familiar with them.</p>
+
+
+<div class="tile-wrap">
+  <div class="tile tutorial-tile  grid " data-id="tutorial-9">
+  <a href="https://learn.sparkfun.com/tutorials/gps-basics">
+          <div class="thumb-wrap">
+        <div class="thumb" style="background-image:url(https://cdn.sparkfun.com/c/264-148/assets/3/6/6/f/7/50edfc17ce395f7105000000.jpg)"></div>
+      </div>
+    
+    
+    <h3 class="title">GPS Basics</h3>
+      </a>
+
+      <div class="description">
+      The Global Positioning System (GPS) is an engineering marvel that we all have access to for a relatively low cost and no subscription fee. With the correct hardware and minimal effort, you can determine your position and time almost anywhere on the globe.     </div>
+  
+  </div>
+<div class="tile tutorial-tile  grid " data-id="tutorial-16">
+  <a href="https://learn.sparkfun.com/tutorials/serial-peripheral-interface-spi">
+          <div class="thumb-wrap">
+        <div class="thumb" style="background-image:url(https://cdn.sparkfun.com/c/264-148/assets/learn_tutorials/1/6/spiThumb_Updated2.png)"></div>
+      </div>
+    
+    
+    <h3 class="title">Serial Peripheral Interface (SPI)</h3>
+      </a>
+
+      <div class="description">
+      SPI is commonly used to connect microcontrollers to peripherals such as sensors, shift registers, and SD cards.    </div>
+  
+  </div>
+<div class="tile tutorial-tile  grid " data-id="tutorial-82">
+  <a href="https://learn.sparkfun.com/tutorials/i2c">
+          <div class="thumb-wrap">
+        <div class="thumb" style="background-image:url(https://cdn.sparkfun.com/c/264-148/assets/learn_tutorials/8/2/I2C-Block-Diagram.jpg)"></div>
+      </div>
+    
+    
+    <h3 class="title">I2C</h3>
+      </a>
+
+      <div class="description">
+      An introduction to I2C, one of the main embedded communications protocols in use today.    </div>
+  
+  </div>
+<div class="tile tutorial-tile  grid " data-id="tutorial-664">
+  <a href="https://learn.sparkfun.com/tutorials/how-to-work-with-jumper-pads-and-pcb-traces">
+          <div class="thumb-wrap">
+        <div class="thumb" style="background-image:url(https://cdn.sparkfun.com/c/264-148/assets/learn_tutorials/6/6/4/PCB_TraceCutLumenati.jpg)"></div>
+      </div>
+    
+    
+    <h3 class="title">How to Work with Jumper Pads and PCB Traces</h3>
+      </a>
+
+      <div class="description">
+      Handling PCB jumper pads and traces is an essential skill. Learn how to cut a PCB trace, add a solder jumper between pads to reroute connections, and repair a trace with the green wire method if a trace is damaged.
+    </div>
+  
+  </div>
+<div class="tile tutorial-tile  grid " data-id="tutorial-815">
+  <a href="https://learn.sparkfun.com/tutorials/getting-started-with-u-center-for-u-blox">
+          <div class="thumb-wrap">
+        <div class="thumb" style="background-image:url(https://cdn.sparkfun.com/c/264-148/assets/learn_tutorials/8/1/5/u-center.jpg)"></div>
+      </div>
+    
+    
+    <h3 class="title">Getting Started with U-Center for u-blox</h3>
+      </a>
+
+      <div class="description">
+      Learn the tips and tricks to use the u-blox software tool to configure your GPS receiver.    </div>
+  
+  </div>
+<div class="tile tutorial-tile  grid " data-id="tutorial-845">
+  <a href="https://learn.sparkfun.com/tutorials/three-quick-tips-about-using-ufl">
+          <div class="thumb-wrap">
+        <div class="thumb" style="background-image:url(https://cdn.sparkfun.com/c/264-148/assets/learn_tutorials/8/4/5/Connected.jpg)"></div>
+      </div>
+    
+    
+    <h3 class="title">Three Quick Tips About Using U.FL</h3>
+      </a>
+
+      <div class="description">
+      Quick tips regarding how to connect, protect, and disconnect U.FL connectors.    </div>
+  
+  </div>
+</div>
+
+  <div class="clearfix"></div>      </div>
+          <div class="section tutorial-page">
+        <h2 id="hardware-overview">Hardware Overview</h2>
+        <h3>Power</h3>
+
+<p>Power for this board is <strong>3.3V</strong> and we have provided multiple power options. This first and most obvious is the <strong>USB-C connector</strong>. Secondly, are the <strong>Qwiic Connectors</strong> on the top and bottom of the board. Thirdly, there is a <strong>5V pin</strong> on the PTH header along the side of the board that is regulated down to <strong>3.3V</strong>. Make sure that power your provide to this pin does <em>not</em> exceed 6 volts. Finally, just below the 5V pin is a <strong>3.3V</strong> pin that should only be provided a clean 3.3V power signal.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/Power_Options.jpg"><img src="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/Power_Options.jpg" alt="Power Pins" /></a> </div></p>
+
+<h3>Battery</h3>
+
+<p>The small metal disk in the upper left corner is a small lithium battery. This battery does not provide power to the IC like the 3.3V system does, but to relevant systems <em>inside</em> the IC that allow for a quick reconnection to satellites. The time to first fix will about <strong>~29 seconds</strong>, but after it has a lock, that battery will allow for a <strong>two second</strong> time to first fix. This is known as a <strong>hot start</strong> and lasts for four hours after the board is powered down. The battery provides over a years worth of power to the backup system and charges slowly when the board is powered. To charge it to full, leave your module plugged in for 48 hours.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/Battery.jpg"><img src="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/Battery.jpg" alt="Battery for Hot Start" /></a> </div></p>
+
+<h3>LEDs</h3>
+
+<p>There's is a red power LED just to the left of the bottom Qwiic connector and near the board's edge to indicate that the board is powered. There is another LED just above the power LED labeled <code>PPS</code> that is connected to the <em>Pulse Per Second</em> line. When connected to a satellite, this line generates a pulse that is synchronized with a GPS or UTC time grid. By default, you'll see one pulse a second.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/LEDs.jpg"><img src="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/LEDs.jpg" alt="Status LEDs" /></a> </div></p>
+
+<h3>Jumpers</h3>
+
+<p>There are four jumpers on the underside of the product, each labeled with its function. At the upper right of the picture is a three way jumper labeled <code>I²C</code> that connects two pull-up resistors to the I<sup>2</sup>C data lines. If you have many devices on your I<sup>2</sup>C data lines, then you may consider cutting these. On the left side of the board is a jumper labeled <code>PWR</code>. If you cut this trace it will disconnect the <strong>Power</strong> LED. Just below is the <code>PPS</code> jumper that when cut disconnects the <strong>PPS</strong> LED. Finally, there's a jumper labeled <code>SPI</code> which enables the SPI data bus thus disabling the UART functions on those lines. For more information, check out our  <a href="https://learn.sparkfun.com/tutorials/how-to-work-with-jumper-pads-and-pcb-traces">tutorial on working with jumper pads and PCB traces</a>.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/Jumpers.jpg"><img src="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/Jumpers.jpg" alt="Jumpers on the Back" /></a> </div></p>
+
+<h3>Chip Antenna, U.FL, or SMA</h3>
+
+<p>The SparkFun GPS NEO-M9N with Chip Antenna has a GNSS antenna near its left Qwiic connector while its cousins have either a U.FL and SMA connector in which you can connect a patch antenna.</p>
+
+<table class="table table-hover table-striped table-bordered">
+  <tr align="center">
+   <td><a href="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/Antenna.jpg"><img src="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/Antenna.jpg" alt="Chip Antenna"></a></td>
+   <td><a href="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/UFL.jpg"><img src="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/UFL.jpg" alt="u.FL"></a></td>
+   <td><a href="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/SMA.jpg"><img src="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/SMA.jpg" alt="SMA"></a></td>
+  </tr>
+  <tr align="center">
+    <td><b>Chip Antenna</b></td>
+    <td><b>U.FL</b></td>
+    <td><b>SMA</b></td>
+  </tr>
+</table>
+
+<h3>Qwiic and I<sup>2</sup>C</h3>
+
+<p>There are two pins labeled <code>SDA</code> and <code>SCL</code> which indicates the I<sup>2</sup>C data lines. Similarly, you can use either of the Qwiic connectors to provide power and utilize I<sup>2</sup>C. The <a href="https://www.sparkfun.com/qwiic">Qwiic ecosystem</a> is made for fast prototyping by removing the need for soldering. All you need to do is plug a Qwiic cable into the Qwiic connector and voila!</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/Qwiic_I2C_Header.jpg"><img src="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/Qwiic_I2C_Header.jpg" alt="I2C Pins and Qwiic connector" /></a> </div></p>
+
+<div class="alert alert-info" role="alert"> The only I<sup>2</sup>C address for this and all u-Blox GPS products is <b>0x42</b>, though each can have their address changed through software. </div>
+
+<h3>SPI</h3>
+
+<p>There are four pins on the right most header that are labeled with their corresponding SPI functionality. As mentioned in the jumpers section, you'll need to close the <code>SPI</code> jumper on the underside to enable SPI.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/SPI.jpg"><img src="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/SPI.jpg" alt="SPI Pins" /></a> </div></p>
+
+<h3>UART</h3>
+
+<p>There are two pins on the right most header labeled for their UART functionality. 
+<div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/UART.jpg"><img src="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/UART.jpg" alt="UART Pins" /></a> </div></p>
+
+<h3>Broken Out Pins</h3>
+
+<p>There are four other pins broken out: Pulse per second (<code>PPS</code>), Reset (<code>RST</code>), Safeboot (<code>SAFE</code>), and finally the interrupt pin (<code>INT</code>). The first pin <code>PPS</code>, outputs pulse trains synchronized with the GPS or UTC time grid. The signal defaults to once per second but is configurable over a wide range. Read the <strong>u-blox Receiver Protocol Specification</strong> in the <a href="https://learn.sparkfun.com/tutorials/sparkfun-gps-neo-m9n-hookup-guide#resources-and-going-further">Resources and Going Further</a> tab for more information. The reset pin resets the chip. The next pin, <code>SAFE</code> is used to start up the IC in safe boot mode, this could be useful if you somehow manage to corrupt the module's Flash memory. The final pin <code>INT</code> can be used to wake the chip from power save mode.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/Broken_Out_Pins.jpg"><img src="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/Broken_Out_Pins.jpg" alt="Additional Pins Broken Out" /></a> </div></p>
+
+<h3>Board Dimensions</h3>
+
+<p>Overall, the boards are 1.30"x1.60". The location of a majority of the components are the same with the exception of the SMD chip antenna and the u.FL connector.</p>
+
+<table class="table table-hover table-striped table-bordered">
+  <tr align="center">
+   <td><a href="https://cdn.sparkfun.com/assets/1/f/a/5/c/SparkFun_GPS_NEO_M9N_Chip_Antenna_Board_Dimensions.png"><img src="https://cdn.sparkfun.com/r/600-600/assets/1/f/a/5/c/SparkFun_GPS_NEO_M9N_Chip_Antenna_Board_Dimensions.png" alt="Board Dimension for Chip Antenna Version"></a></td>
+   <td><a href="https://cdn.sparkfun.com/assets/e/9/0/b/b/SparkFun_GPS_NEO_M9N_uFL_Board_Dimensions.png"><img src="https://cdn.sparkfun.com/r/600-600/assets/e/9/0/b/b/SparkFun_GPS_NEO_M9N_uFL_Board_Dimensions.png" alt="Board Dimension for u.FL Version"></a></td>
+   <td><a href="https://cdn.sparkfun.com/assets/9/d/b/0/9/SparkFun_GPS_NEO_M9N_SMA_Board_Dimensions.png"><img src="https://cdn.sparkfun.com/r/600-600/assets/9/d/b/0/9/SparkFun_GPS_NEO_M9N_SMA_Board_Dimensions.png" alt="Board Dimension for SMA Version"></a></td>
+  </tr>
+  <tr align="center">
+    <td><i>Chip Antenna Version</i></td>
+    <td><i>u.FL Version</i></td>
+    <td><i>SMA Version</i></td>
+  </tr>
+</table>
+
+<p><div class="center-block text-center"> <em>Click on image for a closer view.</em> </div></p>
+
+<h3>GPS Capabilities</h3>
+
+<p>The SparkFun NEO-M9N is able to connect to up to four different GNSS constellations at a time making it very accurate for its size. Below are the listed capabilities of the GPS unit when connecting to <em>multiple</em> GNSS constellations and when connecting to a <em>single</em> constellation.</p>
+
+<div class="table-responsive">
+<table class="table table-hover table-striped">
+    <th class="text-center">Constellations</th>    
+    <th></th>    
+    <th class="text-center">GPS+GLO+GAL+BDS</th>    
+    <th class="text-center">GPS+GLONASS+GAL</th>    
+    <th class="text-center">GPS+GLO</th>    
+    <th class="text-center">GPS+BDS</th>    
+    <th class="text-center">GPS+GAL</th>    
+    <tr align="center">
+        <td><b>Horizontal Position Accuracy</b></td>
+        <td></td><td>2m</td><td>2m</td><td>2m</td><td>2m</td><td>2m</td>
+    </tr>
+    <tr align="center">
+        <td><b>Max Navigation Update Rate</b></td>
+        <td>PVT</td> <td>25Hz</td> <td>25Hz</td> <td>25Hz</td><td>25Hz</td><td>25Hz</td>
+    </tr>
+      
+    <tr align="center">
+        <td><b>Time-To-First-Fix</b></td> <td>Cold Start</td><td>24s</td>
+        <td>25s</td> <td>26s</td> <td>28s</td><td>29s</td>
+    </tr>
+    <tr align="center">
+        <td></td> <td>Hot Start</td> <td>2s</td> <td>2s</td>
+        <td>2s</td> <td>2s</td> <td>2s</td>
+    </tr>   
+    <tr align="center">
+        <td><b>Sensitivity</b></td><td>Tracking and Navigation</td> <td>-167dBm</td>
+        <td>-167dBm</td> <td>-167dBm</td> <td>-1667dBm</td> <td>-166dBm</td>
+    </tr>
+    <tr align="center">
+        <td></td> <td>Reacquisition</td> <td>-160dBm</td> <td>-160dBm</td> 
+        <td>-160dBm</td> <td>-160dBm</td> <td>-160dBm</td>
+    </tr>
+    <tr align="center">
+        <td></td> <td>Cold Start</td><td>-148dBm</td> <td>-148dBm</td>
+        <td>-148dBm</td> <td>-148dBm</td> <td>-148dBm</td>
+    </tr>
+    <tr align="center">
+        <td></td> <td>Hot Start</td> <td>-159dBm</td> <td>-159dBm</td>
+        <td>-159dBm</td> <td>-159dBm</td><td>-159dBm</td>
+    </tr>
+    <tr align="center">
+        <td><b>Velocity Accuracy</b></td> <td></td> <td>0.05m/s</td> <td>0.05m/s</td> <td>0.05m/s</td>                   <td>0.05m/s</td> <td>0.05m/s</td>
+    </tr>
+    
+    <tr align="center">
+        <td><b>Heading Accuracy</b></td> <td></td> <td>0.3deg</td> <td>0.3deg</td> <td>0.3deg</td>                   <td>0.3deg</td>  <td>0.3deg</td> 
+    </tr>
+</table>
+</div>
+
+<p><br />
+When using a <strong>single GNSS constellation</strong>:</p>
+
+<table class="table table-hover table-striped">
+    <th class="text-center">Constellation</th>    
+    <th class="text-center"></th> 
+    <th class="text-center">GPS</th>    
+    <th class="text-center">GLONASS</th>    
+    <th class="text-center">BEIDOU</th>    
+    <th class="text-center">Galileo</th>    
+    <tr align="center">
+        <td><b>Horizontal Position Accuracy</b></td>
+        <td></td><td>2m</td><td>4m</td><td>3m</td><td>3m</td>
+    </tr>
+    <tr align="center">
+        <td><b>Max Navigation Update Rate</b></td>
+        <td>PVT</td> <td>25Hz</td> <td>25Hz</td> <td>25Hz</td> <td>25Hz</td>    </tr>
+      
+    <tr align="center">
+        <td><b>Time-To-First-Fix</b></td> <td>Cold Start</td> <td>29s</td>
+        <td>27s</td> <td>32s</td> <td>42s</td>
+    </tr>
+    <tr align="center">
+        <td></td> <td>Hot Start</td> <td>2s</td> <td>2s</td>
+        <td>2s</td> <td>2s</td>
+    </tr>   
+    <tr align="center">
+        <td><b>Sensitivity</b></td><td>Tracking and Navigation</td> <td>-166dBm</td>
+        <td>-164dBm</td> <td>-160dBm</td> <td>-159dBm</td> 
+    </tr>
+    <tr align="center">
+        <td></td> <td>Reacquisition</td> <td>-160dBm</td> <td>-155dBm</td> 
+        <td>-157dBm</td> <td>-154dBm</td> 
+    </tr>
+    <tr align="center">
+        <td></td> <td>Cold Start</td><td>-148dBm</td>
+        <td>-145dBm</td> <td>-145dBm</td> <td>-140dBm</td>
+    </tr>
+    <tr align="center">
+        <td></td> <td>Hot Start</td> <td>-159dBm</td> <td>-156dBm</td>
+        <td>-159dBm</td> <td>-154dBm</td>
+    </tr>
+    <tr align="center">
+        <td><b>Velocity Accuracy</b></td> <td></td> <td>0.05m/s</td> <td>0.05m/s</td> <td>0.05m/s</td> <td>0.05m/s</td> 
+    </tr>
+    <tr align="center">
+        <td><b>Heading Accuracy</b></td> <td></td> <td>0.3deg</td> <td>0.3deg</td> <td>0.3deg</td> <td>0.3deg</td>  
+    </tr>
+</table>      </div>
+          <div class="section tutorial-page">
+        <h2 id="hardware-assembly">Hardware Assembly</h2>
+        <p>For this example, I used a Qwiic capable <a href="https://www.sparkfun.com/products/15123">RedBoard</a> and <a href="https://www.sparkfun.com/products/10215">associated USB cable</a>. connecting the boards with Qwiic cable, the assembly is very simple. Plug a Qwiic cable between the RedBoard and the SparkFun NEO-M9N with chip antenna and that's it! Just as easily I could have used the version with the U.FL connector and plugged in one of our patch antennas to the GPS board. If you need tips on plugging in the U.FL connector, then check out our <a href="https://learn.sparkfun.com/tutorials/three-quick-tips-about-using-ufl">U.FL tutorial</a>. If you're going to be <a href="https://learn.sparkfun.com/tutorials/how-to-solder-through-hole-soldering">soldering</a> to the through hole pins for I<sup>2</sup>C functionality, then just attach lines to power, ground, and the I<sup>2</sup>C data lines to a microcontroller of your choice.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/Hookup_Guide.jpg"><img src="https://cdn.sparkfun.com/r/600-600/assets/learn_tutorials/1/1/0/2/Hookup_Guide.jpg" alt="GPS with Antenna Connected to RedBoard Qwiic" /></a> </div></p>
+
+<p>For a secure connection with an external antenna, we recommend using the SMA version.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/NEO-M9N_SMA.jpg"><img src="https://cdn.sparkfun.com/r/600-600/assets/learn_tutorials/1/1/0/2/NEO-M9N_SMA.jpg" alt="GPS with External Antenna Connected to RedBoard Qwiic" /></a> </div></p>      </div>
+          <div class="section tutorial-page">
+        <h2 id="sparkfun-u-blox-arduino-library">SparkFun u-blox Arduino Library</h2>
+        <div class="alert alert-info">
+<b>Note:</b> This example assumes you are using the latest version of the Arduino IDE on your desktop. If this is your first time using Arduino, please review our tutorial on <a href="https://learn.sparkfun.com/tutorials/installing-arduino-ide">installing the Arduino IDE.</a> If you have not previously installed an Arduino library, please check out our <a href="https://learn.sparkfun.com/tutorials/installing-an-arduino-library">installation guide.</a>
+</div>
+
+<p>All of our u-blox based GPS boards share the same library: these two boards, their <a href="https://learn.sparkfun.com/tutorials/sparkfun-gps-breakout-zoe-m8q-and-sam-m8q-hookup-guide">predeccesors</a> and the higher <a href="https://www.sparkfun.com/products/15005">precision</a> <a href="https://www.sparkfun.com/products/15136">u-blox cousins</a>. The SparkFun u-blox Arduino library can be downloaded with the Arduino library manager by searching '<strong>SparkFun u-blox GNSS</strong>' or you can grab the zip here from the <a href="https://github.com/sparkfun/SparkFun_u-blox_GNSS_Arduino_Library">GitHub repository</a> to manually install:</p>
+
+<p><div class="center-block text-center"> <a href="https://github.com/sparkfun/SparkFun_u-blox_GNSS_Arduino_Library/archive/main.zip" class="btn btn-default">SparkFun U-blox Arduino Library (ZIP)</a> </div></p>
+
+<p>There are 13 example sketches provided to get you up and receiving messages from space. We&apos;ll go over one of the examples in this tutorial.</p>
+
+<div class="alert alert-info" role="alert">
+  <strong>Note: </strong> Example 2 uses the '<b>MicroNMEA</b>' library by <b>Steve Marple</b>. Make sure to install the library as well by searching for it in the Arduino library manager. You could also grab the zip here from the <a href="https://github.com/stevemarple/MicroNMEA">GitHub repository</a> to manually install.
+<br /><br />
+
+<div class="text-center"><a class="btn btn-primary" href="https://github.com/stevemarple/MicroNMEA/archive/master.zip" role="button" target="micronmea">MicroNMEA Arduino Library (ZIP)</a></div>
+</div>      </div>
+          <div class="section tutorial-page">
+        <h2 id="example-code">Example Code</h2>
+        <p>We're just going to look at example two (i.e. "<strong>Example2_NMEAParsing.ino</strong>") which in my opinion, makes it clear the awesomeness of these GPS receivers. That is to say, talking to satellites and finding out where in the world you are.</p>
+
+<pre><code>language:c
+#include &lt;Wire.h&gt; //Needed for I2C to GPS
+
+#include "SparkFun_u-blox_GNSS_Arduino_Library.h" //Click here to get the library: http://librarymanager/All#SparkFun_u-blox_GNSS
+SFE_UBLOX_GNSS myGNSS;
+
+void setup()
+{
+  Serial.begin(115200);
+  Serial.println("SparkFun u-blox Example");
+
+  Wire.begin();
+
+  if (myGNSS.begin() == false)
+  {
+    Serial.println(F("u-blox GNSS module not detected at default I2C address. Please check wiring. Freezing."));
+    while (1);
+  }
+
+  //This will pipe all NMEA sentences to the serial port so we can see them
+  myGNSS.setNMEAOutputPort(Serial);
+}
+
+void loop()
+{
+  myGNSS.checkUblox(); //See if new data is available. Process bytes as they come in.
+
+  delay(250); //Don't pound too hard on the I2C bus
+}
+</code></pre>
+
+<p>When you upload this code you'll have to wait ~29s to get a lock onto any satellites. After that first lock, the backup battery on the board will provide power to some internal systems that will allow for a <strong>hot start</strong> the next time you turn on the board. The <strong>hot start</strong> only lasts four hours, but allows you to get a lock within one second. After you get a lock the <a href="https://learn.sparkfun.com/tutorials/terminal-basics/arduino-serial-monitor-windows-mac-linux">serial terminal</a> will start listing longitude and latitude coordinates, as seen below. Make sure to set the serial monitor to <strong>115200 baud</strong>.</p>
+
+<p><div class="center-block text-center"> <a href="https://cdn.sparkfun.com/assets/learn_tutorials/8/6/9/nmeaCapture-ublox2.jpg"><img src="https://cdn.sparkfun.com/assets/learn_tutorials/8/6/9/nmeaCapture-ublox2.jpg" alt="This image shows a screenshot of the Arduino Serial terminal spitting out latitude and longitude data." /></a> </div></p>
+
+<p><div class="center-block text-center"> <em>These are the coordinates for SparkFun HQ</em> </div></p>      </div>
+          <div class="section tutorial-page">
+        <h2 id="resources-and-going-further">Resources and Going Further</h2>
+        <p>Now that you've successfully got your GPS receiver up and running, it's time to incorporate it into your own project! For more information, check out the resources below:</p>
+
+<ul>
+<li><strong>SparkFun u-Blox NEO-M9N with Chip Antenna</strong>
+
+<ul>
+<li><a href="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/SparkFun_GPS_NEO_M9N_ANT_Schematic.pdf">Schematic (PDF)</a></li>
+<li><a href="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/SparkFun_GPS_Chip_Antenna_Eagle_FIles.zip">Eagle Files (ZIP)</a></li>
+<li><a href="https://cdn.sparkfun.com/assets/1/f/a/5/c/SparkFun_GPS_NEO_M9N_Chip_Antenna_Board_Dimensions.png">Board Dimensions</a></li>
+</ul></li>
+<li><strong>SparkFun u-Blox NEO-M9N with U.FL Connector</strong>
+
+<ul>
+<li><a href="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/SparkFun_GPS_NEO_M9N_uFL_Schematic.pdf">Schematic (PDF)</a></li>
+<li><a href="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/SparkFun_GPS_NEO_M9N_uFL.zip">Eagle Files (ZIP)</a></li>
+<li><a href="https://cdn.sparkfun.com/assets/e/9/0/b/b/SparkFun_GPS_NEO_M9N_uFL_Board_Dimensions.png">Board Dimensions</a></li>
+</ul></li>
+<li><strong>SparkFun u-Blox NEO-M9N with SMA Connector</strong>
+
+<ul>
+<li><a href="https://cdn.sparkfun.com/assets/d/5/7/2/2/SparkFun_GPS_NEO-M9N_SMA_Schematic.pdf">Schematic</a></li>
+<li><a href="https://cdn.sparkfun.com/assets/b/0/a/6/4/SparkFun_GPS_NEO_M9N_SMA.zip">Eagle Files</a></li>
+<li><a href="https://cdn.sparkfun.com/assets/9/d/b/0/9/SparkFun_GPS_NEO_M9N_SMA_Board_Dimensions.png">Board Dimensions</a></li>
+</ul></li>
+<li><strong>u-blox Module Documentation</strong>
+
+<ul>
+<li><a href="https://cdn.sparkfun.com/assets/learn_tutorials/1/1/0/2/NEO-M9N-00B_DataSheet_UBX-19014285.pdf">NEO-M9N Datasheet (PDF)</a></li>
+<li><a href="https://cdn.sparkfun.com/assets/a/7/8/6/d/NEO-M9N_ProductSummary__UBX-19027207_.pdf">Protocol Summary (PDF)</a></li>
+<li><a href="https://cdn.sparkfun.com/assets/5/d/7/8/3/NEO-M9N_Integrationmanual__UBX-19014286_.pdf">Integration Manual (PDF)</a></li>
+<li><a href="https://cdn.sparkfun.com/assets/learn_tutorials/8/6/9/u-blox8-M8_ReceiverDescrProtSpec__UBX-13003221__Public.pdf">u-blox Protocol Specification (PDF)</a></li>
+<li><a href="https://www.u-blox.com/en/product/u-center">u-center Software</a></li>
+</ul></li>
+<li><strong>GitHub</strong>
+
+<ul>
+<li><a href="https://github.com/sparkfun/SparkFun_u-Blox_NEO_M9N">Product Repo</a></li>
+<li><a href="https://github.com/sparkfun/SparkFun_u-blox_GNSS_Arduino_Library">SparkFun u-blox GNSS Arduino Library</a></li>
+<li><a href="https://www.youtube.com/watch?v=JwfEUatEebY">SFE Product Showcase</a></li>
+</ul></li>
+</ul>
+
+<p>Are you looking for a GPS receiver with an <em>insane</em> 10mm 3D accuracy, then check out the two other u-Blox based GPS boards by SparkFun (ZED-F9P and NEO-M8P-2) on the left below. Need a smaller more compact GPS unit but don't need as high of a refresh rate, check out the ZOE-M8Q and SAM-M8Q on the right.</p>
+
+
+
+<div class="tile-wrap">
+<div class="tile product-tile  grid " data-id="product-15136">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/sparkfun-gps-rtk2-board-zed-f9p-qwiic-gps-15136.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/3/5/1/4/15136-SparkFun_GPS-RTK2_Board_-_ZED-F9P__Qwiic_-03.jpg" alt="SparkFun GPS-RTK2 Board - ZED-F9P (Qwiic)" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/sparkfun-gps-rtk2-board-zed-f9p-qwiic-gps-15136.html">
+          <span>SparkFun GPS-RTK2 Board - ZED-F9P (Qwiic)</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      GPS-15136    </span>
+
+          <p class="description" style="display:none">
+        The SparkFun GPS-RTK2 is a powerful breakout for the ZED-F9P module. The ZED-F9P is a top-of-the-line module for GNSS & GPS s&hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$259.95</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+<div class="tile product-tile  grid " data-id="product-15193">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/sparkfun-gps-breakout-zoe-m8q-qwiic.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/3/6/1/4/15193-SparkFun_GPS_Breakout_-_U.FL__ZOE-M8__Qwiic_-01.jpg" alt="SparkFun GPS Breakout - ZOE-M8Q (Qwiic)" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/sparkfun-gps-breakout-zoe-m8q-qwiic.html">
+          <span>SparkFun GPS Breakout - ZOE-M8Q (Qwiic)</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      GPS-15193    </span>
+
+          <p class="description" style="display:none">
+        The SparkFun ZOE-M8Q GPS Breakout is a high accuracy, miniaturized, GPS board that is perfect for applications that don't pos&hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$50.95</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+<div class="tile product-tile  grid " data-id="product-15210">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/sparkfun-gps-breakout-chip-antenna-sam-m8q-qwiic.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/3/6/4/8/15210-SparkFun_GPS_Breakout_-_Chip_Antenna__SAM-M8Q__Qwiic_-01.jpg" alt="SparkFun GNSS Breakout - Chip Antenna, SAM-M8Q (Qwiic)" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/sparkfun-gps-breakout-chip-antenna-sam-m8q-qwiic.html">
+          <span>SparkFun GNSS Breakout - Chip Antenna, SAM-M8Q (Qwiic)</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      GPS-15210    </span>
+
+          <p class="description" style="display:none">
+        The SparkFun SAM-M8Q GPS Breakout is a high quality GPS board with equally impressive configuration options.      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                <span class="price-sale">
+          <span class="price">$34.95</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+<div class="tile product-tile  grid " data-id="product-15005">
+  <div class="actions-wrap">
+          <a class="thumb" href="https://www.sparkfun.com/sparkfun-gps-rtk-board-neo-m8p-2-qwiic.html">
+        <img src="https://cdn.sparkfun.com/r/140-140/assets/parts/1/3/3/2/0/15005-SparkFun_GPS-RTK__Qwiic__-_NEO-M8P-2-00.jpg" alt="SparkFun GPS-RTK Board - NEO-M8P-2 (Qwiic)" height="140">
+      </a>
+      </div>
+
+  <div class="main">
+    
+    <h3 class="title">
+              <a href="https://www.sparkfun.com/sparkfun-gps-rtk-board-neo-m8p-2-qwiic.html">
+          <span>SparkFun GPS-RTK Board - NEO-M8P-2 (Qwiic)</span>
+        </a>
+          </h3>
+
+    <span class="sku">
+      GPS-15005    </span>
+
+          <p class="description" style="display:none">
+        The SparkFun GPS-RTK Board is a powerful breakout for the NEO-M8P-2 module from u-blox. The NEO-M8P-2 is a top-of-the-line mo&hellip;      </p>
+      </div>
+
+      <div>
+      <div class="prices">
+                  <span class="price price-retail">$269.95</span>
+                <span class="price-sale">
+          <span class="price">$179.95</span>
+        </span>
+      </div>
+    </div>
+  
+  </div>
+</div>
+
+  <div class="clearfix"></div>
+
+
+
+<p>Need some inspiration for your next project? Check out some of these related tutorials:</p>
+
+
+<div class="tile-wrap">
+  <div class="tile tutorial-tile  grid " data-id="tutorial-781">
+  <a href="https://learn.sparkfun.com/tutorials/hx1-aprs-transmitter-hookup-guide">
+          <div class="thumb-wrap">
+        <div class="thumb" style="background-image:url(https://cdn.sparkfun.com/c/264-148/assets/learn_tutorials/7/8/1/trackuino_fritzing1.png)"></div>
+      </div>
+    
+    
+    <h3 class="title">HX1 APRS Transmitter Hookup Guide</h3>
+      </a>
+
+      <div class="description">
+      The HX1 is a low-power amateur radio transmitter that can be used to send data to the Automatic Packet Reporting System (APRS) network.    </div>
+  
+  </div>
+<div class="tile tutorial-tile  grid " data-id="tutorial-892">
+  <a href="https://learn.sparkfun.com/tutorials/displaying-your-coordinates-with-a-gps-module">
+          <div class="thumb-wrap">
+        <div class="thumb" style="background-image:url(https://cdn.sparkfun.com//assets/learn_tutorials/8/9/2/Simple_GPS_Demo.gif)"></div>
+      </div>
+    
+    
+    <h3 class="title">Displaying Your Coordinates with a GPS Module</h3>
+      </a>
+
+      <div class="description">
+      This Arduino tutorial will teach you how to pinpoint and display your GPS coordinates with a press of a button using hardware from our Qwiic Connect System (I2C).    </div>
+  
+  </div>
+<div class="tile tutorial-tile  grid " data-id="tutorial-2187">
+  <a href="https://learn.sparkfun.com/tutorials/micromod-gnss-carrier-board-zed-f9p-hookup-guide">
+          <div class="thumb-wrap">
+        <div class="thumb" style="background-image:url(https://cdn.sparkfun.com/c/264-148/assets/learn_tutorials/2/1/8/7/17722-SparkFun_MicroMod_GNSS_Carrier_Board__ZED-F9P_-01.jpg)"></div>
+      </div>
+    
+    
+    <h3 class="title">MicroMod GNSS Carrier Board (ZED-F9P) Hookup Guide</h3>
+      </a>
+
+      <div class="description">
+      Easily switch between Processor Boards using the MicroMod ecosystem and get precision down to the diameter of a dime with the ZED-F9P from u-blox using the MicroMod GNSS Carrier Board!    </div>
+  
+  </div>
+<div class="tile tutorial-tile  grid " data-id="tutorial-3210">
+  <a href="https://learn.sparkfun.com/tutorials/sparkfun-rtk-reference-station-hookup-guide">
+          <div class="thumb-wrap">
+        <div class="thumb" style="background-image:url(https://cdn.sparkfun.com/c/264-148/assets/learn_tutorials/3/2/1/0/SparkFun_GNSS_RTK_Reference_Station_-_05.jpg)"></div>
+      </div>
+    
+    
+    <h3 class="title">SparkFun RTK Reference Station Hookup Guide</h3>
+      </a>
+
+      <div class="description">
+      Setup the RTK Reference Station in minutes and start sending RTCM NTRIP corrections to your favourite caster.    </div>
+  
+  </div>
+</div>
+
+  <div class="clearfix"></div>      </div>
+    
+        <div class="share-link-inline">
+
+  <a class="share-link-toggle" href="#">
+    <span class="share-title">
+      <span class="sfe-icon-share"></span>
+      Share    </span>
+  </a>
+
+  <div class="share-link-inner dialog">
+    Use this URL to share:<br>
+    <input class="form-control input-sm" type="text" value="https://sfe.io/t1102" onclick="$(this).trigger('select');">
+
+    <div class="share-social">
+
+      <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','tumblr');" href="https://www.tumblr.com/share/link?url=https%3A%2F%2Fsfe.io%2Ft1102&name=SparkFun+GPS+NEO-M9N+Hookup+Guide" title="Share on Tumblr"><span class="sfe-icon-tumblr hidetext"><span>Share on Tumblr</span></span></a>
+
+      <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','reddit');" href="https://www.reddit.com/submit?url=https%3A%2F%2Fsfe.io%2Ft1102" title="Submit to reddit"><span class="sfe-icon-reddit hidetext"><span>Submit to reddi</span></span></a>
+
+    </div>
+
+    </div>
+  
+  <div class="share-social">
+
+    <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','twitter');" href="https://twitter.com/intent/tweet?text=SparkFun+GPS+NEO-M9N+Hookup+Guide&url=https%3A%2F%2Fsfe.io%2Ft1102&via=sparkfun" title="Share on Twitter"><span class="sfe-icon-twitter hidetext"><span>Share on Twitter</span></span></a>
+
+    <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','facebook');" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Fsfe.io%2Ft1102&t=SparkFun+GPS+NEO-M9N+Hookup+Guide" title="Share on Facebook"><span class="sfe-icon-facebook-nobox hidetext"><span>Share on Facebook</span></span></a>
+
+          <a rel=nofollow onclick="return $(this).sfeutil('track_link',this,'Share','clicked','pinterest');" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fsfe.io%2Ft1102&media=https%3A%2F%2Fcdn.sparkfun.com%2F%2Fr%2F500-1000%2Fassets%2Flearn_tutorials%2F1%2F1%2F0%2F2%2F15733-SparkFun_GPS_Breakout_-_NEO-M9N__Chip_Antenna__Qwiic_-01.jpg&description=SparkFun+GPS+NEO-M9N+Hookup+Guide" title="Pin It"><span class="sfe-icon-pinterest hidetext"><span>Pin It</span></span></a>
+    
+  </div>
+
+  
+</div>
+
+  </div>
+
+  <div class="col-sm-4 nav-menu" id="nav-pages">
+    <div id="sidebar_affix">
+      <div id="tutorial-pages" class="list-group">
+        <a class="list-group-item"><b>Sections</b></a>
+                          <a data-pagename="introduction" class="list-group-item" href="#introduction">
+            Introduction          </a>
+                  <a data-pagename="hardware-overview" class="list-group-item" href="#hardware-overview">
+            Hardware Overview          </a>
+                  <a data-pagename="hardware-assembly" class="list-group-item" href="#hardware-assembly">
+            Hardware Assembly          </a>
+                  <a data-pagename="sparkfun-u-blox-arduino-library" class="list-group-item" href="#sparkfun-u-blox-arduino-library">
+            SparkFun u-blox Arduino Library          </a>
+                  <a data-pagename="example-code" class="list-group-item" href="#example-code">
+            Example Code          </a>
+                  <a data-pagename="resources-and-going-further" class="list-group-item" href="#resources-and-going-further">
+            Resources and Going Further          </a>
+              </div>
+
+      <div class="list-group">
+        <a class="list-group-item" href="https://learn.sparkfun.com/tutorials/sparkfun-gps-neo-m9n-hookup-guide/discuss">
+          Comments
+          <span class="badge">6</span>
+        </a>
+                  <a class="list-group-item" href="https://learn.sparkfun.com/tutorials/sparkfun-gps-neo-m9n-hookup-guide/introduction">
+            View Paginated
+          </a>
+                <a class="list-group-item" href="#" onclick="window.print(); return false;">
+          Print
+        </a>
+      </div>
+
+      <ul class="list-group">
+        <li class="list-group-item"><b>Tags</b></li>
+        <li class="list-group-item"><ul class="tags-list">
+  <li>
+    <a class="tag" href="https://learn.sparkfun.com/tutorials/tags/arduino">Arduino</a>  </li>
+  <li>
+    <a class="tag" href="https://learn.sparkfun.com/tutorials/tags/gnss">GNSS</a>  </li>
+  <li>
+    <a class="tag" href="https://learn.sparkfun.com/tutorials/tags/gps">GPS</a>  </li>
+  <li>
+    <a class="tag" href="https://learn.sparkfun.com/tutorials/tags/hookup">Hookup</a>  </li>
+  <li>
+    <a class="tag" href="https://learn.sparkfun.com/tutorials/tags/qwiic">Qwiic</a>  </li>
+  <li>
+    <a class="tag" href="https://learn.sparkfun.com/tutorials/tags/wireless">Wireless</a>  </li>
+</ul>
+</li>
+      </ul>
+
+      <ul class="list-group">
+        <li class="list-group-item"><b>License</b></li>
+        <li class="list-group-item">
+          <span class="sfe-icon-cc">
+            <span class="visuallyhidden">Creative Commons</span>
+          </span>
+          <small>tutorials are <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="new">CC BY-SA 4.0</a></small>
+        </li>
+      </ul>
+
+    </div>
+  </div>
+
+</div>
+
+      </div> <!-- /container -->
+    </div> <!-- /content -->
+
+    <footer>
+  <div class="container">
+
+  <div class="row">
+      <div class="col-sm-6 col-md-4">
+        <div class="footer-col-inner">
+          <h3>About SparkFun</h3>
+          <ul>
+            <li><a href="https://www.sparkfun.com/about-sparkfun">Read Our Story</a></li>
+            <li><a href="https://www.sparkfun.com/press-and-media">Press &amp; Media</a></li>
+            <li><a href="http://www.sparkfuneducation.com" target="_blank">SparkFun Education <span class="glyphicon glyphicon-new-window"></span></a></li>
+            <li><a href="https://www.sparkfun.com/jobs">Job Openings</a></li>
+          </ul>
+
+          <h3>Partner With Us</h3>
+          <ul>
+            <li><a href="https://www.sparkfun.com/partner">See Our Partners</a></li>
+            <li><a href="https://www.sparkfun.com/services">View Our Services</a></li>
+            <li><a href="https://www.sparkfun.com/become-a-distributor">Become a Distributor/Reseller</a></li>
+            <li><a href="https://www.sparkfun.com/volume-sales">Receive Volume Discounts</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-sm-6 col-md-4">
+        <div class="footer-col-inner">
+          <h3>Support</h3>
+          <ul>
+            <li><a href="https://www.sparkfun.com/support">Customer Support</a></li>
+            <li><a href="https://www.sparkfun.com/payments">Purchase Order &amp; Payment Terms</a></li>
+            <li><a href="https://www.sparkfun.com/technical-assistance">Technical Assistance</a></li>
+            <li><a href="https://www.sparkfun.com/faq">FAQs</a></li>
+          </ul>
+          <h3>Site Information</h3>
+          <ul>
+            <li><a href="https://www.sparkfun.com/terms">Terms Of Service</a></li>
+            <li><a href="https://www.sparkfun.com/privacy">Privacy Policy</a></li>
+            <li><a href="https://www.sparkfun.com/compliance">Compliance</a></li>
+            <li><a href="https://www.sparkfun.com/sitemap">Site Map</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-sm-6 col-md-4">
+        <div class="footer-col-inner">
+          <h3>Subscribe</h3>
+          <script charset="utf-8" type="text/javascript" src="//js.hsforms.net/forms/embed/v2.js"></script>
+          <script>
+            hbspt.forms.create({
+              region: "na1",
+              portalId: "2224003",
+              formId: "257ad1af-ab9e-4275-8788-cbad81cc229e"
+            });
+          </script>
+        </div>
+      </div>
+      <div class="col-sm-6 col-md-4">
+        <div class="footer-col-inner">
+          <h3>View Our Social Channels</h3>
+          <ul class="spew">
+            <li><a href="https://www.youtube.com/sparkfun" target="_blank" class="icon-social-youtube"><span class="sr-only">YouTube</span></a></li>
+            <li><a href="https://www.instagram.com/sparkfun/" target="_blank" class="icon-social-instagram"><span class="sr-only">Instagram</span></a></li>
+            <li><a href="https://www.github.com/sparkfun" target="_blank" class="icon-social-github"><span class="sr-only">GitHub</span></a></li>
+            <li><a href="https://www.facebook.com/SparkFun" target="_blank" class="icon-social-facebook"><span class="sr-only">Facebook</span></a></li>
+            <li><a href="https://twitter.com/sparkfun" target="_blank" class="icon-social-twitter"><span class="sr-only">Twitter</span></a></li>
+            <li><a href="https://www.sparkfun.com/feeds" class="icon-social-rss"><span class="sr-only">RSS</span></a></li>
+            <li><a href="https://www.tiktok.com/@sparkfun.electronics?lang=en" target="_blank" class="icon-social-tiktok"><span class="sr-only">TikTok</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </div><!-- end .row -->
+    <div class="row">
+      <div class="col-xs-12 text-center">
+        <p class="copyleft">
+          <strong>SparkFun Electronics&nbsp;&reg;</strong>
+          <span class="hidden-xs hidden-sm">/</span>
+          <br class="visible-xs-inline visible-sm-inline"/>
+          6333 Dry Creek Parkway,
+          <br class="visible-xs-inline"/>
+          Niwot, CO 80503
+        </p>
+      </div>
+    </div><!-- end .row -->
+  </div><!-- end .container -->
+</footer>
+
+      </div><!-- end .wrapper-inner -->
+    </div><!-- end .wrapper -->
+
+    <script type="text/javascript">
+      // eslint-disable-next-line no-unused-vars
+      var SFECONFIG = {
+        dnt: false,
+        http_server: 'http://learn.sparkfun.com',
+        https_server: 'https://learn.sparkfun.com',
+        http_static: 'https://cdn.sparkfun.com',
+        learn_server: 'https://learn.sparkfun.com',
+        news_server: 'https://news.sparkfun.com',
+        base_url: '/',
+        url: '/',
+        controller: 'tutorials',
+        action: 'view',
+        auth: false,
+        sparkrev: '1797367052',
+        search_key: 'search-sngw3quge7ojic1tgr4eft5c',
+        search_url: 'https://sparkfun-electronics.ent.us-central1.gcp.cloud.es.io/api/as/v1/engines/sparkfun-01/search'
+      };
+    </script>
+          <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+      <script src="//ajax.googleapis.com/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js"></script>
+      <script src="/js/learn-built.min.js?sparkrev=1797367052"></script>
+    
+    <script>
+      /* global $ */
+      $.sfe();
+      $.shared();
+      $('#learn').learn();
+      $('#learn').sfeutil();
+    </script>
+                            <script src="/js/tutorials-built.min.js?sparkrev=1797367052"></script>
+                              <script>
+    var fbq = null;
+  </script>
+      
+          <script type="text/javascript">
+      (function(d,s,i,r) {
+        if (d.getElementById(i)){return;}
+        var n=d.createElement(s),e=d.getElementsByTagName(s)[0];
+        n.id=i;n.src='//js.hs-analytics.net/analytics/'+(Math.ceil(new Date()/r)*r)+'/2224003.js';
+        e.parentNode.insertBefore(n, e);
+      })(document,"script","hs-analytics",300000);
+    </script>
+        <script type="text/javascript">
+    setTimeout(function(){var a=document.createElement("script");
+    var b=document.getElementsByTagName("script")[0];
+    a.src=document.location.protocol+"//script.crazyegg.com/pages/scripts/0046/4761.js?"+Math.floor(new Date().getTime()/3600000);
+    a.async=true;a.type="text/javascript";b.parentNode.insertBefore(a,b)}, 1);
+  </script>
+      </body>
+</html>
