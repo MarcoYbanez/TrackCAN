@@ -1,0 +1,1102 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-17T01:57:22",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.8",
+    "schematic_parity": [],
+    "source": "Dash_Shield.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'",
+            "items": [
+                {
+                    "description": "Footprint H2",
+                    "pos": {
+                        "x": 70.2,
+                        "y": 3.5
+                    },
+                    "uuid": "544a80b4-377d-49d9-a2dc-89f33480b02e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'",
+            "items": [
+                {
+                    "description": "Footprint H4",
+                    "pos": {
+                        "x": 70.2,
+                        "y": 52.5
+                    },
+                    "uuid": "bc1a56df-73cd-4a0e-a5b3-d289e8cdb44f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'",
+            "items": [
+                {
+                    "description": "Footprint H3",
+                    "pos": {
+                        "x": -2.8,
+                        "y": 52.5
+                    },
+                    "uuid": "c028521e-5832-41db-8161-783786b58317"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'",
+            "items": [
+                {
+                    "description": "Footprint H1",
+                    "pos": {
+                        "x": -2.8,
+                        "y": 3.5
+                    },
+                    "uuid": "c55ae5f5-774c-45e7-83e0-1499207bde14"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'Arduino_UNO_R3_WithMountingHoles' does not match copy in library 'Module'",
+            "items": [
+                {
+                    "description": "Footprint A1",
+                    "pos": {
+                        "x": 27.94,
+                        "y": 2.54
+                    },
+                    "uuid": "f017535e-7b43-4bb6-9727-c2306a98a7f1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of C10 on F.Silkscreen",
+                    "pos": {
+                        "x": 4.37,
+                        "y": 75.38
+                    },
+                    "uuid": "c2369544-40c2-4099-b378-74fb75b5b07b"
+                },
+                {
+                    "description": "Reference field of D7",
+                    "pos": {
+                        "x": 4.38,
+                        "y": 76.69
+                    },
+                    "uuid": "e91a52ca-c60a-473b-be91-a19b2e220fa0"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Footprint text of D7 (K)",
+                    "pos": {
+                        "x": 4.7,
+                        "y": 80.5
+                    },
+                    "uuid": "10802bc7-2da6-4bb4-93ab-74fc3fe2b309"
+                },
+                {
+                    "description": "Segment of C10 on F.Silkscreen",
+                    "pos": {
+                        "x": 4.37,
+                        "y": 75.38
+                    },
+                    "uuid": "c2369544-40c2-4099-b378-74fb75b5b07b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of C11 on F.Silkscreen",
+                    "pos": {
+                        "x": 18.87,
+                        "y": 75.38
+                    },
+                    "uuid": "094399e5-3d10-4ec0-bbd3-ebb03418c5c1"
+                },
+                {
+                    "description": "Reference field of J8",
+                    "pos": {
+                        "x": 18.63,
+                        "y": 76.73
+                    },
+                    "uuid": "cf3d0e9c-52b7-444f-adf9-e3a22cc3c62e"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "PCB text 'J9 LCD NTC' on F.Silkscreen",
+                    "pos": {
+                        "x": 26.0,
+                        "y": 72.5
+                    },
+                    "uuid": "b130a2eb-f74e-4219-b102-d9e6f8e92335"
+                },
+                {
+                    "description": "PCB text 'J8 inlet NTC' on F.Silkscreen",
+                    "pos": {
+                        "x": 19.5,
+                        "y": 71.8
+                    },
+                    "uuid": "c4606d7d-b449-40ff-9274-3cc8e4146a0f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Rectangle of J8 on F.Silkscreen",
+                    "pos": {
+                        "x": 19.72,
+                        "y": 79.38
+                    },
+                    "uuid": "453865b2-7b81-4e2e-b576-5f8a2a39d18e"
+                },
+                {
+                    "description": "Reference field of J9",
+                    "pos": {
+                        "x": 25.88,
+                        "y": 76.73
+                    },
+                    "uuid": "ebf48823-012b-4352-8d78-ff0e5974ce40"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of J7",
+                    "pos": {
+                        "x": 62.88,
+                        "y": 70.69
+                    },
+                    "uuid": "1566052b-ab7c-4fce-9a08-9928583a5d64"
+                },
+                {
+                    "description": "Segment of C9 on F.Silkscreen",
+                    "pos": {
+                        "x": 62.37,
+                        "y": 67.88
+                    },
+                    "uuid": "a62efa80-d105-440a-809b-afa8d4d61b21"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of F1 on F.Silkscreen",
+                    "pos": {
+                        "x": 10.89,
+                        "y": 16.41
+                    },
+                    "uuid": "307406d7-f0e5-46d6-b2bf-036379019520"
+                },
+                {
+                    "description": "Reference field of F2",
+                    "pos": {
+                        "x": 22.25,
+                        "y": 17.0
+                    },
+                    "uuid": "c67369c3-112f-4560-8d49-54ce59874988"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of F2 on F.Silkscreen",
+                    "pos": {
+                        "x": 10.89,
+                        "y": 27.91
+                    },
+                    "uuid": "0280763e-6da1-4bc1-8e2c-bd99ea69980a"
+                },
+                {
+                    "description": "Reference field of U2",
+                    "pos": {
+                        "x": 16.31,
+                        "y": 28.17
+                    },
+                    "uuid": "2cd35523-7a8e-4acd-9292-7dbdfdc5ee57"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of D6",
+                    "pos": {
+                        "x": 28.08,
+                        "y": 41.13
+                    },
+                    "uuid": "1f9c09c2-2b65-4d60-8c06-a243a5770cff"
+                },
+                {
+                    "description": "Segment of R6 on F.Silkscreen",
+                    "pos": {
+                        "x": 23.29,
+                        "y": 41.42
+                    },
+                    "uuid": "81c414e5-d475-4c23-ab19-16ab2a3c6d03"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Footprint text of D6 (K)",
+                    "pos": {
+                        "x": 23.0,
+                        "y": 41.5
+                    },
+                    "uuid": "53bedab2-4cef-46ed-b320-ddaadad03e6b"
+                },
+                {
+                    "description": "Segment of R6 on F.Silkscreen",
+                    "pos": {
+                        "x": 23.29,
+                        "y": 41.09
+                    },
+                    "uuid": "9c564cf9-7b2f-419c-8a16-dc41bf1765cd"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of D5",
+                    "pos": {
+                        "x": 28.08,
+                        "y": 30.83
+                    },
+                    "uuid": "388af0d9-55ca-4403-80c3-8cc208a669a8"
+                },
+                {
+                    "description": "Segment of R5 on F.Silkscreen",
+                    "pos": {
+                        "x": 23.29,
+                        "y": 31.22
+                    },
+                    "uuid": "fd647d34-7b5d-4439-a0e8-fab7a0623490"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of R3 on F.Silkscreen",
+                    "pos": {
+                        "x": 40.54,
+                        "y": 40.29
+                    },
+                    "uuid": "98e0a102-0f6f-45ae-b78e-1cec873fd9d1"
+                },
+                {
+                    "description": "Reference field of JP1",
+                    "pos": {
+                        "x": 40.75,
+                        "y": 40.62
+                    },
+                    "uuid": "bd17652e-88fc-4ccd-96c8-be6a0c2d1a44"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of JP1",
+                    "pos": {
+                        "x": 40.75,
+                        "y": 40.62
+                    },
+                    "uuid": "bd17652e-88fc-4ccd-96c8-be6a0c2d1a44"
+                },
+                {
+                    "description": "Segment of R3 on F.Silkscreen",
+                    "pos": {
+                        "x": 40.54,
+                        "y": 40.62
+                    },
+                    "uuid": "d95f871c-7806-49a2-8b26-06793781396a"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of R2 on F.Silkscreen",
+                    "pos": {
+                        "x": 50.54,
+                        "y": 36.37
+                    },
+                    "uuid": "9b106a5c-79da-4f5e-87be-3049a6438a92"
+                },
+                {
+                    "description": "Reference field of D4",
+                    "pos": {
+                        "x": 51.0,
+                        "y": 36.1
+                    },
+                    "uuid": "9b47d3e3-8cf3-4845-8c9a-3354647df3b6"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of D2",
+                    "pos": {
+                        "x": 54.06,
+                        "y": 10.88
+                    },
+                    "uuid": "098f8ad1-f17d-4ac9-84c4-43d9cecbe3f7"
+                },
+                {
+                    "description": "Segment of R1 on F.Silkscreen",
+                    "pos": {
+                        "x": 52.54,
+                        "y": 10.37
+                    },
+                    "uuid": "2bd7a59b-451d-463f-ab81-e2df48d2fec3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Footprint text of D5 (K)",
+                    "pos": {
+                        "x": 23.0,
+                        "y": 31.2
+                    },
+                    "uuid": "07c61f1f-ccfc-43d9-bc5a-d948ffbc9d3b"
+                },
+                {
+                    "description": "PTH pad 1 [/Discovery Arduino headers, CAN pass-through, RPM and speed inputs/RPM_OUT] of R5",
+                    "pos": {
+                        "x": 22.75,
+                        "y": 29.85
+                    },
+                    "uuid": "04ee9e0c-ac34-4a83-9ea7-fe98fa619403"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of JP1",
+                    "pos": {
+                        "x": 40.75,
+                        "y": 40.62
+                    },
+                    "uuid": "bd17652e-88fc-4ccd-96c8-be6a0c2d1a44"
+                },
+                {
+                    "description": "PTH pad 1 [/Discovery Arduino headers, CAN pass-through, RPM and speed inputs/CAN_TERM] of R3",
+                    "pos": {
+                        "x": 40.0,
+                        "y": 39.25
+                    },
+                    "uuid": "49332258-9e6f-4938-bdf5-457056ee1704"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of D4",
+                    "pos": {
+                        "x": 51.0,
+                        "y": 36.1
+                    },
+                    "uuid": "9b47d3e3-8cf3-4845-8c9a-3354647df3b6"
+                },
+                {
+                    "description": "PTH pad 1 [+5V] of R2",
+                    "pos": {
+                        "x": 50.0,
+                        "y": 35.0
+                    },
+                    "uuid": "c9996799-295e-44d0-89ab-9586d166b5b1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'TrackCAN DASH SHIELD (TCAN-35) Rev A' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 10.0
+                    },
+                    "uuid": "c956a02f-0ea5-42c5-8a1e-0c0f2c453db6"
+                },
+                {
+                    "description": "PTH pad 3 [+12V] of Q1",
+                    "pos": {
+                        "x": 45.08,
+                        "y": 11.0
+                    },
+                    "uuid": "94571a9d-6b16-48ce-9828-9a46019bbebf"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'TrackCAN DASH SHIELD (TCAN-35) Rev A' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 10.0
+                    },
+                    "uuid": "c956a02f-0ea5-42c5-8a1e-0c0f2c453db6"
+                },
+                {
+                    "description": "PTH pad 2 [/12 V input, fuses, protection, 5 V to the Discovery, 12 V to the LCD adapter/VIN_F] of Q1",
+                    "pos": {
+                        "x": 42.54,
+                        "y": 11.0
+                    },
+                    "uuid": "505f0f82-ec91-4e2e-8a93-a5da1ccc08b0"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'TrackCAN DASH SHIELD (TCAN-35) Rev A' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 10.0
+                    },
+                    "uuid": "c956a02f-0ea5-42c5-8a1e-0c0f2c453db6"
+                },
+                {
+                    "description": "PTH pad 1 [/12 V input, fuses, protection, 5 V to the Discovery, 12 V to the LCD adapter/GATE] of Q1",
+                    "pos": {
+                        "x": 40.0,
+                        "y": 11.0
+                    },
+                    "uuid": "9b215a9d-09ec-4dda-b8bb-2c4d6df23001"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'J1 trunk: 1 12V  2 GND  3 CAN H  4 CAN L' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 14.2
+                    },
+                    "uuid": "0a4e55e6-0674-45c3-8239-a796bd38fbc4"
+                },
+                {
+                    "description": "PTH pad 1 [+12V] of D2",
+                    "pos": {
+                        "x": 50.25,
+                        "y": 13.0
+                    },
+                    "uuid": "e54aeccd-da36-406e-aafa-25f288d7018e"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'J4 USB-A 5V -> DISCO CN15, JP8 = USBPWR' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 26.8
+                    },
+                    "uuid": "05c314d4-f813-4631-a728-9c1e45b78477"
+                },
+                {
+                    "description": "PTH pad 2 [GND] of U1",
+                    "pos": {
+                        "x": 42.54,
+                        "y": 28.0
+                    },
+                    "uuid": "c4a5e2c6-e168-4d0d-8648-6672b0501371"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'J4 USB-A 5V -> DISCO CN15, JP8 = USBPWR' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 26.8
+                    },
+                    "uuid": "05c314d4-f813-4631-a728-9c1e45b78477"
+                },
+                {
+                    "description": "PTH pad 1 [+12V] of U1",
+                    "pos": {
+                        "x": 40.0,
+                        "y": 28.0
+                    },
+                    "uuid": "4d21dadd-7d1b-45bb-a599-3d0f976af741"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'J4 USB-A 5V -> DISCO CN15, JP8 = USBPWR' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 26.8
+                    },
+                    "uuid": "05c314d4-f813-4631-a728-9c1e45b78477"
+                },
+                {
+                    "description": "PTH pad 1 [+5V] of C3",
+                    "pos": {
+                        "x": 52.5,
+                        "y": 27.5
+                    },
+                    "uuid": "5c4a5d7e-451c-43e9-a485-a75ab4f0164f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'J4 USB-A 5V -> DISCO CN15, JP8 = USBPWR' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 26.8
+                    },
+                    "uuid": "05c314d4-f813-4631-a728-9c1e45b78477"
+                },
+                {
+                    "description": "PTH pad 3 [+5V] of U1",
+                    "pos": {
+                        "x": 45.08,
+                        "y": 28.0
+                    },
+                    "uuid": "68097eba-132b-400a-ade7-d5cd5294ead7"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'JP1 = 120R CAN terminator (end of bus only)' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 35.2
+                    },
+                    "uuid": "622a8955-cbd5-4212-953d-9f71ab93d18a"
+                },
+                {
+                    "description": "PTH pad 1 [+5V] of R2",
+                    "pos": {
+                        "x": 50.0,
+                        "y": 35.0
+                    },
+                    "uuid": "c9996799-295e-44d0-89ab-9586d166b5b1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'TCAN-38 tail: 4 x M3 for the LCD adapter (73 x 49 mm)' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 39.4
+                    },
+                    "uuid": "ef368e82-5007-46ca-bf65-b3b9e9ac8f1a"
+                },
+                {
+                    "description": "PTH pad 1 [+5V] of C4",
+                    "pos": {
+                        "x": 56.0,
+                        "y": 38.5
+                    },
+                    "uuid": "64c3812a-94ca-4ba2-b61d-448f1bae6e07"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'TCAN-38 tail: 4 x M3 for the LCD adapter (73 x 49 mm)' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 39.4
+                    },
+                    "uuid": "ef368e82-5007-46ca-bf65-b3b9e9ac8f1a"
+                },
+                {
+                    "description": "PTH pad 2 [CANL] of R3",
+                    "pos": {
+                        "x": 47.62,
+                        "y": 39.25
+                    },
+                    "uuid": "b1bb419f-a280-4d5a-9c98-2f6b214477c3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'TCAN-38 tail: 4 x M3 for the LCD adapter (73 x 49 mm)' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 39.4
+                    },
+                    "uuid": "ef368e82-5007-46ca-bf65-b3b9e9ac8f1a"
+                },
+                {
+                    "description": "PTH pad 1 [/Discovery Arduino headers, CAN pass-through, RPM and speed inputs/CAN_TERM] of R3",
+                    "pos": {
+                        "x": 40.0,
+                        "y": 39.25
+                    },
+                    "uuid": "49332258-9e6f-4938-bdf5-457056ee1704"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'TCAN-38 tail: 4 x M3 for the LCD adapter (73 x 49 mm)' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 39.4
+                    },
+                    "uuid": "ef368e82-5007-46ca-bf65-b3b9e9ac8f1a"
+                },
+                {
+                    "description": "PTH pad 2 [GND] of J5",
+                    "pos": {
+                        "x": 36.75,
+                        "y": 39.54
+                    },
+                    "uuid": "ba266704-3ce2-42d5-a3ba-fec0d4103e9b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'TrackCAN DASH SHIELD (TCAN-35) Rev A' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 10.0
+                    },
+                    "uuid": "c956a02f-0ea5-42c5-8a1e-0c0f2c453db6"
+                },
+                {
+                    "description": "PTH pad 2 [/12 V input, fuses, protection, 5 V to the Discovery, 12 V to the LCD adapter/VIN_F] of F1",
+                    "pos": {
+                        "x": 33.5,
+                        "y": 11.5
+                    },
+                    "uuid": "19204e5e-5679-4593-9e81-2254738693ff"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'TrackCAN DASH SHIELD (TCAN-35) Rev A' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 10.0
+                    },
+                    "uuid": "c956a02f-0ea5-42c5-8a1e-0c0f2c453db6"
+                },
+                {
+                    "description": "NPTH pad of F1",
+                    "pos": {
+                        "x": 22.25,
+                        "y": 11.5
+                    },
+                    "uuid": "27087aaf-5b6b-4cfb-9c0d-b6d6d037b35c"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'J3 LCD 12V out: 1 +12V  2 GND (F2 2A T)' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 18.4
+                    },
+                    "uuid": "98902930-bf71-4177-b972-49674e6559c4"
+                },
+                {
+                    "description": "PTH pad 1 [+12V] of D3",
+                    "pos": {
+                        "x": 38.0,
+                        "y": 19.0
+                    },
+                    "uuid": "16ef150f-8876-4896-8a6f-c390ec96628e"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'J6: 1 RPM  2 SPEED  3 GND' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 22.6
+                    },
+                    "uuid": "f39e8489-5fc7-418d-8850-450dc74d590e"
+                },
+                {
+                    "description": "PTH pad 2 [/12 V input, fuses, protection, 5 V to the Discovery, 12 V to the LCD adapter/LCD_12V] of F2",
+                    "pos": {
+                        "x": 33.5,
+                        "y": 23.0
+                    },
+                    "uuid": "19349f80-10a4-4a8e-9916-d51da0f74920"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'J6: 1 RPM  2 SPEED  3 GND' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 22.6
+                    },
+                    "uuid": "f39e8489-5fc7-418d-8850-450dc74d590e"
+                },
+                {
+                    "description": "NPTH pad of F2",
+                    "pos": {
+                        "x": 22.25,
+                        "y": 23.0
+                    },
+                    "uuid": "46bdd4fb-07d4-42f1-8ff0-b11e1fc877f1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'J5 -> DISCO CAN connector: 1 H  2 GND  3 L' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 31.0
+                    },
+                    "uuid": "5fa1fef1-cf01-4337-9c94-12f6b6f9742a"
+                },
+                {
+                    "description": "PTH pad 1 [/Discovery Arduino headers, CAN pass-through, RPM and speed inputs/RPM_OUT] of R5",
+                    "pos": {
+                        "x": 22.75,
+                        "y": 29.85
+                    },
+                    "uuid": "04ee9e0c-ac34-4a83-9ea7-fe98fa619403"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'J5 -> DISCO CAN connector: 1 H  2 GND  3 L' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 31.0
+                    },
+                    "uuid": "5fa1fef1-cf01-4337-9c94-12f6b6f9742a"
+                },
+                {
+                    "description": "PTH pad 6 [+3V3] of U2",
+                    "pos": {
+                        "x": 20.12,
+                        "y": 30.5
+                    },
+                    "uuid": "67017362-307b-414f-99c7-09c8eae95206"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'JP1 = 120R CAN terminator (end of bus only)' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 35.2
+                    },
+                    "uuid": "622a8955-cbd5-4212-953d-9f71ab93d18a"
+                },
+                {
+                    "description": "PTH pad 4 [/Discovery Arduino headers, CAN pass-through, RPM and speed inputs/RPM_OUT] of U2",
+                    "pos": {
+                        "x": 20.12,
+                        "y": 35.58
+                    },
+                    "uuid": "61c53506-e1b0-4511-bc0a-e9d49f681bb4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'TCAN-38 tail: 4 x M3 for the LCD adapter (73 x 49 mm)' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 39.4
+                    },
+                    "uuid": "ef368e82-5007-46ca-bf65-b3b9e9ac8f1a"
+                },
+                {
+                    "description": "PTH pad 2 [/Discovery Arduino headers, CAN pass-through, RPM and speed inputs/SPEED_A] of R6",
+                    "pos": {
+                        "x": 30.37,
+                        "y": 40.05
+                    },
+                    "uuid": "05889097-cbd6-4913-8d41-8b0f37994cda"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'TCAN-38 tail: 4 x M3 for the LCD adapter (73 x 49 mm)' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 39.4
+                    },
+                    "uuid": "ef368e82-5007-46ca-bf65-b3b9e9ac8f1a"
+                },
+                {
+                    "description": "PTH pad 1 [/Discovery Arduino headers, CAN pass-through, RPM and speed inputs/SPEED_IN] of R6",
+                    "pos": {
+                        "x": 22.75,
+                        "y": 40.05
+                    },
+                    "uuid": "3fa03c7e-1a8f-44c0-98f5-2aca1debeabd"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'TCAN-38 tail: 4 x M3 for the LCD adapter (73 x 49 mm)' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 39.4
+                    },
+                    "uuid": "ef368e82-5007-46ca-bf65-b3b9e9ac8f1a"
+                },
+                {
+                    "description": "PTH pad 6 [+3V3] of U3",
+                    "pos": {
+                        "x": 20.12,
+                        "y": 40.25
+                    },
+                    "uuid": "537b9ff7-6174-41ca-9d6a-89d495c96202"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB text 'TCAN-38 tail: 4 x M3 for the LCD adapter (73 x 49 mm)' on B.Silkscreen",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 39.4
+                    },
+                    "uuid": "ef368e82-5007-46ca-bf65-b3b9e9ac8f1a"
+                },
+                {
+                    "description": "PTH pad 1 [/Discovery Arduino headers, CAN pass-through, RPM and speed inputs/SPEED_A] of U3",
+                    "pos": {
+                        "x": 12.5,
+                        "y": 40.25
+                    },
+                    "uuid": "2b8c0553-daf9-475e-8a7e-2d0bb20e50d6"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        }
+    ]
+}

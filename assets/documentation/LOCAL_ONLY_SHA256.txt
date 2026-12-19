@@ -1,0 +1,11 @@
+# Vendor datasheets saved here are LOCAL ONLY (owner decision 2026-12-17: the repo is public and vendors do not grant redistribution). Re-download from the vendor site; SHA-256 below.
+988b812fe8071536a260175510b30dc1c89a04510967bb3bcf81bc7167ed59e1  1n5221b-1n52xxb-zeners.pdf
+3f724a5c842f41080b29c9d152fcd0b65f10930d38800de7f6df4a13cdceee80  2n3904-d-rev3.pdf
+cced4963d5fbe4bf55bac67de4d07a688f9bd544645d4984b1b37bfe320cba76  aavid-576802b00000g-to220-clip-heatsink.pdf
+7b428209ddb224d700f89e352f93d9c37a061dc93a33904fc90f39beb0946565  cfm-60bg68.pdf
+54cf633a44bf454569065b4b495c4236c298ea43bbe804adcd0e038fb91b2e29  lm2940-snvs769j.pdf
+89efc1611b0946b2507f236abdbd37ba053c92d6b157b4076c2288107220d788  molex-22112042-product-page.pdf
+169a3e5c9a69de3762795aeb58045af197b2ca8748109ad5e18ca7d486cf6aa9  molex-sd-6373-001-kk254-friction-lock.pdf
+7d9a8a915c014ad53de56092ebf16046ffd1748ea1fec4b42241d8486ab70a26  schurter-fst-5x20.pdf
+0ec31e736f6c94e199860978c3fbea7920a8691ca59181a872be46d43b372427  stm32h745-ds12923-rev3.pdf
+f9d6153738198dc705ed681c3b55e70a6571f8fee13a4ed7b2b41e49973cb9c9  vishay-ntcle100e3.pdf
