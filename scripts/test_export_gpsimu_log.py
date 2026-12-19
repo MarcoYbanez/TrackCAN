@@ -98,6 +98,12 @@ def gap_is_detected_and_marker_is_listed():
 
 
 @case
+def sixteen_bit_wrap_is_not_a_gap():
+    rc, r = run([("LOG0001.CSV", base_log([rec(4020, 2, raw_hex(65535, 4001000)), rec(4021, 2, raw_hex(0, 4002000))]))])
+    assert rc == 0 and not [e for e in r["events"] if e["event"] == "detected_gap"], r["events"]
+
+
+@case
 def thinned_file_has_no_gap_rows():
     h = bytearray.fromhex(V_HDR)
     h[7] = 0x02  # thinned_daily
@@ -149,6 +155,9 @@ def invalid_values_are_blank_not_zero():
     rc, r = run([("LOG0001.CSV", base_log([rec(4010, 1, g.hex().upper())]))])
     row = r["gnss"][0]
     assert row["lat_deg"] == "" and row["lon_deg"] == "" and row["speed_kmh"] == "" and row["alt_m"] == "308.5"
+    g[2:4] = (0x7FFB).to_bytes(2, "little")  # the flags say valid but the value is the sentinel: still blank, never a number
+    rc, r = run([("LOG0001.CSV", base_log([rec(4010, 1, g.hex().upper())]))])
+    assert r["gnss"][0]["lat_deg"] == "" and r["gnss"][0]["speed_kmh"] == ""
 
 
 @case

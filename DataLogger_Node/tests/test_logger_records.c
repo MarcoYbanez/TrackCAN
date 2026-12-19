@@ -248,6 +248,9 @@ static void test_flood_and_gap(void)
 	/* a gap exactly over the wrap: 65535 then 3 = 3 missing (0, 1, 2) */
 	lr_seq_init(&rs, true);
 	CHECK(lr_seq_observe(&rs, 65535) == 0 && lr_seq_observe(&rs, 3) == 3);
+	/* a gap longer than 255 on the 16-bit counter: 100 then 500 = 399 missing */
+	lr_seq_init(&rs, true);
+	CHECK(lr_seq_observe(&rs, 100) == 0 && lr_seq_observe(&rs, 500) == 399);
 	/* an 8-bit counter: 254 then 1 = 2 missing (255, 0) */
 	lr_seq_init(&gs, false);
 	CHECK(lr_seq_observe(&gs, 254) == 0 && lr_seq_observe(&gs, 1) == 2);
@@ -357,7 +360,7 @@ static void test_epoch_thinning_reordered(void)
 	CHECK(seg_daily_keep_frame(plain, &g, true, a[4].id, 8, a[4].data, 5101u));	  /* late frame of kept epoch 10: kept */
 	CHECK(!seg_daily_keep_frame(plain, &g, true, b[4].id, 8, b[4].data, 5102u));  /* rest of dropped epoch 11: dropped */
 	/* the direction has its own state: an RX epoch with the same number is decided on its own */
-	CHECK(seg_daily_keep_frame(plain, &g, false, a[0].id, 8, a[0].data, 5103u));
+	CHECK(seg_daily_keep_frame(plain, &g, false, b[0].id, 8, b[0].data, 5103u)); /* RX epoch 11 (TX epoch 11 was dropped) */
 	/* a short frame or an unrelated ID takes the old per-ID rule */
 	CHECK(seg_daily_keep_frame(plain, &g, true, 0x100, 4, a[0].data, 6000u));
 	CHECK(!seg_daily_keep_frame(plain, &g, true, 0x100, 4, a[0].data, 6050u) && seg_daily_keep_frame(plain, &g, true, 0x100, 4, a[0].data, 6100u));
