@@ -1,0 +1,22 @@
+# Vendor datasheets listed here are LOCAL ONLY (owner decision 2026-12-17: public repo, no redistribution grant). Re-download per docs/hardware/reference-index.md; verify with this SHA-256 list.
+973674801eaa0c18f5cca6da502ae8c9aa7dc2e05d051505e201d9629926e1c3  assets/documentation/diodes-1n5817-1n5819-DS23001.pdf
+79321323eb3295c5800a1aaabfea595f1486a26e2c17016b70bd26c52369fc14  assets/documentation/microchip-mcp2561-2fd-DS20005284A.pdf
+89bc1e17c35e2bb1c7b8fbf0b775b3729ce9fe4d27f7e9c052a774757afc0c20  assets/documentation/microchip-mcp3204-3208-DS21298E.pdf
+60762d9bc4f7cf0cc233f4c1f6c359e89b533c7b77931ac54ab551f42d04c8e2  assets/documentation/molex-kk254-catalog-extract.pdf
+add502284075408eb818e60796a06e4d8c555fda9fa7affcb1e7ba2bd6a59eeb  assets/documentation/murata-oki-78sr-datasheet-C05.pdf
+d65fcf01020ccde2181a716ba6eeb5b9dc66b368b0c3066c1734f9d8e060e388  assets/documentation/nxp-imxrt1060-datasheet-IMXRT1060CEC-rev4.pdf
+4268dcb01e25e4c721054c91082fb84ef2c4109ad06f93e477ab6dbfebf3051e  assets/documentation/nxp-imxrt1060-errata-rev-A-rev13.pdf
+83b81ea76a20a04c776233dbdc6bd7418f1d05a197fdc67475b358ecb0fdba9f  assets/documentation/nxp-imxrt1060-errata-rev-B-rev11.pdf
+c590fd7fe7e8e08c19b041cdec6645484574cae311192e0844e365ee4168fbcd  assets/documentation/onsemi-fqp47p06-datasheet-rev3.pdf
+9b258db98f6ef2a4afe21af4820fb599f1362adc1f600536955c3cd4f283c273  assets/documentation/pjrc-teensy41-pinout-card-back-rev4.pdf
+d8e8f77658a43eddd3254fcf7c248e200f8a83a398b990382ee1f71f500debf0  assets/documentation/pjrc-teensy41-pinout-card-front-rev4.pdf
+57a92ccff375ebb15b8c9cd652662042ce7a7fd2086d2d930a3c1c5299116713  assets/documentation/sparkfun-gps-17285-schematic-v10.pdf
+360f63df29ac100287e7b47a69915bf144937c57b15885e69a8571dfee8dff91  assets/documentation/tdk-ev-icm-42688-p-user-guide-AN-000488-v1.2.pdf
+a12222ef11b0feff3bdd5d869e4188c8c3a6d7d1315c53c195b8b20269daf4a6  assets/documentation/tdk-icm-42688-p-datasheet-DS-000347-v1.7.pdf
+99b2370e8434487053d79c83201eb5ddb367875abb1a0fb6cede79f1dec16042  assets/documentation/ti-tlv702xx-datasheet.pdf
+e83bf82ef1ab756393632ef301feebb9c29291c560ca38e621642ea69a176589  assets/documentation/ublox-ann-mb-datasheet-UBX-18049862-R05.pdf
+526fcf89f9651eba8dd2da95b4b7ca9fae735e9411aa96e3892e5d443cb2a632  assets/documentation/ublox-ann-mb-product-summary-UBX-18047741.pdf
+c13a365d73ea1f347bbed73e680d63a54d46b0ce517ac17e1ad93b409950037e  assets/documentation/ublox-m9-spg-4.04-interface-description-UBX-21022436-R02.pdf
+e21b35c1a4fd04f353e298a3c3c411c08e683a318d87ad3af9f570da40a40150  assets/documentation/ublox-neo-m9n-00b-datasheet-UBX-19014285-R08.pdf
+fd4fcb8e8db2da98515f168b21c7adb9e5b8869380ecc0aed430897ac2f91e4b  assets/documentation/ublox-neo-m9n-integration-manual-UBX-19014286-R10.pdf
+9fed599bacc5299d7704725f0265874e7b5f46c3b6f8e0157a165db365cac0ee  assets/documentation/ublox-neo-m9n-product-summary-UBX-19027207.pdf
