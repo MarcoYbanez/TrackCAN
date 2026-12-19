@@ -2264,15 +2264,26 @@
 			)
 		)
 	)
-	(label "VREG5"
+	(global_label "VREG5"
+		(shape passive)
 		(at 101.6 43.18 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "02ed0af8-9246-5347-9dc5-975c553c01ea")
+		(uuid "62117c25-283e-5805-af1b-b5f1b72c44f3")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 101.6 43.18 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 	)
 	(symbol
 		(lib_id "Device:Fuse")
@@ -2988,15 +2999,26 @@
 			)
 		)
 	)
-	(label "VREG5"
+	(global_label "VREG5"
+		(shape passive)
 		(at 271.78 52.07 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "dce12dc1-73cb-54ea-ac4f-c92aa6e44fc7")
+		(uuid "630df689-d006-5f65-8535-8dcdb341fd3d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 271.78 52.07 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 	)
 	(global_label "GND"
 		(shape passive)
@@ -3098,19 +3120,30 @@
 			)
 		)
 	)
-	(label "VREG5"
+	(global_label "VREG5"
+		(shape passive)
 		(at 300.99 43.18 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "791c6199-7fa0-5137-bbb3-3289d9eb5fe0")
+		(uuid "a349faea-169a-5e06-898f-b5de4614a254")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 300.99 43.18 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 322.58 53.34 0)
+		(at 322.58 55.88 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3118,7 +3151,7 @@
 		(dnp no)
 		(uuid "0d7ecb0c-0761-58d9-9c15-9015a831878c")
 		(property "Reference" "C7"
-			(at 323.215 50.8 0)
+			(at 323.215 53.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3126,7 +3159,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 323.215 55.88 0)
+			(at 323.215 58.42 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3134,7 +3167,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
-			(at 322.58 53.34 0)
+			(at 322.58 55.88 0)
 			(hide yes)
 			(effects
 				(font
@@ -3143,7 +3176,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 322.58 53.34 0)
+			(at 322.58 55.88 0)
 			(hide yes)
 			(effects
 				(font
@@ -3166,9 +3199,9 @@
 			)
 		)
 	)
-	(global_label "+5V"
+	(global_label "VREG5"
 		(shape passive)
-		(at 322.58 49.53 90)
+		(at 322.58 52.07 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3178,7 +3211,7 @@
 		)
 		(uuid "55f6b3f4-142e-52ea-9240-d117c1079eab")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 322.58 49.53 0)
+			(at 322.58 52.07 0)
 			(hide yes)
 			(effects
 				(font
@@ -3189,7 +3222,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 322.58 57.15 270)
+		(at 322.58 59.69 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3199,7 +3232,7 @@
 		)
 		(uuid "9aed9049-6ba8-5cb9-adcf-23efdc7d86cf")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 322.58 57.15 0)
+			(at 322.58 59.69 0)
 			(hide yes)
 			(effects
 				(font

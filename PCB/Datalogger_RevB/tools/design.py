@@ -76,7 +76,7 @@ add("U4", "Converter_DCDC:OKI-78SR-5_1.5-W36-C", "OKI-78SR-5/1.5-W36-C", OKI, {"
     "Murata OKI-78SR-5/1.5-W36-C", "have")
 add("C3", "Device:C_Polarized", "10uF 50V", CP10, {"1": "VREG5", "2": "GND"}, S, "10 uF 50 V radial 5 mm", "have")
 D("D1", "1N5819", "+5V", "VREG5", S, note="regulator -> Teensy VIN (as v1)")
-C("C7", "100nF", "+5V", "GND", S)
+C("C7", "100nF", "VREG5", "GND", S, note="TCAN-36 audit B3: decouples the CAN transceiver supply (U3 pin 3), now on VREG5")
 for ref, net in (("TP1", "+12V"), ("TP2", "+5V"), ("TP3", "GND")):
     TPt(ref, net, S)
 
@@ -97,8 +97,10 @@ add("U2", "Analog_ADC:MCP3208", "MCP3208-CI/P", DIP16,
 C("C5", "100nF", "+3V3", "GND", S)
 C("C6", "1uF", "+3V3", "GND", S)
 add("U3", "Interface_CAN_LIN:MCP2562-E-P", "MCP2562FD-E/P", DIP8,
-    {"1": "CAN_TX", "2": "GND", "3": "+5V", "4": "CAN_RX", "5": "+3V3", "6": "CANL", "7": "CANH", "8": "GND"}, S,
-    "Microchip MCP2562FD-E/P", "have")
+    {"1": "CAN_TX", "2": "GND", "3": "VREG5", "4": "CAN_RX", "5": "+3V3", "6": "CANL", "7": "CANH", "8": "GND"}, S,
+    "Microchip MCP2562FD-E/P", "buy",
+    note="VDD (pin 3) on VREG5, the OKI output before D1 (audit B3: behind D1 it can fall to about 4.35 V, below the 4.5 V minimum). "
+         "CAN has no power when only USB powers the board. Pins: 1 TXD, 2 VSS, 3 VDD, 4 RXD, 5 VIO, 6 CANL, 7 CANH, 8 STBY [verified DS20005284A p.4]")
 C("C8", "100nF", "+3V3", "GND", S)
 add("JP1", "Connector_Generic:Conn_01x02", "CAN_TERM", HDR2, {"1": "CANH", "2": "CAN_TERM"}, S, "2.54 mm 1x2 header + shunt", "have",
     note="fit the shunt only if this node is at an end of the bus")
@@ -137,7 +139,7 @@ for n in range(1, 13):
         note="AC-input single optocoupler (LTV-8x4 series): 1/2 = LED pair (either polarity), 3 = emitter, 4 = collector")
 for n in range(1, 13):
     R(f"R{26 + n}", "3.3k", f"LAMP{n}", f"LAMP{n}_R", S, own="buy", mpn="1/4 W metal film 3.3k",
-      note="LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V")
+      note="LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-814/EL814 IF max 50-60 mA); 54 mW at 14.5 V")
     add(f"JP{n + 1}", "Connector_Generic:Conn_01x03", f"L{n} HI/LO", HDR3, {"1": "GND", "2": f"LAMP{n}_REF", "3": "+12V"}, S,
         "2.54 mm 1x3 header + shunt", "buy",
         note="shunt 1-2 (GND): lamp wire goes to +12 V when the lamp is on (high-side switched, e.g. turn signals, high beam). "

@@ -17,6 +17,7 @@ def pins(path):
 v1, rb = pins(sys.argv[1]), pins(sys.argv[2])
 ALLOWED = {("Q1", "2"): ("VBAT_RAW", "VIN_F")}            # F1 now sits between J1.1 and the FET drain
 ALLOWED.update({("U2", str(p)): ("GND", f"AIN{p}") for p in (5, 6, 7, 8)})   # MCP3208 CH4-CH7 now used
+ALLOWED.update({("U3", "3"): ("+5V", "VREG5"), ("C7", "1"): ("+5V", "VREG5")})   # TCAN-36 audit B3: CAN VDD ahead of D1
 bad, same = [], 0
 for key, net in sorted(v1.items()):
     new = rb.get(key)
