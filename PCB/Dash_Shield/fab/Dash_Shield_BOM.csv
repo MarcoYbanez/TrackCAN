@@ -1,33 +1,56 @@
-Ref,Value,Footprint,MPN / what to buy,Owned?,Fitted?,Note
-A1,DISCO Arduino headers,Arduino_UNO_R3_WithMountingHoles,"male headers: 1x8 + 1x6 + 1x10 + 1x8, 2.54 mm (long tails if the enclosure needs clearance)",BUY,fit,"only 3V3 (CN3 pin 4), GND, D5 (PA8 TIM1_CH1) and D6 (PE6 TIM15_CH2) are used; 5V and VIN are deliberately NOT connected"
-C1,100uF 50V,CP_Radial_D8.0mm_P3.50mm,100 uF 50 V radial 8 mm,BUY,fit,
-C2,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
-C3,10uF 25V,CP_Radial_D5.0mm_P2.00mm,10 uF 25 V radial 5 mm,BUY,fit,
-C4,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
-C5,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
-C6,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
-D2,1N5245B 15V,D_DO-35_SOD27_P7.62mm_Horizontal,1N5245B,have (your DigiKey orders / v1 stock),fit,
-D3,1.5KE24A TVS,D_DO-201AD_P15.24mm_Horizontal,Littelfuse 1.5KE24A,BUY,fit,
-D4,PESD1CAN,SOT-23,Nexperia PESD1CAN,have (your DigiKey orders / v1 stock),fit,
-D5,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,reverse protection across the LED (H11L1 LED reverse voltage max 6 V)
-D6,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,reverse protection across the LED (H11L1 LED reverse voltage max 6 V)
-F1,1 A slow-blow 5x20,Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open,Schurter 0031.8201 holder + 1 A T 5x20 fuse (e.g. Schurter 0034.3117),BUY,fit,Discovery branch: about 0.2 A at 12 V
-F2,2 A slow-blow 5x20,Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open,Schurter 0031.8201 holder + 2 A T 5x20 fuse (e.g. Schurter 0034.3120),BUY,fit,"LCD adapter branch: 0.69 A at 12 V, 0.92 A at 9 V (LCD adapter design notes); replaces the LCD's inline harness fuse"
-J1,12V_CAN,Molex_KK-254_AE-6410-04A_1x04_P2.54mm_Vertical,Molex 22-27-2041,BUY,fit,"trunk tap, same pin order as every TrackCAN node: 1 = 12 V, 2 = GND, 3 = CAN H, 4 = CAN L"
-J3,LCD 12V OUT,Molex_KK-254_AE-6410-02A_1x02_P2.54mm_Vertical,Molex 22-27-2021,BUY,fit,"to the LCD adapter's J3 (KK254 2-pin, pin 1 = +12 V); the adapter has its own reverse diode and TVS"
-J4,5V to DISCO CN15,USB_A_Molex_105057_Vertical,"Molex 105057-0001 (USB-A receptacle, vertical, through-hole)",BUY,fit,"short USB-A to Micro-B cable into the Discovery's USB PWR connector CN15, jumper JP8 on USBPWR. Data pins not connected"
-J5,CAN to DISCO,PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header,have (your DigiKey orders / v1 stock),fit,"wire to the Discovery's own CAN connector (FDCAN1, see the TCAN-6 journal): H, GND, L"
-J6,RPM SPEED GND,Molex_KK-254_AE-6410-03A_1x03_P2.54mm_Vertical,Molex 22-27-2031,BUY,fit,"tach and vehicle-speed signals from the car, referenced to car ground"
-JP1,CAN_TERM,PinHeader_1x02_P2.54mm_Vertical,2.54 mm 1x2 header + shunt,have (your DigiKey orders / v1 stock),fit,fit only if the dash is at a physical end of the bus (and the Discovery does not terminate it already)
-LED1,5V,LED_D3.0mm,3 mm LED,BUY,fit,
-Q1,FQP47P06,TO-220-3_Vertical,onsemi FQP47P06,have (your DigiKey orders / v1 stock),fit,reverse polarity (as the Datalogger and Ethanol carrier)
-R1,10k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 10k,have (your DigiKey orders / v1 stock),fit,
-R2,1k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 1k,have (your DigiKey orders / v1 stock),fit,
-R3,120,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 120,have (your DigiKey orders / v1 stock),fit,
-R4,1.8k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 1.8k,have (your DigiKey orders / v1 stock),fit,"LED current 2.1 mA at 5 V, 6 mA at 12 V, 7.4 mA at 14.5 V (H11L1M: turn-on 1.6 mA max at VCC 5 V, continuous IF max 30 mA, VCC 3-15 V: onsemi datasheet)"
-R5,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,have (your DigiKey orders / v1 stock),fit,
-R6,1.8k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 1.8k,have (your DigiKey orders / v1 stock),fit,"LED current 2.1 mA at 5 V, 6 mA at 12 V, 7.4 mA at 14.5 V (H11L1M: turn-on 1.6 mA max at VCC 5 V, continuous IF max 30 mA, VCC 3-15 V: onsemi datasheet)"
-R7,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,have (your DigiKey orders / v1 stock),fit,
-U1,OKI-78SR-5/1.5-W36-C,Converter_DCDC_Murata_OKI-78SR_Vertical,Murata OKI-78SR-5/1.5-W36-C,have (your DigiKey orders / v1 stock),fit,5 V 1.5 A for the Discovery (USB limit 500 mA per UM2488 6.4)
-U2,H11L1,DIP-6_W7.62mm,onsemi H11L1M (you have 4),have (your DigiKey orders / v1 stock),fit,"Schmitt-trigger output, open collector, LOW while the input LED is on"
-U3,H11L1,DIP-6_W7.62mm,onsemi H11L1M (you have 4),have (your DigiKey orders / v1 stock),fit,"Schmitt-trigger output, open collector, LOW while the input LED is on"
+Ref,Value,Footprint,MPN / what to buy,Owned?,Fitted?,Solder by,Note
+A1,DISCO Arduino headers,Arduino_UNO_R3_WithMountingHoles,"Sullins PRPC040SAAN-RC 1x40 male header (DigiKey S1011EC-40-ND, owned x10): snap to 1x8 + 1x6 + 1x10 + 1x8, 2.54 mm",have (your DigiKey orders / v1 stock),fit,through-hole: hand,"used: 3V3 (CN3 pin 4), GND, D5 (PA8 TIM1_CH1), D6 (PE6 TIM15_CH2), and for the fan (TCAN-38) D3 (PA6) PWM, D10 (PB4) tach, A0 (PC0) inlet NTC, A1 (PF8) LCD NTC; 5V and VIN are deliberately NOT connected"
+C1,100uF 50V,CP_Radial_D8.0mm_P3.50mm,"Rubycon 50YXJ100MTA8X11.5 (DigiKey 1189-50YXJ100MTA8X11.5CT-ND, 8 x 11.5 mm)",have (your DigiKey orders / v1 stock),fit,through-hole: hand,owned since the 2026-11 DigiKey order (10 pcs); TCAN-38 moved it from the buy list
+C2,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,through-hole: hand,
+C3,10uF 50V,CP_Radial_D5.0mm_P2.00mm,"Rubycon 50YXM10MEFRTA5X11 (DigiKey 1189-50YXM10MEFRTA5X11CT-ND, 5 x 11 mm)",have (your DigiKey orders / v1 stock),fit,through-hole: hand,owned (10 pcs); a 50 V part where 25 V was asked; TCAN-38 moved it from the buy list
+C4,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,through-hole: hand,
+C5,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,through-hole: hand,
+C6,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,through-hole: hand,
+C7,1uF 50V X7R,C_Disc_D5.0mm_W2.5mm_P5.00mm,TDK FK16X7R1H105K (DigiKey 445-8356-ND),have (your DigiKey orders / v1 stock),fit,through-hole: hand,LM2940 input capacitor (datasheet: 0.47 uF if far from the supply filter)
+C8,47uF 50V,CP_Radial_D8.0mm_P3.50mm,Nichicon UPV1H470MGD1TA (DigiKey 493-UPV1H470MGD1TACT-ND),have (your DigiKey orders / v1 stock),fit,through-hole: hand,"LM2940 output capacitor: at least 22 uF, ESR 0.1-1 ohm at light load (TI SNVS769J fig. 27); close to U4"
+C9,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,through-hole: hand,
+C10,10nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,Kyocera AVX SR075C103KAR (DigiKey 478-7658-ND),have (your DigiKey orders / v1 stock),fit,through-hole: hand,"tach filter, corner about 1.7 kHz with R13 + R12"
+C11,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,through-hole: hand,
+C12,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,through-hole: hand,
+D2,1N5245B 15V,D_DO-35_SOD27_P7.62mm_Horizontal,1N5245B,have (your DigiKey orders / v1 stock),fit,through-hole: hand,
+D3,1.5KE24A TVS,D_DO-201AD_P15.24mm_Horizontal,Littelfuse 1.5KE24A,BUY,fit,through-hole: hand,
+D4,PESD1CAN,SOT-23,"Nexperia PESD1CAN,215 (SOT-23)",JLC assembles (LCSC code in the note),fit,JLC assembly (SMD),"the only SMD part: placed by JLCPCB assembly, LCSC C15771 (extended library, 2249 in stock, JLC API 2026-12-17); no hand soldering"
+D5,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,through-hole: hand,reverse protection across the LED (H11L1 LED reverse voltage max 6 V)
+D6,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,through-hole: hand,reverse protection across the LED (H11L1 LED reverse voltage max 6 V)
+D7,1N5231B 5.1V,D_DO-35_SOD27_P7.62mm_Horizontal,onsemi 1N5231B (DO-35),BUY,fit,through-hole: hand,clamps a harness short to 12-14.5 V at 5.36 V max: PB4 FT limit is VDD+4 V up to 6 V (DS12923 table 10)
+F1,1 A slow-blow 5x20,Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open,Schurter 0031.8201 holder + 1 A T 5x20 fuse (e.g. Schurter 0034.3117),BUY,fit,through-hole: hand,"Discovery branch: about 0.25 A at 12 V; the fan branch (F3, TCAN-38) is also fed through F1, so F1 carries up to about 0.36 A"
+F2,2 A slow-blow 5x20,Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open,Schurter 0031.8201 holder + 2 A T 5x20 fuse (e.g. Schurter 0034.3120),BUY,fit,through-hole: hand,"LCD adapter branch: 0.69 A at 12 V, 0.92 A at 9 V (LCD adapter design notes); replaces the LCD's inline harness fuse"
+F3,0.315 A slow-blow 5x20,Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open,"Schurter 0031.8201 holder + Schurter 0034.3112 plain cartridge (0.315 A T, FST 5x20; NOT the .PT pigtail version)",BUY,fit,through-hole: hand,"own current limit for the fan branch, after Q1 and D3 (reverse and surge protected), separate from F2 and below F1; 0.315 A so a regulator short (1.6 A min) is 5 x In and clears in 3 s or less (Schurter FST 5x20 pre-arcing table)"
+J1,12V_CAN,Molex_KK-254_AE-6410-04A_1x04_P2.54mm_Vertical,Molex 22-27-2041,BUY,fit,through-hole: hand,"trunk tap, same pin order as every TrackCAN node: 1 = 12 V, 2 = GND, 3 = CAN H, 4 = CAN L"
+J3,LCD 12V OUT,Molex_KK-254_AE-6410-02A_1x02_P2.54mm_Vertical,Molex 22-27-2021,BUY,fit,through-hole: hand,"to the LCD adapter's J3 (KK254 2-pin, pin 1 = +12 V); the adapter has its own reverse diode and TVS"
+J4,5V to DISCO CN15,USB_A_Molex_105057_Vertical,"Molex 105057-0001 (USB-A receptacle, vertical, through-hole)",BUY,fit,through-hole: hand,"short USB-A to Micro-B cable into the Discovery's USB PWR connector CN15, jumper JP8 on USBPWR. Data pins not connected"
+J5,CAN to DISCO,PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header,have (your DigiKey orders / v1 stock),fit,through-hole: hand,"wire to the Discovery's own CAN connector (FDCAN1, see the TCAN-6 journal): H, GND, L"
+J6,RPM SPEED GND,Molex_KK-254_AE-6410-03A_1x03_P2.54mm_Vertical,Molex 22-27-2031,BUY,fit,through-hole: hand,"tach and vehicle-speed signals from the car, referenced to car ground"
+J7,FAN,Molex_KK-254_AE-6410-04A_1x04_P2.54mm_Vertical,"Molex 22-23-2041 (KK 254, 4 circuits, friction lock, vertical)",BUY,fit,through-hole: hand,"1 red +12 V, 2 black GND, 3 yellow tach, 4 blue PWM (Same Sky CFM-60BG68 p5); mates Molex 22-01-3047"
+J8,INLET NTC,Molex_KK-254_AE-6410-02A_1x02_P2.54mm_Vertical,Molex 22-27-2021,BUY,fit,through-hole: hand,remote 10k NTC (Vishay NTCLE100E3103JB0) at the fan inlet
+J9,LCD PANEL NTC,Molex_KK-254_AE-6410-02A_1x02_P2.54mm_Vertical,Molex 22-27-2021,BUY,fit,through-hole: hand,"two wires from the LCD adapter's TP14/TP15 (panel CN1 pins 40/42 NTC): needs a new 2-wire lead, OPEN"
+JP1,CAN_TERM,PinHeader_1x02_P2.54mm_Vertical,2.54 mm 1x2 header + shunt,have (your DigiKey orders / v1 stock),fit,through-hole: hand,fit only if the dash is at a physical end of the bus (and the Discovery does not terminate it already)
+LED1,5V,LED_D3.0mm,3 mm LED,BUY,fit,through-hole: hand,
+Q1,FQP47P06,TO-220-3_Vertical,onsemi FQP47P06,have (your DigiKey orders / v1 stock),fit,through-hole: hand,reverse polarity (as the Datalogger and Ethanol carrier)
+Q2,2N3904,TO-92_Inline,onsemi 2N3904BU (TO-92),BUY,fit,through-hole: hand,open-collector PWM stage: MCU high = fan PWM line low (firmware inverts the timer output)
+R1,10k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 10k,have (your DigiKey orders / v1 stock),fit,through-hole: hand,
+R2,1k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 1k,have (your DigiKey orders / v1 stock),fit,through-hole: hand,
+R3,120,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 120,have (your DigiKey orders / v1 stock),fit,through-hole: hand,
+R4,1.8k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,"Stackpole/Yageo MFR-25FRF52-1K8 (1/4 W 1 % metal film 1.8k, same family as your owned 13-MFR-25FRF52-xxx codes)",BUY,fit,through-hole: hand,"LED current 2.1 mA at 5 V, 6 mA at 12 V, 7.4 mA at 14.5 V (H11L1M: turn-on 1.6 mA max at VCC 5 V, continuous IF max 30 mA, VCC 3-15 V: onsemi datasheet). 1.8k is NOT on any of your DigiKey invoices (audit B1): buy it"
+R5,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,have (your DigiKey orders / v1 stock),fit,through-hole: hand,
+R6,1.8k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,"Stackpole/Yageo MFR-25FRF52-1K8 (1/4 W 1 % metal film 1.8k, same family as your owned 13-MFR-25FRF52-xxx codes)",BUY,fit,through-hole: hand,"LED current 2.1 mA at 5 V, 6 mA at 12 V, 7.4 mA at 14.5 V (H11L1M: turn-on 1.6 mA max at VCC 5 V, continuous IF max 30 mA, VCC 3-15 V: onsemi datasheet). 1.8k is NOT on any of your DigiKey invoices (audit B1): buy it"
+R7,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,have (your DigiKey orders / v1 stock),fit,through-hole: hand,
+R8,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,have (your DigiKey orders / v1 stock),fit,through-hole: hand,PWM line pull-up to the shield 5 V (fan VIH 2.5-6 V): the safe default level when the MCU does not drive
+R9,120,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 120,have (your DigiKey orders / v1 stock),fit,through-hole: hand,"series damping, the spec's about 100 ohm (120 ohm is the value you own)"
+R10,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,have (your DigiKey orders / v1 stock),fit,through-hole: hand,base drive about 0.5 mA from the 3.3 V pin
+R11,100k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 100k,have (your DigiKey orders / v1 stock),fit,through-hole: hand,holds Q2 off while PA6 is high-Z in reset: line pulled high
+R12,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,have (your DigiKey orders / v1 stock),fit,through-hole: hand,"tach pull-up to 3.3 V: 0.70 mA, spec limit 5 mA"
+R13,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,have (your DigiKey orders / v1 stock),fit,through-hole: hand,series: limits fault current into the zener and the pin
+R14,10k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 10k,have (your DigiKey orders / v1 stock),fit,through-hole: hand,inlet NTC divider pull-up (10k NTC: sense current 0.17 mA max)
+R15,47k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 47k,have (your DigiKey orders / v1 stock),fit,through-hole: hand,series: limits a mis-mated 12-14.8 V lead (J3 is also a 2-pin KK) to 0.3 mA into the ADC pin
+R16,10k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 10k,have (your DigiKey orders / v1 stock),fit,through-hole: hand,LCD panel NTC divider pull-up (10k NTC: sense current 0.17 mA max)
+R17,47k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 47k,have (your DigiKey orders / v1 stock),fit,through-hole: hand,series: limits a mis-mated 12-14.8 V lead (J3 is also a 2-pin KK) to 0.3 mA into the ADC pin
+U1,OKI-78SR-5/1.5-W36-C,Converter_DCDC_Murata_OKI-78SR_Vertical,Murata OKI-78SR-5/1.5-W36-C,have (your DigiKey orders / v1 stock),fit,through-hole: hand,5 V 1.5 A for the Discovery (USB limit 500 mA per UM2488 6.4)
+U2,H11L1,DIP-6_W7.62mm,onsemi H11L1M (you have 4),have (your DigiKey orders / v1 stock),fit,through-hole: hand,"Schmitt-trigger output, open collector, LOW while the input LED is on"
+U3,H11L1,DIP-6_W7.62mm,onsemi H11L1M (you have 4),have (your DigiKey orders / v1 stock),fit,through-hole: hand,"Schmitt-trigger output, open collector, LOW while the input LED is on"
+U4,LM2940T-12.0,TO-220-3_Vertical,"TI LM2940T-12.0/NOPB (TO-220, LM2940-N, -40 to 125 C)",BUY,fit,through-hole: hand,"needs the Aavid 576802B00000G clip-on heat sink (27.3 C/W) on its body, see design notes 4.1; 12 V low-dropout regulator: 11.4-12.6 V out over temperature, 60 V / 100 ms line transient, short-circuit current at least 1.6 A (TI SNVS769J)"

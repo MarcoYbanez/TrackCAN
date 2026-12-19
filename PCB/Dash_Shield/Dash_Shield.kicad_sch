@@ -97,6 +97,48 @@
 			)
 		)
 	)
+	(sheet
+		(at 30 100)
+		(size 80 30)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0)
+		)
+		(uuid "e0671e7b-da70-5cc8-a50d-a5c3ef48314c")
+		(property "Sheetname" "Exhaust fan: fused 12 V regulator, PWM and tach interface, inlet and LCD NTC inputs"
+			(at 30 99.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "fan.kicad_sch"
+			(at 30 130.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "Dash_Shield"
+				(path "/9f29f54b-a328-5847-8844-fc7634b8134b"
+					(page "4")
+				)
+			)
+		)
+	)
 	(text "Sheets are connected by global labels (same name = same net). Pin maps, calculations and open items: docs/design-notes.md."
 		(exclude_from_sim no)
 		(at 30 170 0)

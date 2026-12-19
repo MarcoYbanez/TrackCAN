@@ -1,0 +1,126 @@
+== datasheet facts
+PASS  datasheet fact [lm2940-snvs769j.pdf] LM2940 12 V output 11.40 / 12 / 12.6 V over temperature
+PASS  datasheet fact [lm2940-snvs769j.pdf] LM2940 12 V spec input 13.6-26 V
+PASS  datasheet fact [lm2940-snvs769j.pdf] LM2940 dropout at 100 mA: 110 mV typ, 200 mV max
+PASS  datasheet fact [lm2940-snvs769j.pdf] LM2940-N absolute max input 60 V for 100 ms
+PASS  datasheet fact [lm2940-snvs769j.pdf] LM2940 12 V short-circuit current 1.6 A min, 1.9 A typ
+PASS  datasheet fact [lm2940-snvs769j.pdf] LM2940 TO-220 pin 1 = IN
+PASS  datasheet fact [lm2940-snvs769j.pdf] LM2940 TO-220 pin 2 = GND
+PASS  datasheet fact [lm2940-snvs769j.pdf] LM2940 output capacitor 22 uF min, ESR 0.1-1 ohm
+PASS  datasheet fact [lm2940-snvs769j.pdf] LM2940T-12.0/NOPB orderable, TO-220, -40 to 125 C
+PASS  datasheet fact [cfm-60bg68.pdf] fan starting voltage 7 V
+PASS  datasheet fact [cfm-60bg68.pdf] fan PWM 10-60 kHz, VIH 2.5-6 V, VIL 0-0.7 V (this model)
+PASS  datasheet fact [cfm-60bg68.pdf] fan tach open collector, Ic <= 5 mA
+PASS  datasheet fact [cfm-60bg68.pdf] fan tach VCE(sat) <= 0.5 V
+PASS  datasheet fact [cfm-60bg68.pdf] fan tach: N = FG x 30
+PASS  datasheet fact [stm32h745-ds12923-rev3.pdf] DS12923 AF table: PA6 AF2 = TIM3_CH1
+PASS  datasheet fact [stm32h745-ds12923-rev3.pdf] DS12923 pin table: PA6 (FT_a) lists TIM13_CH1 (AF9)
+PASS  datasheet fact [stm32h745-ds12923-rev3.pdf] DS12923 PB4: NJTRST, TIM16_BKIN (AF1), TIM3_CH1 (AF2)
+PASS  datasheet fact [stm32h745-ds12923-rev3.pdf] DS12923 table 10: FT pin max VIN = min(VDD + 4 V, 6 V)
+PASS  datasheet fact [stm32h745-ds12923-rev3.pdf] DS12923 table 11: injected current on FT pins -5/+0 mA
+PASS  datasheet fact [stm32h745-ds12923-rev3.pdf] DS12923 table 59: VIL 0.3 VDD
+PASS  datasheet fact [stm32h745-ds12923-rev3.pdf] DS12923 table 59: VIH 0.7 VDD
+PASS  datasheet fact [stm32h745-ds12923-rev3.pdf] DS12923 table 59: pull-up 30/40/50 kOhm
+PASS  datasheet fact [stm32h745-ds12923-rev3.pdf] DS12923 PB4 is an FT pin
+PASS  datasheet fact [lm2940-snvs769j.pdf] LM2940 TO-220 RthJC(bottom) 1.1 C/W
+PASS  datasheet fact [aavid-576802b00000g-to220-clip-heatsink.pdf] Aavid 576802B00000G clip-on TO-220 heat sink: 27.30 C/W
+PASS  datasheet fact [aavid-576802b00000g-to220-clip-heatsink.pdf] 576802B00000G is a plug-in clip-on heat sink
+PASS  datasheet fact [2n3904-d-rev3.pdf] 2N3904 VEBO 6 V
+PASS  datasheet fact [2n3904-d-rev3.pdf] 2N3904 VCE(sat) 0.2 V max (10 mA / 1 mA)
+PASS  datasheet fact [2n3904-d-rev3.pdf] 2N3904 VBE(sat) 0.65-0.85 V
+PASS  datasheet fact [2n3904-d-rev3.pdf] 2N3904 hFE >= 70 at 1 mA
+PASS  datasheet fact [2n3904-d-rev3.pdf] 2N3904 TO-92 pinout E-B-C
+PASS  datasheet fact [1n5221b-1n52xxb-zeners.pdf] 1N5231B Vz 4.845 / 5.1 / 5.355 V
+PASS  datasheet fact [vishay-ntcle100e3.pdf] NTCLE100E3103*B0: 10 k, B25/85 3977 K
+PASS  datasheet fact [schurter-fst-5x20.pdf] Schurter 0034.3112 = 0.315 A T: drop 1100 mV max / 170 mV typ at In
+PASS  datasheet fact [schurter-fst-5x20.pdf] Schurter 0034.3117 = 1 A T: drop 150 mV max / 60 mV typ at In
+PASS  datasheet fact [schurter-fst-5x20.pdf] FST 5x20 pre-arcing (0.125-6.3 A): 2.75 x In 0.6-10 s, 4 x In 0.15-3 s, 10 x In 0.02-0.3 s
+PASS  datasheet fact [molex-22112042-product-page.pdf] Molex KK 254 6373 header: lock to mating part
+PASS  datasheet fact [molex-22112042-product-page.pdf] Molex KK 254 6373 header: 4.0 A per contact
+PASS  datasheet fact [molex-sd-6373-001-kk254-friction-lock.pdf] Molex SD-6373-001 lists 22-23-2041 (4 circuits)
+PASS  datasheet fact [um2488-stm32h745.pdf] UM2488 table 8: D10 = PB4 (TIM3_CH1)
+PASS  datasheet fact [um2488-stm32h745.pdf] UM2488 table 8: D3 = PA6 (TIM3_CH1)
+PASS  datasheet fact [um2488-stm32h745.pdf] UM2488 table 8: A0 = PC0 (ADC123_IN10)
+PASS  datasheet fact [um2488-stm32h745.pdf] UM2488 table 8: A1 = PF8 (ADC3_IN7)
+PASS  datasheet fact [um2488-stm32h745.pdf] UM2488 table 17: PA6 is only ARD_D3
+PASS  datasheet fact [um2488-stm32h745.pdf] UM2488 table 17: PB4 is only ARD_D10
+PASS  datasheet fact [um2488-stm32h745.pdf] UM2488 table 17: PC0 is only ARD_A0
+PASS  datasheet fact [um2488-stm32h745.pdf] UM2488 table 17: PF8 is only ARD_A1
+== pin map (design.py vs symbol numbers: 18 = D3, 25 = D10, 9 = A0, 10 = A1)
+PASS  A1 pin 18 -> PWM_DRV (D3 = PA6 PWM drive)
+PASS  A1 pin 25 -> TACH_PIN (D10 = PB4 tach)
+PASS  A1 pin 9 -> NTC_IN_ADC (A0 = PC0 inlet NTC)
+PASS  A1 pin 10 -> NTC_LCD_ADC (A1 = PF8 LCD NTC)
+PASS  A1 pin 20 -> RPM_OUT (D5 = PA8 RPM (unchanged))
+PASS  A1 pin 21 -> SPEED_OUT (D6 = PE6 speed (unchanged))
+PASS  5V and VIN of the Arduino header still not connected
+PASS  no other header pin used (D2, D4 free)
+== assumptions (not from a datasheet): vbat_charge_max=14.8, vbat_engine_off=12.0, r_q1_tracks=0.2, i_discovery=0.25, iq_ldo=0.045, rtheta_ja_free=62.5, r_contact=2.0, t_ambient=70.0, c_load_pwm=4.7e-10, tvs_clamp=33.0
+== fan rail window (U4 LM2940T-12.0, fan 10.8-13.2 V, starts at 7 V)
+PASS  battery 12.0-14.8 V -> fan rail 11.19-12.60 V (needs 10.8-13.2 V)
+      fan rail stays >= 10.8 V while the battery is >= 11.61 V; the fan can still start (7 V) down to a battery of 7.81 V
+      below that (cranking, a battery well under 11 V) the rail follows the battery: OUT OF THE 10.8-13.2 V WINDOW, accepted by default (OPEN)
+PASS  engine off, 12.0 V battery -> 11.19 V worst case >= 10.8 V
+PASS  regulator input never above its 26 V operating limit in normal charging
+PASS  TVS clamp 33.0 V (doc) < LM2940-N 60 V / 100 ms survival (verified); regulator shuts down above ~26-30 V by design
+PASS  U4 ESTIMATED dissipation 0.89 W at 14.8 V (ground current 45 mA is an ESTIMATE) -> Tj 97 C at 70 C ambient WITH the 27.3 C/W clip-on heat sink (limit 125 C recommended, 150 C max)
+WARN  WITHOUT the heat sink Tj would be 126 C at 70 C ambient (62.5 C/W free air, 0.89 W): the heat sink is required, not optional
+== fuse and current-limit coordination
+PASS  F3 taps +12V (after Q1 reverse protection and the D3 TVS), F1 feeds Q1
+PASS  F2 (LCD adapter) is on the raw battery node, not on any node the fan fault current flows through after F3
+PASS  LCD_12V is only F2 and J3: the fan branch cannot load it
+PASS  F3 0.315 A < F1 1.0 A, same 5x20 time-lag family
+PASS  F3 0.315 A derated 75 % = 0.24 A >= spec budget 0.2 A; the branch needs 0.14 A (fan 0.09 A + regulator ground current 0.045 A: that 0.045 A is an ESTIMATE from the 5 V part's fig. 5, MEASURE IT: bench A0)
+PASS  F3 is 2.3 x the branch current at the fan's maximum; locked-rotor restart current is NOT in the fan datasheet (MISSING)
+PASS  regulator short circuit (>= 1.6 A) = 5.1 x F3: Schurter pre-arcing table gives 4 x In 0.15-3 s, 10 x In 0.02-0.3 s, so F3 opens within 3 s at the very latest
+PASS  F1 sees 1.85 x In during that time: its table gives 2.1 x In max 120 s, 2.75 x In min 0.6 s; the minimum at 1.85 x In is NOT tabulated (curve, read by eye: about 10 s)
+WARN  F3 (<= 3 s) opening before F1 (>= about 10 s by eye) is expected but not proved for worst-case tolerances; the MCU does not depend on it: the +12V sag during the fault is below
+      fault current path: J1 -> VBAT_RAW (0.6 mm track, IPC-2221 1.65 A) carries up to 2.77 A with the LCD for at most 3 s (F3), see design notes
+WARN  during a fan short the +12V node sags about 0.65 V at most (F1 0.15 ohm max from its datasheet + 0.2 ohm Q1/tracks allowance): OKI-78SR-5 and the Discovery stay powered, F2/LCD sees the battery side only
+== PWM interface (Q2 open collector, pull-up to the shield 5 V)
+PASS  PWM high level 4.75-5.25 V inside VIH 2.5-6 V (fan table p7)
+WARN  the fan's generic note (p6) says VIH 2.5-5.0 V, its model table (p7) 2.5-6 V; 5 V +5 % is 5.25 V: confirm the OKI-78SR-5 accuracy and the fan on the bench
+PASS  Q2 collector current 1.12 mA << 10 mA test point of VCE(sat) 0.2 V
+PASS  PWM low level <= 0.2 V (VCE(sat) max) < 0.6 V (generic VIL); fan model table 0.7 V
+PASS  base drive 0.40 mA x hFE(70 min at 1 mA) = 28 mA > collector 1.12 mA: Q2 saturates (forced beta 2.8)
+PASS  reset/high-Z: pin leakage 250 nA (DS table 59) x 100 k = 25 mV on the base: Q2 off, PWM line pulled HIGH by R8
+PASS  PA6 sources 0.40 mA, far below the 20 mA I/O limit (DS table 11)
+PASS  rising edge 10-90 % about 4.9 us (R8 x 470 pF guess) vs 40 us period at 25 kHz: duty above about 25 % is clean
+PASS  PWM path: Q2 collector -> R9 series -> J7 pin 4 (blue)
+== tach interface (R12 pull-up to 3.3 V, R13 + C10 + D7 into PB4)
+PASS  tach sink current 0.74 mA <= 5 mA, R >= Vs/Ic = 660 ohm (fan p6)
+PASS  tach low 0.86 V < VIL 0.94 V even with PB4's internal pull-up on (30 k); firmware should disable it anyway
+PASS  tach high 3.11 V > VIH 2.19 V (zener leakage assumed 5 uA)
+PASS  harness short to 13.2 V: 1.7 mA into D7, pin held at 5.355 V (<= 5.5 V guaranteed-leakage limit, <= 6 V abs max), D7 9 mW
+PASS  harness short to 14.8 V: 2.0 mA into D7, pin held at 5.355 V (<= 5.5 V guaranteed-leakage limit, <= 6 V abs max), D7 11 mW
+PASS  harness short to 24.0 V: 4.0 mA into D7, pin held at 5.355 V (<= 5.5 V guaranteed-leakage limit, <= 6 V abs max), D7 21 mW
+PASS  filter tau 94 us (rise) / 47 us (fall) vs half period 1.95 ms at 128 Hz (3850 RPM)
+PASS  25 kHz PWM pickup attenuated x0.068 (-23 dB)
+      RPM = 30 x tach Hz: 3500 RPM = 116.7 Hz, 8.57 ms per period; 3850 RPM = 128 Hz; stall = steady level, not zero edges
+== NTC inputs (10 k pull-up to 3.3 V, 47 k + 100 nF into the ADC pin)
+PASS  both NTC series resistors are 47 k
+PASS  both NTC dividers use the same pull-up
+       -40 C: NTC   412.13 k -> 3.222 V
+       -10 C: NTC    58.95 k -> 2.821 V
+        25 C: NTC    10.00 k -> 1.650 V
+        70 C: NTC     1.74 k -> 0.489 V
+        85 C: NTC     1.07 k -> 0.319 V
+       125 C: NTC     0.35 k -> 0.112 V
+PASS  open (3.30 V) and short (0 V) are separate from -40 C (3.22 V) and 125 C (0.11 V): faults detectable
+PASS  ADC pins (FT_a / FT_ha) never above 3.3 V in normal operation (4 V maximum when used by the ADC, DS12923 table 10 note 5)
+PASS  self-heating 0.27 mW / 7 mW per K (Vishay dissipation factor) = 0.04 K
+      mis-mated 12 V lead (J3 is also a 2-pin KK): 12.0 V -> 0.17 mA into the ADC pin through 47 k
+      mis-mated 12 V lead (J3 is also a 2-pin KK): 14.8 V -> 0.23 mA into the ADC pin through 47 k
+      mis-mated 12 V lead (J3 is also a 2-pin KK): 24.0 V -> 0.43 mA into the ADC pin through 47 k
+PASS  a 14.8 V lead on an NTC input injects 0.23 mA < 0.5 mA (DS12923 table 58 gives positive injection as NA for these pins, so this is a residual risk, not a rating)
+PASS  pin leakage 250 nA x 47 k = 12 mV error (0.4 % of 3.3 V)
+WARN  no mechanical keying between J3 (fused 12 V out), J8, J9 (all 2-pin KK) or J1 / J7 (both 4-pin KK): colour-code the leads and the housings; the 47 k series resistors are the only electrical protection (OPEN)
+WARN  ADC sampling: source impedance about 57 k with 100 nF at the pin; the pin capacitor is the reservoir, use a long sampling time and average (DS12923 table 87 lists RAIN only up to 3.3 k)
+== back-power / isolation (DC graph over resistors only; rails and GND end a path; Q2 and D7 are junctions)
+PASS  fan connector signal nets reach MCU pins through resistors only at ['TACH_PIN'] (the tach filter; PWM is isolated by Q2's junctions)
+PASS  PWM_FAN / PWM_C have no resistive path to the PA6 drive node
+PASS  the only pull-ups on the fan lines go to the shield's own 3.3 V (tach) and 5 V (PWM)
+WARN  double fault (yellow wire shorted to 12-14.8 V AND the Discovery 3V3 not powered) would push about 2.4 mA through R12 into the 3V3 net: harmless with the Discovery running (it loads that rail), untested otherwise
+WARN  fan internal PWM / tach pin structure is not in the datasheet (internal pull-up voltage, clamp): a fan powered while the shield 5 V / 3V3 are off may leak a little through R8 / R12: bench test A6
+
+0 FAIL, 8 WARN

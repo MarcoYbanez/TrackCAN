@@ -25,7 +25,8 @@ def amps(width_mm):
 
 
 need = {"VBAT_RAW": 1.2, "VIN_F": 0.3, "+12V": 0.3, "+5V": 0.6, "LCD_12V": 1.0, "GND": 1.2, "+3V3": 0.05,
-        "CANH": 0.05, "CANL": 0.05, "RPM_IN": 0.01, "RPM_OUT": 0.01}
+        "CANH": 0.05, "CANL": 0.05, "RPM_IN": 0.01, "RPM_OUT": 0.01,
+        "FAN_IN": 0.12, "FAN_12V": 0.1, "PWM_FAN": 0.002, "TACH_F": 0.001}
 out = ["net            min width  IPC-2221 capacity  need     length   vias"]
 for n, i in need.items():
     w = minw.get(n)

@@ -1,0 +1,34 @@
+adapter holes: [(3.5, 3.5), (3.5, 52.5), (76.5, 3.5), (76.5, 52.5)]
+shield holes:  [(-2.8, 3.5), (-2.8, 52.5), (70.2, 3.5), (70.2, 52.5)]
+PASS  four M3 holes on both boards
+PASS  adapter hole pattern is 73.00 x 49.00 mm (73 x 49 expected)
+PASS  shield hole pattern 73.00 x 49.00 mm equals the adapter's 73.00 x 49.00
+PASS  all four holes map one-to-one with offset (-6.3, 0.0) (adapter frame -> shield frame): rigid fit, no rotation or mirror
+PASS  shield hole drill {3.2} mm (M3 clearance, same as the adapter)
+outline -6.35..73.75 x -0.05..82.39 mm = 80.10 x 82.44
+PASS  outline width 80.10 mm = the adapter's 80 mm (holes 3.5 mm in from each side)
+PASS  each hole 3.5 mm in from a side edge, like the adapter
+PASS  top holes 3.5 mm below the top edge, like the adapter
+PASS  all 32 parts of the committed TCAN-35 board are at the same position and rotation (moved: [])
+PASS  Uno header module A1 (header pattern + its four mounting holes) at the identical position
+PASS  a 5.5 mm standoff at each new hole clears every pad by 1.50 mm (standoff size assumed)
+Uno holes of A1: [(13.97, 2.54), (15.24, 50.8), (66.04, 7.62), (66.04, 35.56)]
+PASS  new standoffs are at least 5.85 mm from every Uno mounting hole (two 5.5 mm bodies: >= 5.5 mm)
+PASS  hole (-2.8, 3.5) at least 3 mm from the outline
+PASS  hole (-2.8, 52.5) at least 3 mm from the outline
+PASS  hole (70.2, 3.5) at least 3 mm from the outline
+PASS  hole (70.2, 52.5) at least 3 mm from the outline
+PASS  J7: 4 pads, pitch [2.54, 2.54, 2.54] mm (drawing 2.54 +-0.05)
+PASS  J7 first-to-last pad 7.62 mm (drawing dimension B = 7.62 +-0.13 for 4 circuits)
+PASS  J7 drill 1.19 mm vs drawing 1.02 +-0.05 (hole at least the drawing's size; 0.64 mm square pin has a 0.9 mm diagonal)
+PASS  J7 pad 1.74 mm leaves 0.28 mm annular ring
+PASS  fan-rail bypass C9 is 6.1 mm from the nearest J7 pad (local bypassing, spec section 4)
+PASS  sampled 1033 fan-side and 1369 opto/CAN copper points
+PASS  fan-side copper (12 V rail, PWM, tach) is at least 6.9 mm from the RPM/SPEED opto and CAN copper (3 mm required)
+INFO  fan-side copper reaches up to y = 58.3 mm (the tail starts at y = 53.34 mm)
+INFO  heights above the shield board [library 3D models or datasheet body size, NOT measured]: TO-220 Q1/U4 about 15-19 mm, J4 USB-A socket + mated plug and cable: owner to measure, Rubycon 50YXJ100 8 x 11.5 mm = 11.5 mm (invoice description), fuse holders and KK housings about 12 mm
+PASS  clip-on heat sink footprint 23.3..37.8 x 53.6..66.3 mm clear of every other part (touching: []); Q1, whose tab is live, is 50 mm away
+INFO  the sink is at U4's tab potential = GND (TI pin table: tab = GND); keep it off Q1 (drain tab = live battery) and off the adapter standoffs
+INFO  adapter J3 in the shield frame (-2.5, 44.0) mm, shield J3 (4.0, 26.5) mm: straight-line 19 mm (plus the standoff height): the existing 2-pin KK lead only needs to be about 60-80 mm
+
+0 FAIL
