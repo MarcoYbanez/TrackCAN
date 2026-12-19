@@ -20,3 +20,5 @@ c13a365d73ea1f347bbed73e680d63a54d46b0ce517ac17e1ad93b409950037e  assets/documen
 e21b35c1a4fd04f353e298a3c3c411c08e683a318d87ad3af9f570da40a40150  assets/documentation/ublox-neo-m9n-00b-datasheet-UBX-19014285-R08.pdf
 fd4fcb8e8db2da98515f168b21c7adb9e5b8869380ecc0aed430897ac2f91e4b  assets/documentation/ublox-neo-m9n-integration-manual-UBX-19014286-R10.pdf
 9fed599bacc5299d7704725f0265874e7b5f46c3b6f8e0157a165db365cac0ee  assets/documentation/ublox-neo-m9n-product-summary-UBX-19027207.pdf
+e16e769a9ba0831fe8cfe74d678bb34c867a316d60a76eeee5cf0875fc23856f  assets/documentation/pjrc-teensy41-mechanical-dimensions.png
+8c5d04dad66906ca9ff4de95a6db3102620eef971f92c7598dc5f522a701c132  assets/documentation/pjrc-teensy41-schematic.png
