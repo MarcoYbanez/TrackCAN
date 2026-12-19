@@ -10,9 +10,15 @@ Design record: `PCB/Datalogger_RevB/docs/design-notes.md`. Nothing has been orde
       **no assembly**. Check their Gerber viewer shows the outline, 4 corner holes and the silkscreen; then approve.
 - [ ] Buy `fab/to_buy.csv`. Optocouplers: 12 x LTV-814 (DigiKey) or EL814 (LCSC C71046); either fits.
 
+## Decide before ordering (audit TCAN-36)
+- [ ] **D8 PESD1CAN (SMD, only SMD part):** leave off / through-hole part (respin routing) / JLC assembly for D8 only (about $13). See design notes 4a.
+- [ ] **GNSS/IMU headers:** add to Rev B now (pins 15, 20, 21, 22, 37, 40) or accept flying wires / a Rev C. See design notes 4a.
+- [ ] **CAN termination:** default is JP1 shunt NOT fitted; fit it only if this node is at a bus end.
+- [ ] Buy list: 2 x MCP2562FD-E/P (DIP-8; the SOIC ones you own do not fit) and the 2 Sullins 1x24 female sockets (not on any invoice; skip only if you really hold them).
+
 ## Build and bring-up (bench supply, current limit 200 mA)
 - [ ] Solder low parts first, then sockets, connectors, fuse holder, big capacitors. Teensy NOT in its sockets yet.
-- [ ] 12 V on J1 (pin 1 = +12 V): about 10-20 mA. TP1 (+12V) about 11.9 V, TP2 (+5V) about 4.7 V (after D1).
+- [ ] 12 V on J1 (pin 1 = +12 V): about 10-20 mA. TP1 (+12V) about 11.9 V, TP2 (+5V) about 4.7 V (after D1). CAN VDD (U3 pin 3) is on VREG5 (before D1), about 5 V; repeat with CAN transmitting. CAN has no power on USB alone.
 - [ ] Reverse the leads briefly: no current (Q1 blocks). Pull the fuse: nothing powers up.
 - [ ] Firmware first: remove the scaffold `user { out-pin; in-pin; }` node from `DataLogger_Node/boards/teensy41.overlay`
       (it drives pin 7 = lamp input 6). Then fit the Teensy.
