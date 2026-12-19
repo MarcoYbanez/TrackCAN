@@ -1,0 +1,6 @@
+# Vendor datasheets: LOCAL ONLY (owner decision 2026-12-17; public repo, no redistribution grant). Re-download from the vendor; verify with SHA-256. devicetree-specification-v0.4.pdf stays tracked (openly licensed).
+89bc1e17c35e2bb1c7b8fbf0b775b3729ce9fe4d27f7e9c052a774757afc0c20  assets/datasheets/data_logger/MCP3208.pdf
+659565909388fcd77320917548074362a2f4ff1a76d241e0e5206e114f9ccb71  assets/datasheets/digital_dash/CANFD-MCP2562FDT.pdf
+5e8374d952a18db141f3c811500e8a9e4844cf58473f1fe4ff8bf422bfa8ae42  assets/documentation/ET088BA01-GL.pdf
+  assets/documentation/sn65lvds93a.pdf
+b02394aa68dc4289456c44e0639b1bab47b2ee333de7fe54210208a4221f2ca8  assets/documentation/um2488-stm32h745.pdf
