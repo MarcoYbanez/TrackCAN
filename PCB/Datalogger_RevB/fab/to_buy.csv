@@ -1,0 +1,30 @@
+Qty,What,Value,Used for,Verified on DigiKey?
+1,Littelfuse 1.5KE24A,1.5KE24A TVS,D3,No: search the MPN (DigiKey blocks automated lookups)
+1,Schurter 0031.8201 holder + 1 A T 5x20 fuse (e.g. Schurter 0034.3117),1 A slow-blow 5x20,F1,No: search the MPN (DigiKey blocks automated lookups)
+1,Molex 22-27-2041,12V_CAN,J1,No: search the MPN (DigiKey blocks automated lookups)
+1,Molex 22-27-2061,SENSORS 1-4,J2,No: search the MPN (DigiKey blocks automated lookups)
+1,Molex 22-27-2061,SENSORS 5-8,J4,No: search the MPN (DigiKey blocks automated lookups)
+1,Molex 22-27-2061,LAMPS 1-6,J5,No: search the MPN (DigiKey blocks automated lookups)
+1,Molex 22-27-2061,LAMPS 7-12,J6,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L1 HI/LO,JP2,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L2 HI/LO,JP3,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L3 HI/LO,JP4,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L4 HI/LO,JP5,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L5 HI/LO,JP6,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L6 HI/LO,JP7,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L7 HI/LO,JP8,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L8 HI/LO,JP9,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L9 HI/LO,JP10,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L10 HI/LO,JP11,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L11 HI/LO,JP12,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L12 HI/LO,JP13,No: search the MPN (DigiKey blocks automated lookups)
+12,1/4 W metal film 3.3k,3.3k,"R27, R28, R29, R30, R31, R32, R33, R34, R35, R36, R37, R38",No: search the MPN (DigiKey blocks automated lookups)
+2,Bourns 4607X-101-103LF,10k x6 bussed,"RN1, RN2",No: search the MPN (DigiKey blocks automated lookups)
+12,Lite-On LTV-814 or Everlight EL814 (pin-compatible; EL814 = LCSC C71046),LTV-814,"U5, U6, U7, U8, U9, U10, U11, U12, U13, U14, U15, U16",No: search the MPN (DigiKey blocks automated lookups)
+2,Spare 1 A time-lag 5x20 fuses (e.g. Schurter 0034.3117),F1 spares,keep in the car,No: check against your existing stock first
+1,Molex KK 254 housing 22-01-3047 (4-pos),mates J1,12 V + CAN pigtail,No: check against your existing stock first
+4,Molex KK 254 housing 22-01-3067 (6-pos),"mates J2, J4, J5, J6",sensor and lamp pigtails,No: check against your existing stock first
+30,Molex KK crimp terminals 08-50-0114 (or the ones you already use),28 for the housings + spares,all KK housings,No: check against your existing stock first
+13,2.54 mm jumper shunts,JP1 + JP2-JP13,CAN termination and lamp HI/LO selection,No: check against your existing stock first
+2,Sullins 1x24 female headers 2.54 mm (as v1),Teensy sockets,if not reusing the v1 ones,No: check against your existing stock first
+4,M3 standoffs + screws,4 corner holes,mounting in the enclosure,No: check against your existing stock first

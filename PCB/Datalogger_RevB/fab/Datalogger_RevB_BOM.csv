@@ -1,0 +1,106 @@
+Ref,Value,Footprint,MPN / what to buy,Owned?,Fitted?,Note
+C1,100uF 50V,CP_Radial_D8.0mm_P3.50mm,100 uF 50 V radial 8 mm,have (your DigiKey orders / v1 stock),fit,
+C2,10uF 50V,CP_Radial_D5.0mm_P2.00mm,10 uF 50 V radial 5 mm,have (your DigiKey orders / v1 stock),fit,
+C3,10uF 50V,CP_Radial_D5.0mm_P2.00mm,10 uF 50 V radial 5 mm,have (your DigiKey orders / v1 stock),fit,
+C4,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
+C5,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
+C6,1uF,C_Disc_D5.0mm_W2.5mm_P5.00mm,1uF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
+C7,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
+C8,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
+C9,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
+C10,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
+C11,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
+C12,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
+C13,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
+C14,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
+C15,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
+C16,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
+D1,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,regulator -> Teensy VIN (as v1)
+D2,1N5245B 15V,D_DO-35_SOD27_P7.62mm_Horizontal,1N5245B,have (your DigiKey orders / v1 stock),fit,"gate-source clamp, cathode at the source (as v1)"
+D3,1.5KE24A TVS,D_DO-201AD_P15.24mm_Horizontal,Littelfuse 1.5KE24A,BUY,fit,after the FET (a unidirectional TVS before it would short a reversed battery); clamp current now passes F1
+D4,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,clamp: a sensor wire shorted to 12 V cannot push the ADC pin far above 3.3 V
+D5,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,clamp: a sensor wire shorted to 12 V cannot push the ADC pin far above 3.3 V
+D6,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,clamp: a sensor wire shorted to 12 V cannot push the ADC pin far above 3.3 V
+D7,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,clamp: a sensor wire shorted to 12 V cannot push the ADC pin far above 3.3 V
+D8,PESD1CAN,SOT-23,Nexperia PESD1CAN,have (your DigiKey orders / v1 stock),fit,"NEW in Rev B: CAN ESD clamp (pin 1/2 lines, pin 3 common; Nexperia datasheet Rev. 04)"
+D9,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,clamp: a sensor wire shorted to 12 V cannot push the ADC pin far above 3.3 V
+D10,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,clamp: a sensor wire shorted to 12 V cannot push the ADC pin far above 3.3 V
+D11,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,clamp: a sensor wire shorted to 12 V cannot push the ADC pin far above 3.3 V
+D12,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,clamp: a sensor wire shorted to 12 V cannot push the ADC pin far above 3.3 V
+F1,1 A slow-blow 5x20,Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open,Schurter 0031.8201 holder + 1 A T 5x20 fuse (e.g. Schurter 0034.3117),BUY,fit,"NEW in Rev B: right at J1, so no unfused 12 V copper crosses the board. Same holder and fuse as the Ethanol carrier F1"
+J1,12V_CAN,Molex_KK-254_AE-6410-04A_1x04_P2.54mm_Vertical,Molex 22-27-2041,BUY,fit,"same as v1 and the Ethanol carrier: 1 = 12 V, 2 = GND, 3 = CAN H, 4 = CAN L"
+J2,SENSORS 1-4,Molex_KK-254_AE-6410-06A_1x06_P2.54mm_Vertical,Molex 22-27-2061,BUY,fit,as v1
+J3,CONSOLE,PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header,have (your DigiKey orders / v1 stock),fit,"LPUART6 115200 baud, 3.3 V logic only"
+J4,SENSORS 5-8,Molex_KK-254_AE-6410-06A_1x06_P2.54mm_Vertical,Molex 22-27-2061,BUY,fit,NEW in Rev B: same pin order as J2
+J5,LAMPS 1-6,Molex_KK-254_AE-6410-06A_1x06_P2.54mm_Vertical,Molex 22-27-2061,BUY,fit,one dash-lamp tap wire per pin; ground comes through J1
+J6,LAMPS 7-12,Molex_KK-254_AE-6410-06A_1x06_P2.54mm_Vertical,Molex 22-27-2061,BUY,fit,
+JP1,CAN_TERM,PinHeader_1x02_P2.54mm_Vertical,2.54 mm 1x2 header + shunt,have (your DigiKey orders / v1 stock),fit,fit the shunt only if this node is at an end of the bus
+JP2,L1 HI/LO,PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header + shunt,BUY,fit,"shunt 1-2 (GND): lamp wire goes to +12 V when the lamp is on (high-side switched, e.g. turn signals, high beam). Shunt 2-3 (+12V): lamp wire is pulled to ground when on (low-side, e.g. check engine, oil, charge)"
+JP3,L2 HI/LO,PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header + shunt,BUY,fit,"shunt 1-2 (GND): lamp wire goes to +12 V when the lamp is on (high-side switched, e.g. turn signals, high beam). Shunt 2-3 (+12V): lamp wire is pulled to ground when on (low-side, e.g. check engine, oil, charge)"
+JP4,L3 HI/LO,PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header + shunt,BUY,fit,"shunt 1-2 (GND): lamp wire goes to +12 V when the lamp is on (high-side switched, e.g. turn signals, high beam). Shunt 2-3 (+12V): lamp wire is pulled to ground when on (low-side, e.g. check engine, oil, charge)"
+JP5,L4 HI/LO,PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header + shunt,BUY,fit,"shunt 1-2 (GND): lamp wire goes to +12 V when the lamp is on (high-side switched, e.g. turn signals, high beam). Shunt 2-3 (+12V): lamp wire is pulled to ground when on (low-side, e.g. check engine, oil, charge)"
+JP6,L5 HI/LO,PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header + shunt,BUY,fit,"shunt 1-2 (GND): lamp wire goes to +12 V when the lamp is on (high-side switched, e.g. turn signals, high beam). Shunt 2-3 (+12V): lamp wire is pulled to ground when on (low-side, e.g. check engine, oil, charge)"
+JP7,L6 HI/LO,PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header + shunt,BUY,fit,"shunt 1-2 (GND): lamp wire goes to +12 V when the lamp is on (high-side switched, e.g. turn signals, high beam). Shunt 2-3 (+12V): lamp wire is pulled to ground when on (low-side, e.g. check engine, oil, charge)"
+JP8,L7 HI/LO,PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header + shunt,BUY,fit,"shunt 1-2 (GND): lamp wire goes to +12 V when the lamp is on (high-side switched, e.g. turn signals, high beam). Shunt 2-3 (+12V): lamp wire is pulled to ground when on (low-side, e.g. check engine, oil, charge)"
+JP9,L8 HI/LO,PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header + shunt,BUY,fit,"shunt 1-2 (GND): lamp wire goes to +12 V when the lamp is on (high-side switched, e.g. turn signals, high beam). Shunt 2-3 (+12V): lamp wire is pulled to ground when on (low-side, e.g. check engine, oil, charge)"
+JP10,L9 HI/LO,PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header + shunt,BUY,fit,"shunt 1-2 (GND): lamp wire goes to +12 V when the lamp is on (high-side switched, e.g. turn signals, high beam). Shunt 2-3 (+12V): lamp wire is pulled to ground when on (low-side, e.g. check engine, oil, charge)"
+JP11,L10 HI/LO,PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header + shunt,BUY,fit,"shunt 1-2 (GND): lamp wire goes to +12 V when the lamp is on (high-side switched, e.g. turn signals, high beam). Shunt 2-3 (+12V): lamp wire is pulled to ground when on (low-side, e.g. check engine, oil, charge)"
+JP12,L11 HI/LO,PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header + shunt,BUY,fit,"shunt 1-2 (GND): lamp wire goes to +12 V when the lamp is on (high-side switched, e.g. turn signals, high beam). Shunt 2-3 (+12V): lamp wire is pulled to ground when on (low-side, e.g. check engine, oil, charge)"
+JP13,L12 HI/LO,PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header + shunt,BUY,fit,"shunt 1-2 (GND): lamp wire goes to +12 V when the lamp is on (high-side switched, e.g. turn signals, high beam). Shunt 2-3 (+12V): lamp wire is pulled to ground when on (low-side, e.g. check engine, oil, charge)"
+Q1,FQP47P06,TO-220-3_Vertical,onsemi FQP47P06,have (your DigiKey orders / v1 stock),fit,"reverse polarity: drain at the input, source at the load (as v1)"
+R1,10k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 10k,have (your DigiKey orders / v1 stock),fit,
+R2,2.2k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 2.2k,have (your DigiKey orders / v1 stock),fit,
+R3,2.2k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 2.2k,have (your DigiKey orders / v1 stock),fit,
+R4,2.2k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 2.2k,have (your DigiKey orders / v1 stock),fit,
+R5,2.2k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 2.2k,have (your DigiKey orders / v1 stock),fit,
+R6,470,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 470,have (your DigiKey orders / v1 stock),fit,
+R7,470,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 470,have (your DigiKey orders / v1 stock),fit,
+R8,470,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 470,have (your DigiKey orders / v1 stock),fit,
+R9,470,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 470,have (your DigiKey orders / v1 stock),fit,
+R10,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,have (your DigiKey orders / v1 stock),fit,(2.2k + 470) / 4.7k: 5 V in -> 3.19 V at the ADC
+R11,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,have (your DigiKey orders / v1 stock),fit,(2.2k + 470) / 4.7k: 5 V in -> 3.19 V at the ADC
+R12,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,have (your DigiKey orders / v1 stock),fit,(2.2k + 470) / 4.7k: 5 V in -> 3.19 V at the ADC
+R13,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,have (your DigiKey orders / v1 stock),fit,(2.2k + 470) / 4.7k: 5 V in -> 3.19 V at the ADC
+R14,120,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 120,have (your DigiKey orders / v1 stock),fit,
+R15,2.2k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 2.2k,have (your DigiKey orders / v1 stock),fit,
+R16,2.2k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 2.2k,have (your DigiKey orders / v1 stock),fit,
+R17,2.2k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 2.2k,have (your DigiKey orders / v1 stock),fit,
+R18,2.2k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 2.2k,have (your DigiKey orders / v1 stock),fit,
+R19,470,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 470,have (your DigiKey orders / v1 stock),fit,
+R20,470,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 470,have (your DigiKey orders / v1 stock),fit,
+R21,470,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 470,have (your DigiKey orders / v1 stock),fit,
+R22,470,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 470,have (your DigiKey orders / v1 stock),fit,
+R23,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,have (your DigiKey orders / v1 stock),fit,(2.2k + 470) / 4.7k: 5 V in -> 3.19 V at the ADC
+R24,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,have (your DigiKey orders / v1 stock),fit,(2.2k + 470) / 4.7k: 5 V in -> 3.19 V at the ADC
+R25,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,have (your DigiKey orders / v1 stock),fit,(2.2k + 470) / 4.7k: 5 V in -> 3.19 V at the ADC
+R26,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,have (your DigiKey orders / v1 stock),fit,(2.2k + 470) / 4.7k: 5 V in -> 3.19 V at the ADC
+R27,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
+R28,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
+R29,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
+R30,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
+R31,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
+R32,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
+R33,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
+R34,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
+R35,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
+R36,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
+R37,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
+R38,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
+RN1,10k x6 bussed,R_Array_SIP7,Bourns 4607X-101-103LF,BUY,fit,pull-ups for OPT1-6: output reads LOW when the lamp is on
+RN2,10k x6 bussed,R_Array_SIP7,Bourns 4607X-101-103LF,BUY,fit,pull-ups for OPT7-12
+U1,Teensy_4.1,Teensy_4.1_Sockets_2x24_P2.54mm_W15.24mm,PJRC Teensy 4.1 + 2x Sullins 1x24 female headers,have (your DigiKey orders / v1 stock),fit,"lamp inputs OPT1-OPT11 = Teensy pins 2-12, OPT12 = pin 24 (all on the socket row next to the optocouplers)"
+U2,MCP3208-CI/P,DIP-16_W7.62mm,Microchip MCP3208-CI/P,have (your DigiKey orders / v1 stock),fit,Rev B: CH4-CH7 (pins 5-8) now AIN5-AIN8 instead of ground
+U3,MCP2562FD-E/P,DIP-8_W7.62mm,Microchip MCP2562FD-E/P,have (your DigiKey orders / v1 stock),fit,
+U4,OKI-78SR-5/1.5-W36-C,Converter_DCDC_Murata_OKI-78SR_Vertical,Murata OKI-78SR-5/1.5-W36-C,have (your DigiKey orders / v1 stock),fit,
+U5,LTV-814,DIP-4_W7.62mm,Lite-On LTV-814 or Everlight EL814 (pin-compatible; EL814 = LCSC C71046),BUY,fit,"AC-input single optocoupler (LTV-8x4 series): 1/2 = LED pair (either polarity), 3 = emitter, 4 = collector"
+U6,LTV-814,DIP-4_W7.62mm,Lite-On LTV-814 or Everlight EL814 (pin-compatible; EL814 = LCSC C71046),BUY,fit,"AC-input single optocoupler (LTV-8x4 series): 1/2 = LED pair (either polarity), 3 = emitter, 4 = collector"
+U7,LTV-814,DIP-4_W7.62mm,Lite-On LTV-814 or Everlight EL814 (pin-compatible; EL814 = LCSC C71046),BUY,fit,"AC-input single optocoupler (LTV-8x4 series): 1/2 = LED pair (either polarity), 3 = emitter, 4 = collector"
+U8,LTV-814,DIP-4_W7.62mm,Lite-On LTV-814 or Everlight EL814 (pin-compatible; EL814 = LCSC C71046),BUY,fit,"AC-input single optocoupler (LTV-8x4 series): 1/2 = LED pair (either polarity), 3 = emitter, 4 = collector"
+U9,LTV-814,DIP-4_W7.62mm,Lite-On LTV-814 or Everlight EL814 (pin-compatible; EL814 = LCSC C71046),BUY,fit,"AC-input single optocoupler (LTV-8x4 series): 1/2 = LED pair (either polarity), 3 = emitter, 4 = collector"
+U10,LTV-814,DIP-4_W7.62mm,Lite-On LTV-814 or Everlight EL814 (pin-compatible; EL814 = LCSC C71046),BUY,fit,"AC-input single optocoupler (LTV-8x4 series): 1/2 = LED pair (either polarity), 3 = emitter, 4 = collector"
+U11,LTV-814,DIP-4_W7.62mm,Lite-On LTV-814 or Everlight EL814 (pin-compatible; EL814 = LCSC C71046),BUY,fit,"AC-input single optocoupler (LTV-8x4 series): 1/2 = LED pair (either polarity), 3 = emitter, 4 = collector"
+U12,LTV-814,DIP-4_W7.62mm,Lite-On LTV-814 or Everlight EL814 (pin-compatible; EL814 = LCSC C71046),BUY,fit,"AC-input single optocoupler (LTV-8x4 series): 1/2 = LED pair (either polarity), 3 = emitter, 4 = collector"
+U13,LTV-814,DIP-4_W7.62mm,Lite-On LTV-814 or Everlight EL814 (pin-compatible; EL814 = LCSC C71046),BUY,fit,"AC-input single optocoupler (LTV-8x4 series): 1/2 = LED pair (either polarity), 3 = emitter, 4 = collector"
+U14,LTV-814,DIP-4_W7.62mm,Lite-On LTV-814 or Everlight EL814 (pin-compatible; EL814 = LCSC C71046),BUY,fit,"AC-input single optocoupler (LTV-8x4 series): 1/2 = LED pair (either polarity), 3 = emitter, 4 = collector"
+U15,LTV-814,DIP-4_W7.62mm,Lite-On LTV-814 or Everlight EL814 (pin-compatible; EL814 = LCSC C71046),BUY,fit,"AC-input single optocoupler (LTV-8x4 series): 1/2 = LED pair (either polarity), 3 = emitter, 4 = collector"
+U16,LTV-814,DIP-4_W7.62mm,Lite-On LTV-814 or Everlight EL814 (pin-compatible; EL814 = LCSC C71046),BUY,fit,"AC-input single optocoupler (LTV-8x4 series): 1/2 = LED pair (either polarity), 3 = emitter, 4 = collector"
