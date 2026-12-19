@@ -134,10 +134,65 @@ CASES = [  # (name, lines, expected exit code: 0 pass, 1 fail)
     ("flood sequence gap, silent", good_log() + ["2000,TX,7F0,4,00000000", "2001,TX,7F0,4,00000005"], 1),
 ]
 
+# ---- GPS/IMU record lines (TCAN-51) ----
+V_HDR = "02015A19030702057856341240C3336990D00300E8030A64"
+V_GN = "095AFB7F070CC0C62D000778161C304808B7D2049600DC00F10350461900050049C33369F401"
+V_RAW = "34125A0500093D00640038FF00200500FAFF0700C409"
+V_MK = "01015A0002014D000000808D5B00"
+
+
+def rec(t, typ, hexs):
+    return f"{t},REC,{typ:03X},{len(hexs) // 2},{hexs}"
+
+
+def patch(hexs, at, val, n=1):
+    b = bytearray.fromhex(hexs)
+    b[at:at + n] = val.to_bytes(n, "little")
+    return b.hex().upper()
+
+
+def rl(extra, daily=False, header=True):
+    return ["t_ms,dir,id,dlc,data", "1,NOTE,,,start"] + (["1,NOTE,,,mode=daily per message rates"] if daily else []) + \
+        ([rec(10, 0, V_HDR)] if header else []) + extra
+
+
+def frames(seq, parts, t):
+    ids = {0: 0x510, 1: 0x511, 2: 0x512, 3: 0x513, 4: 0x514}
+    out = []
+    for i in parts:
+        d = ["00"] * 8
+        d[7 if i == 2 else 6] = f"{seq:02X}"
+        out.append(f"{t + i},RX,{ids[i]:03X},8,{''.join(d)}")
+    return out
+
+
+REC_CASES = [
+    ("rec: good log", rl([rec(20, 2, V_RAW), rec(21, 2, patch(V_RAW, 0, 4661, 2)), rec(22, 1, V_GN)]), 0),
+    ("rec: no header record first", rl([rec(20, 2, V_RAW)], header=False), 1),
+    ("rec: header of format 3", ["t_ms,dir,id,dlc,data", rec(10, 0, patch(V_HDR, 0, 3)), rec(20, 2, V_RAW)], 1),
+    ("rec: wrong payload length", rl([rec(20, 2, V_RAW[:-2])[:-2].replace(",21,", ",22,")]), 1),
+    ("rec: unknown type", rl([rec(20, 0x0E, V_RAW)]), 1),
+    ("rec: cut-short last record", rl([rec(20, 2, V_RAW), rec(21, 2, V_RAW)[:-7]]), 1),
+    ("rec: raw IMU sequence jump, silent", rl([rec(20, 2, V_RAW), rec(21, 2, patch(V_RAW, 0, 4663, 2))]), 1),
+    ("rec: raw IMU sequence jump, marker", rl([rec(20, 2, V_RAW), rec(21, 5, V_MK), rec(22, 2, patch(V_RAW, 0, 4663, 2))]), 0),
+    ("rec: raw IMU sequence jump, dropped note", rl([rec(20, 2, V_RAW), "21,NOTE,,,dropped=2", rec(22, 2, patch(V_RAW, 0, 4663, 2))]), 0),
+    ("rec: raw IMU sequence wraps 65535 -> 0", rl([rec(20, 2, patch(V_RAW, 0, 65535, 2)), rec(21, 2, patch(V_RAW, 0, 0, 2))]), 0),
+    ("rec: GNSS NavSeq jump, silent", rl([rec(20, 1, V_GN), rec(21, 1, patch(V_GN, 0, 12))]), 1),
+    ("rec: GNSS NavSeq wraps 255 -> 0", rl([rec(20, 1, patch(V_GN, 0, 255)), rec(21, 1, patch(V_GN, 0, 0))]), 0),
+    ("rec daily: raw IMU present", rl([rec(20, 2, V_RAW)], daily=True), 1),
+    ("rec daily: GNSS 500 ms apart", rl([rec(1000, 1, V_GN), rec(1500, 1, patch(V_GN, 0, 15))], daily=True), 1),
+    ("rec daily: GNSS 1000 ms apart", rl([rec(1000, 1, V_GN), rec(2000, 1, patch(V_GN, 0, 19))], daily=True), 0),
+    ("rec daily: sequence jumps are thinning, not loss", rl([rec(1000, 1, V_GN), rec(2000, 1, patch(V_GN, 0, 19))], daily=True), 0),
+    ("rec daily: whole CAN GNSS epochs", rl(frames(7, range(5), 1000) + frames(8, range(5), 2000), daily=True), 0),
+    ("rec daily: a GNSS epoch cut apart", rl(frames(7, range(5), 1000) + frames(8, (0, 1, 3, 4), 2000) + frames(9, range(5), 3000), daily=True), 1),
+    ("rec daily: the last epoch may be cut by the end of the file", rl(frames(7, range(5), 1000) + frames(8, (0, 1), 2000), daily=True), 0),
+]
+
 if __name__ == "__main__":
     bad = 0
+    CASES += [(n, l, e) for n, l, e in REC_CASES]
     for name, lines, expect in CASES:
-        rc = run(lines)
+        rc = run(lines, loopback=not name.startswith("rec"))
         ok = rc == expect
         bad += not ok
         print(f"{'ok   ' if ok else 'WRONG'} {name} (expected {'FAIL' if expect else 'PASS'})")
