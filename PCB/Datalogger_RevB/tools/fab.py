@@ -48,9 +48,15 @@ EXTRAS = [   # not board parts: what you need to connect and mount it (quantitie
     (4, "Molex KK 254 housing 22-01-3067 (6-pos)", "mates J2, J4, J5, J6", "sensor and lamp pigtails"),
     (30, "Molex KK crimp terminals 08-50-0114 (or the ones you already use)", "28 for the housings + spares", "all KK housings"),
     (13, "2.54 mm jumper shunts", "JP1 + JP2-JP13", "CAN termination and lamp HI/LO selection"),
-    (2, "Sullins 1x24 female headers 2.54 mm (as v1)", "Teensy sockets", "if not reusing the v1 ones"),
+    (2, "Sullins 1x24 female headers 2.54 mm (as v1)", "Teensy sockets", "confirm: not on invoices (Rev A buy list only); skip if you already hold them"),
     (4, "M3 standoffs + screws", "4 corner holes", "mounting in the enclosure"),
 ]
+
+
+SPARE = {"Microchip MCP2562FD-E/P": 1}        # extra pieces on top of one per reference
+
+
+VERIFIED = {"Microchip MCP2562FD-E/P": "Listing exists (digikey.com product 4842807, seen in a web search 2026-12-19); the -ND code was not read: search the MPN"}
 
 
 def boms():
@@ -69,7 +75,7 @@ def boms():
         w = csv.writer(f)
         w.writerow(["Qty", "What", "Value", "Used for", "Verified on DigiKey?"])
         for (mpn, value), refs in sorted(groups.items(), key=lambda kv: refkey(sorted(kv[1], key=refkey)[0])):
-            w.writerow([len(refs), mpn, value, ", ".join(sorted(refs, key=refkey)), "No: search the MPN (DigiKey blocks automated lookups)"])
+            w.writerow([len(refs) + SPARE.get(mpn, 0), mpn, value, ", ".join(sorted(refs, key=refkey)), VERIFIED.get(mpn, "No: search the MPN (DigiKey blocks automated lookups)")])
         for qty, what, value, used in EXTRAS:
             w.writerow([qty, what, value, used, "No: check against your existing stock first"])
     return len(ps), len(groups)

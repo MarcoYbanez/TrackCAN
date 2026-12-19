@@ -5,7 +5,7 @@ C3,10uF 50V,CP_Radial_D5.0mm_P2.00mm,10 uF 50 V radial 5 mm,have (your DigiKey o
 C4,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
 C5,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
 C6,1uF,C_Disc_D5.0mm_W2.5mm_P5.00mm,1uF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
-C7,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
+C7,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,"TCAN-36 audit B3: decouples the CAN transceiver supply (U3 pin 3), now on VREG5"
 C8,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
 C9,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
 C10,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
@@ -74,23 +74,23 @@ R23,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,
 R24,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,have (your DigiKey orders / v1 stock),fit,(2.2k + 470) / 4.7k: 5 V in -> 3.19 V at the ADC
 R25,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,have (your DigiKey orders / v1 stock),fit,(2.2k + 470) / 4.7k: 5 V in -> 3.19 V at the ADC
 R26,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 4.7k,have (your DigiKey orders / v1 stock),fit,(2.2k + 470) / 4.7k: 5 V in -> 3.19 V at the ADC
-R27,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
-R28,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
-R29,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
-R30,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
-R31,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
-R32,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
-R33,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
-R34,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
-R35,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
-R36,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
-R37,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
-R38,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-844 max 50 mA); 54 mW at 14.5 V"
+R27,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-814/EL814 IF max 50-60 mA); 54 mW at 14.5 V"
+R28,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-814/EL814 IF max 50-60 mA); 54 mW at 14.5 V"
+R29,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-814/EL814 IF max 50-60 mA); 54 mW at 14.5 V"
+R30,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-814/EL814 IF max 50-60 mA); 54 mW at 14.5 V"
+R31,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-814/EL814 IF max 50-60 mA); 54 mW at 14.5 V"
+R32,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-814/EL814 IF max 50-60 mA); 54 mW at 14.5 V"
+R33,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-814/EL814 IF max 50-60 mA); 54 mW at 14.5 V"
+R34,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-814/EL814 IF max 50-60 mA); 54 mW at 14.5 V"
+R35,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-814/EL814 IF max 50-60 mA); 54 mW at 14.5 V"
+R36,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-814/EL814 IF max 50-60 mA); 54 mW at 14.5 V"
+R37,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-814/EL814 IF max 50-60 mA); 54 mW at 14.5 V"
+R38,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-814/EL814 IF max 50-60 mA); 54 mW at 14.5 V"
 RN1,10k x6 bussed,R_Array_SIP7,Bourns 4607X-101-103LF,BUY,fit,pull-ups for OPT1-6: output reads LOW when the lamp is on
 RN2,10k x6 bussed,R_Array_SIP7,Bourns 4607X-101-103LF,BUY,fit,pull-ups for OPT7-12
 U1,Teensy_4.1,Teensy_4.1_Sockets_2x24_P2.54mm_W15.24mm,PJRC Teensy 4.1 + 2x Sullins 1x24 female headers,have (your DigiKey orders / v1 stock),fit,"lamp inputs OPT1-OPT11 = Teensy pins 2-12, OPT12 = pin 24 (all on the socket row next to the optocouplers)"
 U2,MCP3208-CI/P,DIP-16_W7.62mm,Microchip MCP3208-CI/P,have (your DigiKey orders / v1 stock),fit,Rev B: CH4-CH7 (pins 5-8) now AIN5-AIN8 instead of ground
-U3,MCP2562FD-E/P,DIP-8_W7.62mm,Microchip MCP2562FD-E/P,have (your DigiKey orders / v1 stock),fit,
+U3,MCP2562FD-E/P,DIP-8_W7.62mm,Microchip MCP2562FD-E/P,BUY,fit,"VDD (pin 3) on VREG5, the OKI output before D1 (audit B3: behind D1 it can fall to about 4.35 V, below the 4.5 V minimum). CAN has no power when only USB powers the board. Pins: 1 TXD, 2 VSS, 3 VDD, 4 RXD, 5 VIO, 6 CANL, 7 CANH, 8 STBY [verified DS20005284A p.4]"
 U4,OKI-78SR-5/1.5-W36-C,Converter_DCDC_Murata_OKI-78SR_Vertical,Murata OKI-78SR-5/1.5-W36-C,have (your DigiKey orders / v1 stock),fit,
 U5,LTV-814,DIP-4_W7.62mm,Lite-On LTV-814 or Everlight EL814 (pin-compatible; EL814 = LCSC C71046),BUY,fit,"AC-input single optocoupler (LTV-8x4 series): 1/2 = LED pair (either polarity), 3 = emitter, 4 = collector"
 U6,LTV-814,DIP-4_W7.62mm,Lite-On LTV-814 or Everlight EL814 (pin-compatible; EL814 = LCSC C71046),BUY,fit,"AC-input single optocoupler (LTV-8x4 series): 1/2 = LED pair (either polarity), 3 = emitter, 4 = collector"
