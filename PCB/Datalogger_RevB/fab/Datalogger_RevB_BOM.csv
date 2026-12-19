@@ -22,7 +22,7 @@ D4,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v
 D5,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,clamp: a sensor wire shorted to 12 V cannot push the ADC pin far above 3.3 V
 D6,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,clamp: a sensor wire shorted to 12 V cannot push the ADC pin far above 3.3 V
 D7,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,clamp: a sensor wire shorted to 12 V cannot push the ADC pin far above 3.3 V
-D8,PESD1CAN,SOT-23,Nexperia PESD1CAN,have (your DigiKey orders / v1 stock),fit,"NEW in Rev B: CAN ESD clamp (pin 1/2 lines, pin 3 common; Nexperia datasheet Rev. 04)"
+D8,PESD1CAN,SOT-23,"Nexperia PESD1CAN,215 (SOT-23)",JLC assembles (LCSC C15771),fit,"NEW in Rev B: CAN ESD clamp (pin 1/2 lines, pin 3 common). Only SMD part: placed by JLC assembly (LCSC C15771), owner decision 2026-12-19. Pinout not confirmed from a datasheet: diode-test the owned parts and check the rotation in JLC's preview"
 D9,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,clamp: a sensor wire shorted to 12 V cannot push the ADC pin far above 3.3 V
 D10,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,clamp: a sensor wire shorted to 12 V cannot push the ADC pin far above 3.3 V
 D11,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,clamp: a sensor wire shorted to 12 V cannot push the ADC pin far above 3.3 V

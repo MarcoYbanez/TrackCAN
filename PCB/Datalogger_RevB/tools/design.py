@@ -34,9 +34,9 @@ TP = "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 parts = []
 
 
-def add(ref, sym, value, fp, pins, sheet, mpn="", own="", dnp=False, note=""):
-    """own: 'have' (in the owner's DigiKey invoices / v1 stock), 'buy', or '' (nothing to buy)."""
-    parts.append(dict(ref=ref, sym=sym, value=value, fp=fp, pins=pins, sheet=sheet, mpn=mpn, own=own, dnp=dnp, note=note))
+def add(ref, sym, value, fp, pins, sheet, mpn="", own="", dnp=False, note="", lcsc=""):
+    """own: 'have' (in the owner's DigiKey invoices / v1 stock), 'buy', 'jlc' (SMD placed by JLC assembly, needs lcsc) or '' (nothing to buy)."""
+    parts.append(dict(ref=ref, sym=sym, value=value, fp=fp, pins=pins, sheet=sheet, mpn=mpn, own=own, dnp=dnp, note=note, lcsc=lcsc))
 
 
 def R(ref, value, a, b, sheet, note="", own="have", mpn=None):
@@ -105,8 +105,9 @@ C("C8", "100nF", "+3V3", "GND", S)
 add("JP1", "Connector_Generic:Conn_01x02", "CAN_TERM", HDR2, {"1": "CANH", "2": "CAN_TERM"}, S, "2.54 mm 1x2 header + shunt", "have",
     note="fit the shunt only if this node is at an end of the bus")
 R("R14", "120", "CAN_TERM", "CANL", S)
-add("D8", "trackcan:PESD1CAN", "PESD1CAN", SOT23, {"1": "CANH", "2": "CANL", "3": "GND"}, S, "Nexperia PESD1CAN", "have",
-    note="NEW in Rev B: CAN ESD clamp (pin 1/2 lines, pin 3 common; Nexperia datasheet Rev. 04)")
+add("D8", "trackcan:PESD1CAN", "PESD1CAN", SOT23, {"1": "CANH", "2": "CANL", "3": "GND"}, S, "Nexperia PESD1CAN,215 (SOT-23)", "jlc",
+    note="NEW in Rev B: CAN ESD clamp (pin 1/2 lines, pin 3 common). Only SMD part: placed by JLC assembly (LCSC C15771), owner decision 2026-12-19. "
+         "Pinout not confirmed from a datasheet: diode-test the owned parts and check the rotation in JLC's preview", lcsc="C15771")
 add("J3", "Connector_Generic:Conn_01x03", "CONSOLE", HDR3, {"1": "GND", "2": "CON_RX", "3": "CON_TX"}, S, "2.54 mm 1x3 header", "have",
     note="LPUART6 115200 baud, 3.3 V logic only")
 

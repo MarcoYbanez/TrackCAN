@@ -1,7 +1,8 @@
 """Manufacturing and hand-build outputs. Run from PCB/Datalogger_RevB after a clean DRC:  python3 tools/fab.py
 
-  fab/Datalogger_RevB_gerbers.zip   2-layer Gerbers + Excellon drill (bare board, JLCPCB "PCB only": no assembly, no BOM/CPL)
+  fab/Datalogger_RevB_gerbers.zip   2-layer Gerbers + Excellon drill (JLCPCB PCB + assembly of D8 only)
   fab/Datalogger_RevB_BOM.csv       every part: reference, value, footprint, MPN, owned/buy, DNP, note (for the hand build)
+  fab/Datalogger_RevB_JLC_BOM.csv / _JLC_CPL.csv   JLC assembly files for D8 only (LCSC C15771)
   fab/to_buy.csv                    only what still has to be bought, grouped, with quantities
 """
 import csv
@@ -65,7 +66,7 @@ def boms():
         w = csv.writer(f)
         w.writerow(["Ref", "Value", "Footprint", "MPN / what to buy", "Owned?", "Fitted?", "Note"])
         for p in sorted(ps, key=lambda p: refkey(p["ref"])):
-            w.writerow([p["ref"], p["value"], p["fp"].split(":")[1], p["mpn"], {"have": "have (your DigiKey orders / v1 stock)", "buy": "BUY", "": "-"}[p["own"]],
+            w.writerow([p["ref"], p["value"], p["fp"].split(":")[1], p["mpn"], {"have": "have (your DigiKey orders / v1 stock)", "buy": "BUY", "jlc": "JLC assembles (LCSC C15771)", "": "-"}[p["own"]],
                         "DNP (footprint only)" if p["dnp"] else "fit", p["note"]])
     groups = {}
     for p in ps:
@@ -78,7 +79,28 @@ def boms():
             w.writerow([len(refs) + SPARE.get(mpn, 0), mpn, value, ", ".join(sorted(refs, key=refkey)), VERIFIED.get(mpn, "No: search the MPN (DigiKey blocks automated lookups)")])
         for qty, what, value, used in EXTRAS:
             w.writerow([qty, what, value, used, "No: check against your existing stock first"])
+    jlc_files()
     return len(ps), len(groups)
+
+
+def jlc_files():
+    """JLCPCB assembly files for the SMD parts only (D8). BOM: Comment, Designator, Footprint, LCSC. CPL from kicad-cli, JLC columns (as Dash_Shield)."""
+    smd = [p for p in design.parts if p["own"] == "jlc"]
+    with open(os.path.join(FAB, "Datalogger_RevB_JLC_BOM.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
+        for p in smd:
+            w.writerow([p["mpn"], p["ref"], p["fp"].split(":")[1], p["lcsc"]])
+    tmp = os.path.join(FAB, "_pos.csv")
+    run("pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "front", "--smd-only", "-o", tmp, "Datalogger_RevB.kicad_pcb")
+    rows = list(csv.DictReader(open(tmp)))
+    os.remove(tmp)
+    assert [r["Ref"] for r in rows] == [p["ref"] for p in smd], "SMD parts on the board differ from design.py"
+    with open(os.path.join(FAB, "Datalogger_RevB_JLC_CPL.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
+        for r in rows:
+            w.writerow([r["Ref"], r["PosX"] + "mm", r["PosY"] + "mm", "Top", r["Rot"]])
 
 
 if __name__ == "__main__":
