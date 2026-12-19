@@ -1,0 +1,2 @@
+# Vendor datasheets saved here are LOCAL ONLY (owner decision 2026-12-17: the repo is public and vendors do not grant redistribution). Re-download from the vendor site; SHA-256 below.
+  1n5221b-1n52xxb-zeners 2n3904-d-rev3 aavid-576802b00000g-to220-clip-heatsink cfm-60bg68 lm2940-snvs769j molex-22112042-product-page molex-sd-6373-001-kk254-friction-lock schurter-fst-5x20 stm32h745-ds12923-rev3 vishay-ntcle100e3.pdf
