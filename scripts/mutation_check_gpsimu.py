@@ -85,6 +85,12 @@ MUTATIONS = [
     ("rezero: stored record CRC not checked", C, "if (stored && ic_crc_ok(stored) &&", "if (stored &&"),
     ("rezero: commit does not reseal", C, "ic_seal(work);\n    return rz->q;", "return rz->q;"),
 
+    ("ST FIFO: tag taken from the wrong bits", H, "uint8_t tag = (uint8_t)(w[0] >> 3);", "uint8_t tag = (uint8_t)(w[0] >> 2);"),
+    ("ST FIFO: timestamp not unwrapped", H, "s->ts_ext += (uint32_t)(raw - s->last_raw);", "s->ts_ext = raw;"),
+    ("ST FIFO: missing-word count rounds down", H, "(uint32_t)((extra + period / 2u) / period)", "(uint32_t)(extra / period)"),
+    ("ST FIFO: sample counter not restarted at a timestamp word", H, "        s->n_xl = 0;\n        s->n_g = 0;\n        s->timestamps++;", "        s->n_g = 0;\n        s->timestamps++;"),
+    ("ST FIFO: group delay added instead of subtracted", H, "+ s->cfg.sample_offset_mticks - s->cfg.group_delay_mticks;", "+ s->cfg.sample_offset_mticks + s->cfg.group_delay_mticks;"),
+    ("ST FIFO: INTERNAL_FREQ_FINE sign reversed", H, "10000 + 15 * (int)freq_fine", "10000 - 15 * (int)freq_fine"),
     ("DBC: Roll is big-endian", "can/trackcan.dbc", "SG_ Roll : 0|16@1-", "SG_ Roll : 7|16@0-"),
     ("DBC: Lat scale 1e-6 instead of 1e-7", "can/trackcan.dbc", "SG_ Lat : 0|32@1- (0.0000001,0)", "SG_ Lat : 0|32@1- (0.000001,0)"),
 ]
