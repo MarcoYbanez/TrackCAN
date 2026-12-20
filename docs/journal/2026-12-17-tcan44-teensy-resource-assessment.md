@@ -1,5 +1,7 @@
 # 2026-12-17 TCAN-44: Teensy 4.1 resource and pin assessment for the GNSS and IMU modules
 
+> **Revision 2 (2026-12-19): the IMU is now the SparkFun 6DoF ISM330DHCX breakout (SEN-19764; ST ISM330DHCX), approved by the owner because the EV_ICM-42688-P has no stock.** All IMU content below was redone for this board. The first revision's ICM-42688-P / EV-board analysis (CN1 socket, 5 V supply, JP1/JP2 hazard, INT1 pull-up) is withdrawn. The replacement was researched in `imu_selection.md` (scratchpad report); every board fact here was re-read from the SparkFun Eagle `.sch`/`.brd` and the ST datasheet DS13012 Rev 7. Those vendor files are kept local-only (scratchpad, not committed). SparkFun Eagle zip SHA-256 `4bdadd36...2cd2bff`; schematic PDF `210f1514...3af9e571e9b`; DS13012 `4ebd3046...de8fa`.
+
 Epic TCAN-39, brief sections 3 and 4 (GPSIMU-01 and 02). Built on the unmerged TCAN-43 reference library (PR #30): every file under
 `assets/documentation/` is cited by its name there; the i.MX RT1062 reference manual (RM) is the LOCAL-ONLY copy indexed in
 `docs/hardware/reference-index.md` (`assets/documentation/local/pjrc-imxrt1060-reference-manual-rev3-annotated.pdf`, SHA-256
@@ -28,17 +30,22 @@ elsewhere; this note only says which pins and timer it would need.
    time of arrival (4.2). GPT2 has two 32-bit capture channels on two free Teensy pins (15 and 40). Zephyr has no capture API for
    it, so small custom register code is needed. A GPIO interrupt plus a counter read is the fallback and still meets
    "sub-millisecond" on paper (4.2). [verified/derived]
-4. **IMU bus: share LPSPI3 with the MCP3208 (SPI mode 0 for both, separate chip select).** The only other LPSPI whose pins reach
-   the socket (LPSPI4, pins 10-13) is taken by Rev B's lamp inputs. Bus load is about 1.6 % (IMU at 1 kHz) plus 1.9 % (ADC at
-   8 channels x 100 Hz); the worst wait one device imposes on the other is one 24 us ADC conversion (4.3). [derived]
-5. **Power: take both modules from the +5 V rail, not from the Teensy 3V3 pin.** The 3V3 net is also the MCP3208's VREF
-   [verified: `design.py` U2 pins 15 and 16 = +3V3], so GNSS current steps would modulate the ADC reference. PJRC gives the pin 250 mA
-   [verified]. Modules are never on 12 V.
-6. **Three hazards need an owner action before first power-up:** the IMU board's JP1/JP2 jumpers (wrong position can overstress
-   the chip, 6.2), the GPS board's 3V3 pin (must not be tied to a second 3.3 V source), and the IMU's default open-drain INT output
-   (needs a pull-up or a register change, 5.2).
-7. **Blockers:** IMU board outline does not exist in any document (owner must measure); Rev B pre-order audit is not done; the
-   firmware scaffold in `DataLogger_Node` uses two Rev B lamp pins (7 and 6) and must be cleaned before it runs on Rev B.
+4. **IMU bus: share LPSPI3 with the MCP3208 (SPI mode 3 for both, separate chip select).** The only other LPSPI whose pins reach
+   the socket (LPSPI4, pins 10-13) is taken by Rev B's lamp inputs. ISM330DHCX FIFO words are 7 bytes (tag + 6): at 1 kHz with
+   accel + gyro that is 14 kB/s (1.5 % of the bus at 8 MHz in 8-sample bursts) and a 219 ms FIFO; at 6.667 kHz it is 93 kB/s and a 33 ms FIFO
+   (section 4.3). ADC adds 1.9 %. [derived]
+5. **Power (CORRECTED for this board): the SparkFun ISM330DHCX board is 3.3 V ONLY with no regulator and must NOT be powered from +5 V.**
+   Its supply is Vdd 1.71 to 3.6 V and the absolute maximum is 4.8 V (DS13012 p.13 and p.16 [verified]); the board ties its 3V3 pad straight
+   to the chip, with no regulator and no level shifter on any signal [verified: Eagle `.sch` net list]. The IMU draws about 1.2 mA (1.5 mA max)
+   plus about 1.4 mA for the power LED, so **power it from the Teensy 3V3 pin** (about 3 mA of the 250 mA PJRC limit [verified: pinout card]),
+   through a small through-hole RC filter (22 ohm + 10 uF at the header) so that IMU edge currents do not reach the MCP3208 VREF on the same net.
+   A separate regulator is not needed (section 6.1). The GPS-17285 stays on the +5 V rail through its 5V pin (its own LDO) so that GNSS current
+   steps stay off the ADC reference. Modules are never on 12 V.
+6. **Hazards before first power-up:** the SparkFun board must be configured for SPI by hand (open the ADDR/SA0 jumper, preferably cut the I2C pull-up
+   jumper; 6.2), never see 5 V, and its header silkscreen disagrees with its own copper net list on the CS and SDO pads: **meter the pads before wiring** (6.2).
+   The GPS-17285's 3V3 pin must not be tied to a second 3.3 V source.
+7. **Blockers:** Rev B pre-order audit is not done; the firmware scaffold in `DataLogger_Node` uses two Rev B lamp pins (7 and 6) and must be cleaned
+   before it runs on Rev B. (The earlier blocker "IMU board outline missing" is gone: the SparkFun Eagle board gives the outline.)
 
 ### 1.1 Proposed pin map (Teensy pin to function to module pin)
 
@@ -54,16 +61,17 @@ pinout card (`pjrc-teensy41-pinout-card-front-rev4.pdf`), which differ from Zeph
 | **20** | AD_B1_10 | `lpuart8` tx, `pinmux_lpuart8` | TX5 | Teensy to GNSS (UART TX) | GPS-17285 J1 pin 5 RXI/SDI | yes |
 | **40** | AD_B1_04 | `iomuxc_gpio_ad_b1_04_gpt2_capture2` (no board group: custom pinctrl) | A16 | GNSS PPS, hardware capture | GPS-17285 JP15 pin 4 PPS | yes |
 | **22** | AD_B1_08 | GPIO1_24 (the board's FlexCAN1 TX pin; overlay disables flexcan1) | A8 / CTX1 | GNSS reset, optional, drive low only | GPS-17285 JP15 pin 3 !RESET | yes |
-| **27** | AD_B1_15 | `lpspi3` sck, `pinmux_lpspi3` | SCK1 | IMU SCLK (shared with MCP3208) | EV_ICM-42688-P CN1 pin 16 | already used (MCP3208) |
-| **26** | AD_B1_14 | `lpspi3` sdo, `pinmux_lpspi3` | MOSI1 | IMU SDI (shared) | CN1 pin 18 | already used |
-| **39** | AD_B1_13 | `lpspi3` sdi, `pinmux_lpspi3` | MISO1 | IMU SDO (shared) | CN1 pin 20 | already used |
-| **37** | B1_03 | GPIO2_19, a `cs-gpios` entry (index 1) | CS | IMU chip select | CN1 pin 4 AP_CS | yes |
-| **15** | AD_B1_03 | `iomuxc_gpio_ad_b1_03_gpt2_capture1` (custom pinctrl) | A1 / RX3 | IMU INT1 (data ready), hardware capture | CN1 pin 3 INT1 | yes |
-| not connected | | | | IMU INT2/FSYNC | CN1 pins 5 and 6 | leave open (the owner's rule: PPS goes only to the DataLogger; FSYNC from PPS is not wanted) |
+| **27** | AD_B1_15 | `lpspi3` sck, `pinmux_lpspi3` | SCK1 | IMU SCL/SPC (shared with MCP3208) | SparkFun ISM330DHCX JP1 pin 3 `SCL` | already used (MCP3208) |
+| **26** | AD_B1_14 | `lpspi3` sdo, `pinmux_lpspi3` | MOSI1 | IMU SDA/SDI (shared) | JP1 pin 4 `SDA/PICO` | already used |
+| **39** | AD_B1_13 | `lpspi3` sdi, `pinmux_lpspi3` | MISO1 | IMU SDO/SA0 (shared) | JP1 pin 1 `POCI/SA0` | already used |
+| **37** | B1_03 | GPIO2_19, a `cs-gpios` entry (index 1) | CS | IMU chip select | JP1 pin 2 `!CS!` (copper; silkscreen may say otherwise, 6.2) | yes |
+| **15** | AD_B1_03 | `iomuxc_gpio_ad_b1_03_gpt2_capture1` (custom pinctrl) | A1 / RX3 | IMU INT1 (data ready), hardware capture | JP3 pin 2 `INT1` | yes |
+| not connected | | | | IMU INT2 | JP3 pin 1 `INT2` | leave open |
+| not connected | | | | IMU aux: OCS, SCX, SDX, SDO_AUX | JP3 pins 3, 4, 5, 6 | **leave open**: SCX and SDX are tied to GND by default jumpers |
 | not connected | | | | GPS SAFEBOOT, INT (EXTINT), SDA/SCL, CS/SCK | JP15 pins 2 and 1, J1 pins 4 and 7, J5 | leave open; keep the SPI solder jumper open |
 | power | | | | GNSS supply | GPS-17285 J1 pin 2 "5V" from the +5V net; J1 pin 3 "3V3" **left open** | |
-| power | | | | IMU supply | CN1 pin 19 VIN from the +5V net (see 6.1) | |
-| ground | | | | both | GPS J1 pin 1 (and J5 pin 1); CN1 pins 11 and 13 | |
+| power | | | | IMU supply | JP1 pin 5 `3.3V` from the Teensy 3V3 (+3V3 net) through the 22 ohm + 10 uF filter (see 6.1). **Never +5 V** | |
+| ground | | | | both | GPS J1 pin 1 (and J5 pin 1); IMU JP1 pin 6 `GND` | |
 
 Rev B pins already used (so excluded): 0/1 console (LPUART6), 2-12 and 24 lamp inputs OPT1-12, 26/27/38/39 MCP3208 on
 LPSPI3, 30/31 CAN (FlexCAN3), 13 is unconnected on Rev B (socket pad 14) and drives the Teensy's on-board LED, which the SD logger uses [verified, section 2]. **Free on the Rev B
@@ -80,31 +88,40 @@ socket:** 14-23, 25, 28, 29, 32-37, 40, 41.
 1. Add the GNSS header(s): GPS-17285 has two unconnected-by-default pad rows 34.29 mm apart [verified: Eagle `.brd`, section 7]; the
    signals above need J1 pins 1, 2, 5, 6 (top row) and JP15 pins 3, 4 (bottom row) plus a ground. A 1x7 and a 1x4 female header, or a
    short flex/wire, is the owner's mechanical choice.
-2. Add a 2x10 (20 pin) female socket for the IMU board's right-angle male CN1, or the signals pins 3, 4, 11, 13, 16, 18, 19, 20.
-3. Add a 10 k pull-up from IMU INT1 to +3V3 (or accept configuring INT1 push-pull, 5.2).
+2. **IMU connection: two 1x6 female 2.54 mm through-hole headers, one for each pad row of the SparkFun board (recommended), 22.86 mm apart,
+   rows aligned (pin columns line up at the same x), with four #4 (or M3 loosely) standoffs on the 20.32 mm square hole pattern (the Eagle standoff package is described as for a #4 screw, 3.048 mm hole).** Reasons: the pads are
+   at 2.54 mm pitch on two opposite edges, so the two sockets plus four standoffs make a rigid, repeatable, vertical-axis-defined mounting (the brief
+   wants rigid IMU mounting), no loose wires, and the board plugs in without soldering to it (the owner solders only headers onto the module's
+   bare pads, which are through-hole). A single 1x7 with jumper wires would need seven wires between two edges of the module, gives no rigid
+   mounting and no repeatable axis orientation, and is rejected. Only 7 of the 12 pads are connected on the carrier (JP1 pins 1 to 6, JP3 pin 2); keep the
+   other JP3 socket positions unconnected (pins 4 and 5 are tied to GND on the module by the SCX/SDX jumpers, [derived] from the `NC_TRACE` jumper packages: closed by default). Pad geometry in 7.
+3. ~~INT1 pull-up~~ **removed**: the ISM330DHCX INT outputs are push-pull, active high by default (CTRL3_C PP_OD = 0, H_LACTIVE = 0; DS13012 p.51 [verified]). Moreover the
+   datasheet says a pull-up on INT1 "must be avoided" during power-on (p.37 [verified]), so **do not add one**; leave INT1 either unconnected or with a pull-down at power-on.
 4. Add test points for PPS (pin 40), IMU INT1 (pin 15), the two module supply pins, and the two debug pins 32/33.
 5. Update the 3V3 and 5 V current figures in `reports/audit.txt` (it only counts the Teensy, ADC, CAN chip and 12 lamp LEDs).
-6. Optional: footprint for series resistors (100-330 ohm) on the IMU signal branches, to limit current if the jumper hazard in 6.2 is hit.
+6. IMU supply filter: footprint for a 22 ohm series resistor and a 10 uF capacitor (through-hole) between the +3V3 net and JP1 pin 5 (6.1). Optional: through-hole footprint
+   for 100 ohm series resistors on SCL/SDA/CS if the bench shows ringing on the shared bus.
 
 ---
 
 ## 2. Blockers and owner questions
 
 **Blockers (nothing downstream can be finished without these):**
-- B1. **IMU board outline is MISSING from every document** (TCAN-43 index: AN-000488 has an unscaled picture only). Owner must measure outline,
-  holes H1-H4 and CN1 position and height with calipers, or ask TDK sales. The header is right-angle (my inference: the board stands edge-on in
-  a straight socket; unconfirmed).
+- B1. (Closed by the board change.) The SparkFun ISM330DHCX board outline and holes are in its Eagle `.brd`: 25.4 x 25.4 mm, four 3.048 mm holes at (2.54, 2.54),
+  (22.86, 2.54), (2.54, 22.86), (22.86, 22.86) = a 20.32 mm square. Component heights and underside clearance are not in the files; measure the physical board.
 - B2. **Rev B pre-order audit not done** and the Rev B files are uncommitted. This map is valid only against the Rev B pin table read here.
 - B3. **Firmware scaffold conflicts with Rev B** (section 3, item F): `boards/teensy41.overlay` and `src/main.c` use Teensy pin 7 as an
   output and pin 6 as an input; those are Rev B lamp inputs OPT6 and OPT5.
 
 **Owner questions:**
 - Q1. Is the GNSS target 10 Hz or up to 25 Hz? (Changes the UART choice only slightly: 460800 baud covers both.)
-- Q2. Power from +5 V (my recommendation) or the Teensy 3V3 pin? If 3V3, the GPS-17285 would be fed on its 3V3 pin and the IMU board's
-  3.0 V LDO headroom is unknown (6.1).
-- Q3. What are the IMU board's JP1 and JP2 positions as shipped? Verify with a meter before power; both must be on pins 1-2 (VDD = 3.0 V,
-  VDDIO = VDD) (6.2).
-- Q4. Is a Rev B change for the lamp pins acceptable if a separate IMU bus is wanted? (Not recommended: sharing LPSPI3 works, 4.3.)
+- Q2. **IMU supply (corrected).** I recommend the Teensy 3V3 pin through a 22 ohm + 10 uF filter (IMU about 3 mA, 6.1) and the GPS-17285 on +5 V through its 5V pin. Alternative: a small
+  through-hole 3.3 V regulator on the carrier for the IMU only (more parts, no real benefit at 3 mA). Please confirm.
+- Q3. Cut or keep the SparkFun jumpers? SPI needs the ADDR (SA0) jumper OPEN. I recommend also cutting the I2C pull-up jumper (I2C_PU, two knife cuts, removable with a solder blob) and, if you want
+  2.5 mA back, the power-LED jumper. Needs your OK because it modifies the board; and metering the JP1 pads against the silkscreen before wiring (6.2).
+- Q9. Firmware: the shared bus moves to SPI mode 3 for both devices (ADC is mode 0 today) and the ST `DEVICE_CONF`/`I2C_disable` setup is mandatory. OK to plan that change (not made here)?
+- Q10. Zephyr has an in-tree ISM330DHCX driver without FIFO use [doc: selection report]; a custom FIFO reader on ST's register library is needed. Accept?
+- Q4. Is a Rev B change for the lamp pins acceptable if a separate IMU bus is wanted? (Not recommended: sharing LPSPI3 works, 4.3. The bench test of the ST I2C-disable setting decides.)
 - Q5. Should GNSS RESET (pin 22) be wired, or left out to save a pin and a header position?
 - Q6. Which silicon revision is the Teensy (before or after July 2021; the TCAN-43 index row for the pinout card says MIMXRT1062DVJ6B after July 2021 [doc: index]; the Zephyr board doc says DVJ6A [verified: `boards-pjrc-teensy4-doc-index.rst`])? It
   selects errata rev A or B (`nxp-imxrt1060-errata-rev-A-rev13.pdf` / `-rev-B-rev11.pdf`).
@@ -216,8 +233,14 @@ GPT1 is the Zephyr hardware-timer node (`gpt_hw_timer`, disabled by default; the
 
 Verdict: the GPIO fallback is enough for the brief's "sub-millisecond" cross-node target (even 100 us is 10 % of 1 ms) [derived], but hardware capture removes the dependence on every other ISR in the system and costs a few dozen lines of custom code. Moreover GPT2 gives the **IMU data-ready edge on the same counter**, which is where it matters: with INT1 pulses at 1 kHz, 50 us of interrupt jitter is 5 % of a sample period.
 
-**Why capture the IMU INT1 too:** the IMU's own sample clock is not accurate. The datasheet states ODR uncertainty "as high as +-8 % in RCOSC mode and +-1 % in PLL mode" without an external clock (ICM-42688-P DS-000347 v1.7, section 12.5, PDF p.24: "from +-80,000 ppm ... to +-50 ppm in RCOSC mode, or from +-10,000 ppm ..." with CLKIN). **Rebuilding FIFO sample times from the nominal ODR is therefore up to 1 % wrong** [verified]; the FIFO packet carries a 16-bit timestamp (1 us or 16 us resolution, DS-000347 TMST_CONFIG register PDF p.62, resolution bit p.81) that is also in the IMU's own clock domain. Capturing INT1 on the host counter ties the IMU clock to the PPS-disciplined host clock. [derived]
-INT1 can carry data-ready (`UI_DRDY_INT1_EN`) or FIFO-threshold (`FIFO_THS_INT1_EN`), both in INT_SOURCE0 (DS-000347 section 14.51, PDF p.85) [verified]; one pin means one choice at a time. With data-ready at 1 kHz, the GPT2 capture ISR runs 1,000 times per second storing `ICR1` (cost: one short ISR per sample, order of 1 us each = about 0.1 % CPU [unverified estimate]); with FIFO-threshold only every 4 to 8 ms, with a linear fit of the IMU timestamps to the captured edges. Start with data-ready; decide after the benchmark.
+**Why capture the IMU INT1 too:** the IMU's sample clock is its own. For the ISM330DHCX the datasheet gives the ODR as `ODR_Actual = (6667 + 0.0015 x INTERNAL_FREQ_FINE x 6667) / ODR_Coeff` and the timestamp
+resolution as `TS_Res = 1 / (40000 + 0.0015 x INTERNAL_FREQ_FINE x 40000)` (nominal 25 us), where INTERNAL_FREQ_FINE (register 63h) is a per-chip factory trim readable over SPI (DS13012 p.79 and p.71 [verified]).
+The datasheet does not state an ODR tolerance figure in the text I read (MISSING), so the usable accuracy of a trimmed ODR is [unverified]; it must be measured on the bench against the PPS. Timestamp words
+in the FIFO are batched at decimation 1, 8 or 32 (p.45) and are 32-bit with 25 us LSB, so they wrap after 2^32 x 25 us = 107,374 s = 29.8 h [derived]; samples between timestamp words have no individual stamp, so their time is
+counted from the ODR. Capturing INT1 on the host counter ties the IMU clock to the PPS-disciplined host clock and replaces this guesswork. [derived]
+INT1 can carry data-ready or the FIFO-threshold flag (INT1_CTRL 0Dh, `INT1_FIFO_TH`; DS13012 p.32 [verified]); one pin means one choice at a time. **Default data-ready is latched** (stays high until the output registers are read) and must be set
+pulsed with `dataready_pulsed` = 1 (COUNTER_BDR_REG1, pulses 75 us long, DS13012 p.46 [verified]); otherwise a FIFO-only reader never produces an edge to capture. 75 us fits inside the 150 us period at 6.667 kHz. With data-ready at 1 kHz, the GPT2 capture ISR
+runs 1,000 times per second storing `ICR1` (one short ISR per sample, order of 1 us = about 0.1 % CPU [unverified estimate]; 6,667 per second at the top ODR, about 0.7 %); with FIFO-threshold only every few ms, with a linear fit of the counted samples to the captured edges. Start with data-ready; decide after the benchmark.
 
 ### 4.3 IMU bus: share LPSPI3 or use another LPSPI
 
@@ -232,27 +255,31 @@ INT1 can carry data-ready (`UI_DRDY_INT1_EN`) or FIFO-threshold (`FIFO_THS_INT1_
 
 [verified: `teensy4-pinctrl.dtsi`; `design.py` OPT_PINS; the lpspi instances in `nxp_rt10xx.dtsi` at lines 496-540. The mapping of LPSPI2 to any Teensy pin is MISSING from the references read.] A separate IMU bus therefore needs Rev B to move three lamp inputs. **Recommendation: share LPSPI3.**
 
-**Compatibility.**
-- Modes: ICM-42688-P SPI mode 0 and mode 3 (`SPI_MODE` bit, default 0 = "Mode 0 and Mode 3", DS-000347 PDF p.64); MCP3208 modes 0,0 and 1,1 (`microchip-mcp3204-3208-DS21298E.pdf` p.1). The firmware uses mode 0 for the ADC; the IMU uses mode 0 too. Same mode means no SCK polarity change between devices. [verified]
-- Clock: IMU up to 24 MHz (DS-000347 Table 6, p.16; "fSPC 24 MHz"); MCP3208 fCLK 2 MHz at 5 V and **1.0 MHz at 2.7 V, nothing stated for 3.3 V** (DS21298E p.3); keep the existing 1 MHz. Zephyr sets a per-device clock in each `spi_dt_spec`, so the two run at their own rates on one bus. The LPSPI input clock in this tree is "USB1 PFD0, divider 1" (`soc.c`); the resulting rate is [unverified]. Start the IMU at 8 MHz and raise it only after a scope check on the real board (shared MISO/SCK trace length unknown).
-- Chip-select isolation: separate GPIO chip selects (`cs-gpios` list, one per device). Shared MISO is safe only if each device releases it fast: MCP3208 "CS rise to output disable" tDIS 100 ns max (DS21298E p.3); IMU SDO output disable 28 ns max (DS-000347 Table 6, p.16). Keep at least 100 ns between one CS rising and the next falling (the overlay already uses 100 ns CS setup/hold delays for the ADC). [verified/derived]
-- **Shared-bus isolation on the IMU (bus-sharing hazard).** While the MCP3208 is selected, the IMU sees SCLK and MOSI toggle with its own CS high. On the ICM-42688-P those two pins are the same pads as the I2C/I3C SCL and SDA (CN1 pins 16 and 18; datasheet pin table p.14-15 [doc: lines 898-902]); the device always starts in SPI mode ("Upon bootup the device comes up in SPI mode", section 12.3, PDF p.58) and the datasheet gives an I2C/I3C-versus-SPI driver table there (SPI driver settings: `I3C_EN` = 1, `SPI_SLEW_RATE` = 5, `I3C_BUS_MODE` = 0, `DRIVE_CONFIG` register). **The datasheet does not mention bus sharing or say what the device does with clock edges while CS is high: that is MISSING.** It does provide a switch: `INTF_CONFIG0` bits 1:0 `UI_SIFS_CFG` = `10` disable SPI, **`11` disable I2C** (section 14.34, PDF p.75) [verified]. Firmware requirement (derived, the conservative reading): after reset and the WHO_AM_I check, write `UI_SIFS_CFG` = `11` so that the I2C/I3C decoder is off for the rest of the run, and confirm on the bench that ADC traffic never corrupts an IMU FIFO read (count FIFO_LOST_PKT_CNT and compare packet headers). If that shows any corruption the fallback is a separate IMU bus (Q4).
+**Compatibility (ISM330DHCX, SparkFun board).**
+- Modes: the ST datasheet specifies the SPI timing "in mode 3" (Table 5, p.14) with data driven on the falling edge of SPC and captured on the rising edge (p.21) [verified]; support for mode 0 is not stated in the text I read [unverified]. The MCP3208 supports modes 0,0 and 1,1 (`microchip-mcp3204-3208-DS21298E.pdf` p.1) [verified]. **Use SPI mode 3 (CPOL = 1, CPHA = 1) for both devices** on the shared bus. This is a firmware change: `main.c` currently builds the ADC spec without CPOL/CPHA (mode 0, 3.1 above); the IMU and ADC then have the same idle level of SCK so Zephyr's per-device reconfiguration does not toggle SCK between transactions. [derived]
+- Clock: ISM330DHCX SPC up to 10 MHz (Table 5, p.14); MCP3208 fCLK 2 MHz at 5 V and **1.0 MHz at 2.7 V, nothing stated for 3.3 V** (DS21298E p.3); keep the existing 1 MHz. Zephyr sets a per-device clock in each `spi_dt_spec`. The LPSPI input clock in this tree is "USB1 PFD0, divider 1" (`soc.c`); the resulting rate is [unverified]. **The SparkFun board has no level shifters or any other component in the signal paths** (the Eagle net list has SCL, SDA, CS and SDO going from the chip to the JP1 pads, plus pull-up resistors only) [verified], so there is no RC edge slowing; a 1 to 2 MHz first start is only a bench-bring-up choice, then raise toward 8 MHz after a scope check of the shared lines (trace length on Rev B unknown) [derived].
+- Chip-select isolation: separate GPIO chip selects (`cs-gpios` list, one per device); the board pulls CS up with 10 k to 3V3 (R3) so an unconnected CS reads as deselected [verified]. Shared MISO is safe only if each device releases it fast: MCP3208 "CS rise to output disable" tDIS 100 ns max (DS21298E p.3); the ST SDO release time was not extracted: **MISSING** (the ST SPI timing table gives CS setup 5 ns and hold 20 ns, p.14). Keep at least 100 ns between one CS rising and the next falling (the overlay already uses 100 ns CS setup/hold delays for the ADC). [verified/derived]
+- **Board loads on the shared lines (SparkFun-specific):** R1/R2 2.2 k pull-ups to 3V3 sit on SCL and SDA through the I2C_PU jumper, i.e. on the shared **SCK and MOSI** lines; **if the ADDR jumper is left closed, R5 10 k also pulls SDO/SA0 (the shared MISO) to 3V3** [verified: Eagle `.sch` nets]. 2.2 k on SCK costs a push-pull driver (3.3 V / 2.2 k) = 1.5 mA while low, and slows nothing, but it adds load and a DC level the MCP3208 shares. Cut the I2C_PU jumper and open the ADDR jumper (SA0 open is the SPI setting per the board schematic; the SparkFun schematic's ADDR table reads VDD = 0x6B, GND = 0x6A, OPEN = SPI [verified: schematic PDF/PNG]. On this board the ADDR jumper is a 3-pad `NC_TRACE` jumper: SA0 is pad 2 with 10 k to 3V3 on pad 3 and 10 k to GND on pad 1; default closed 2-3 = 0x6B [derived from the package name]; open = cut that trace).
+- **Shared-bus isolation (bus-sharing hazard).** While the MCP3208 is selected the IMU sees SCL and SDA (SCK and MOSI) toggle with its own CS high. On the ISM330DHCX CS high selects I2C ("CS: I2C/SPI mode selection (1: SPI idle mode / I2C communication enabled)", DS13012 p.9 and p.18 [verified]), so the I2C block is live during ADC traffic. The datasheet provides the switch: write `I2C_disable` = 1 in CTRL4_C (13h) "in order to disable the I2C block" (p.18), and its initialisation procedure for SPI is **`I2C_disable` = 1 in CTRL4_C and `DEVICE_CONF` = 1 in CTRL9_XL (18h)** (p.37 [verified]). The datasheet does not discuss clock edges on a shared bus with CS high; the effect is MISSING from the references. Firmware requirement: after SW_RESET and WHO_AM_I (fixed at 6Bh, DS13012 section 9.11, p.48 [verified]), set `I2C_disable` = 1 and `DEVICE_CONF` = 1, and verify on the bench that ADC traffic never corrupts an IMU FIFO read (FIFO_OVR_IA flag, FIFO_STATUS2 3Bh, p.32; compare tag bytes and sequence). If it does, the fallback is a separate IMU bus (Q4).
 - Locking: Zephyr's SPI context lock is a `struct k_sem` (`drivers/spi/spi_context.h` lines 34-46, `k_sem_take(&ctx->lock, K_FOREVER)` line 137) [verified]. A semaphore has **no priority inheritance**, so a low-priority thread holding the bus can delay a high-priority one by its whole transfer. Rule: one thread owns LPSPI3 and issues both ADC and IMU transfers in order, or all users run at the same priority.
 
-**Bandwidth arithmetic.**
-- FIFO packet: 16 bytes = header + gyro 6 + accel 6 + temp 1 + timestamp 2 (accel and gyro enabled, no 20-bit mode); 20 bytes in 20-bit high-resolution mode; 8 bytes for one sensor only (DS-000347 Section 6.1, PDF p.37 and the packet-size table p.41; FIFO_COUNT description p.75) [verified].
-- At 1 kHz ODR: 16 x 1,000 = 16,000 B/s (20,000 B/s in 20-bit mode); at 500 Hz, half. [derived]
-- FIFO capacity: 2,048 bytes, with the driver told to allocate 2,080 (section 6.3, p.40): 2,048 / 16 = 128 packets = **128 ms at 1 kHz** (102 ms with 20-byte packets, 2,048 / 20 / 1,000). [derived]
-- One burst read of N packets = 1 address byte + 16 N bytes. N = 8 (FIFO threshold every 8 ms): 129 bytes; at 8 MHz: 129 x 8 / 8e6 = 129 us. 125 bursts per second: 16.1 ms per second = **1.6 % of the bus** (plus per-transaction software overhead, unmeasured). N = 1 (one read per sample): 17 bytes = 17 us at 8 MHz x 1,000 = 1.7 %, but 1,000 driver calls per second instead of 125. [derived]
-- LPSPI FIFO is 16 words (`rx-fifo-size = <16>`, `tx-fifo-size = <16>` in the dtsi; RM p.2854 "Command/transmit FIFO of 16 words, Receive FIFO of 16 words" for the LPSPI) [verified]: a 129-byte burst needs ceil(129 / 16) = 9 FIFO refill interrupts if the driver is interrupt-driven (the Zephyr LPSPI nodes have no `dmas`; DMA sources 15 (RX) and 16 (TX) exist for LPSPI3 in the RM, p.53) [verified/derived].
-- MCP3208: one single-ended conversion = 3 bytes = 24 clocks = **24 us at 1 MHz** (datasheet: 12 clocks to convert, 1.5 to sample, fCLK = 20 x fSAMPLE, p.2); at the owner's high-resolution table the fastest analog channel is 100 Hz (`docs/logging-rates.md`): 8 channels x 100 Hz x 24 us = 19.2 ms per second = **1.9 % of the bus**; at 1 kHz per channel, 19.2 %. [derived]
-- Worst wait imposed on the IMU = one ADC transaction (24 us), or 192 us if an 8-channel scan holds the lock; worst wait imposed on the ADC = one IMU burst (129 us at 8 MHz, N = 8). Both are small against a 1 ms sample period and a 128 ms FIFO. [derived]
-- Combined shared-bus load: 1.6 % + 1.9 % = 3.5 % (21 % in the worst ADC case). [derived]
+**Bandwidth arithmetic (ISM330DHCX).**
+- FIFO word = 7 bytes: one tag byte (FIFO_DATA_OUT_TAG 78h) + 6 data bytes (79h to 7Eh); DIFF_FIFO counts words (DS13012 section 6.5.7, p.33) [verified]. FIFO = 3 kbytes (9 kbytes only with compression) (p.31) [verified].
+- At 1 kHz accel + gyro: 2 words per sample pair = 14 B/ms = **14,000 B/s**. At the top ODR 6,667 Hz (p.11): 14 x 6,667 = **93,338 B/s** (about 747 kbit/s). Timestamp words (7 B each, decimation 1, 8 or 32) and optional temperature words add to this; at decimation 8 and 1 kHz: +0.875 kB/s. [derived]
+- FIFO capacity: 3,072 B / 7 = 438 words = 219 sample pairs = **219 ms at 1 kHz** (437 ms at 500 Hz) and **32.9 ms at 6.667 kHz** (438 / (2 x 6,667)). (Compare the previous chip's 128 ms.) [derived: 3 kbytes taken as 3,072; the datasheet may count 3,000]
+- One burst read of N words = 1 address byte + 7 N bytes, with the register address auto-incrementing (CTRL3_C IF_INC, p.21 [verified]); behaviour at the 7Eh to 78h wrap for a burst longer than one word was not read here: [unverified], verify on the bench or read one word per transfer.
+  - 1 kHz, FIFO threshold at 16 words (8 sample pairs, every 8 ms): 1 + 112 = 113 bytes; at 8 MHz 113 x 8 / 8e6 = **113 us**; 125 bursts per second = 14.1 ms/s = **1.4 % of the bus**.
+  - 6.667 kHz, threshold 32 words (16 pairs, every 2.4 ms): 1 + 224 = 225 bytes = 225 us at 8 MHz; 417 bursts/s = 93.8 ms/s = **9.4 % of the bus** (7.5 % at the 10 MHz maximum). [derived]
+- LPSPI FIFO is 16 words (`rx-fifo-size = <16>`, `tx-fifo-size = <16>` in the dtsi; RM p.2854) [verified]: a 113-byte burst needs ceil(113 / 16) = 8 refill interrupts, a 225-byte burst 15, if the driver is interrupt-driven (the Zephyr LPSPI nodes have no `dmas`; DMA sources 15 (RX) and 16 (TX) exist for LPSPI3 in the RM, p.53) [verified/derived].
+- MCP3208: one single-ended conversion = 3 bytes = 24 clocks = **24 us at 1 MHz** (12 clocks to convert, 1.5 to sample, fCLK = 20 x fSAMPLE, DS21298E p.2); at the owner's high-resolution table the fastest analog channel is 100 Hz (`docs/logging-rates.md`): 8 channels x 100 Hz x 24 us = 19.2 ms per second = **1.9 % of the bus**; at 1 kHz per channel, 19.2 %. [derived]
+- Worst wait imposed on the IMU = one ADC transaction (24 us), or 192 us if an 8-channel scan holds the lock; worst wait imposed on the ADC = one IMU burst (113 us at 1 kHz, 225 us at 6.667 kHz, 8 MHz). All small against the 1 ms and 150 us sample periods **at 1 kHz**; at 6.667 kHz a 192 us ADC scan exceeds one 150 us sample period but not the 32.9 ms FIFO. [derived]
+- Combined shared-bus load: 1.4 % + 1.9 % = 3.3 % at 1 kHz; 9.4 % + 1.9 % = 11.3 % at 6.667 kHz. [derived]
 
 ### 4.4 IMU data-ready and GPS control pins
 
-- IMU INT1: pin 15, GPT2 capture 1. Polarity default active low, drive default **open drain**, mode pulsed (INT_CONFIG, DS-000347 section 14.3, PDF p.65: all three bits reset to 0) [verified]. The EVB's R10/R11 footprints are not populated (index) [doc], so **nothing pulls INT1 up**: either set INT1 push-pull and active high in firmware, or add a pull-up (Rev B change 3). Also, per DS-000347 section 12.6 (p.59), INT_ASYNC_RESET (INT_CONFIG1 bit 4) must be cleared to 0 from its default 1 for INT1/INT2 to work. [verified] Bring-up order for the shared bus: reset, WHO_AM_I over SPI, `UI_SIFS_CFG` = 11 (disable I2C, section 4.3), clear INT_ASYNC_RESET, set INT1 polarity/drive, enable the data-ready or FIFO source.
-- IMU INT2/FSYNC (CN1 pins 5 and 6, joined) is not used; the EVB routes CLKIN on the same net [doc: index]. A 32 kHz CLKIN would fix the ODR error (+-50 ppm, p.24) but the EVB path for it is not documented here: MISSING.
+- IMU INT1: pin 15, GPT2 capture 1, board pad JP3 pin 2. **ST defaults: interrupt outputs push-pull (PP_OD = 0) and active high (H_LACTIVE = 0) (CTRL3_C, DS13012 p.51)** [verified]; no external pull-up is needed and one must be avoided at power-on (p.37). The pad is a direct net from the chip pin (`INT1` net: U1 to JP3 pin 2) [verified]. VOH = Vdd_IO - 0.2 V at 4 mA (p.13): 3.1 V against the Teensy's VIH 2.31 V [derived].
+- IMU INT2: JP3 pin 1, not used. SparkFun's board also breaks out OCS and the aux SPI (SDX/SCX/SDO_AUX) on JP3 pins 3 to 6: unused.
+- Bring-up order for the shared bus: SW_RESET (CTRL3_C), WHO_AM_I, `I2C_disable` = 1 (CTRL4_C) and `DEVICE_CONF` = 1 (CTRL9_XL), BDU = 1, IF_INC = 1, FIFO batching and FIFO mode (continuous, FIFO_CTRL4), `dataready_pulsed` = 1 (COUNTER_BDR_REG1), route DRDY or FIFO_TH to INT1 (INT1_CTRL), then set the accel and gyro ODR. Turn-on time 35 ms (p.13).
 - GPS-17285 PPS (JP15 pin 4): 3.3 V push-pull, default 1 Hz, TIMEPULSE has 4 mA drive (datasheet R08 p.11 note 11 [verified]); it also drives the on-board PPS LED through 1 kohm [doc: index/hookup guide].
 - GPS-17285 RST (JP15 pin 3) and SAFEBOOT (pin 2), INT/EXTINT (pin 1) are pads [verified: Eagle `.sch` net list, section 7]. RST is a reset input (open-drain use only: drive low or release). The receiver has a backup battery on the board (V_BCKP) [doc]; that is outside this scope.
 
@@ -271,7 +298,7 @@ order of magnitude for a small Zephyr ISR or driver call at 600 MHz, and the CPU
 | Stream | Events per second | Assumed us per event | CPU at 600 MHz | RAM |
 |---|---|---|---|---|
 | GNSS (UBX, DMA RX) | about 40 DMA/idle callbacks (25 PVT + EOE share the same frame boundary, plus 1 Hz messages) | 20 (callback, 100-byte checksum, queue put) | 0.08 % | about 7 KB (1 KB DMA, 4 KB queue, 2 KB stack) |
-| IMU (shared SPI, INT1 capture) | 1,000 capture ISRs + 125 bursts x 9 FIFO refill IRQs = 1,125 SPI IRQs, so about 2,125 IRQs; 125 burst calls | 2 per ISR, 40 per burst call (driver, thread, copy of 129 bytes) | 0.2 % + 0.23 % + 0.5 % = about 0.9 % | about 16 KB (2.1 KB read buffer, 12 KB queue, 2 KB stack) |
+| IMU (ISM330DHCX, shared SPI, INT1 capture) | 1 kHz: 1,000 capture ISRs + 125 bursts x 8 FIFO refill IRQs = 1,000 SPI IRQs, so about 2,000 IRQs; 125 burst calls. (6.667 kHz: 6,667 + 417 x 15 = about 12,900 IRQs/s) | 2 per ISR, 40 per burst call | 0.2 % + 0.2 % + 0.5 % = about 0.9 % at 1 kHz (about 3 to 4 % at 6.667 kHz) | about 14 KB (0.3 KB burst buffer, 12 KB queue, 2 KB stack) |
 | MCP3208 (8 ch x 100 Hz) | 800 transactions, 800 SPI IRQs | 20 (3-byte transfer, one ISR, wake-up) | 1.6 % (16 % at 8 x 1 kHz) | about 3 KB (stack, buffers) |
 | CAN (RX, worst case 4,000 frames/s) | 4,000 FlexCAN RX ISRs + 4,000 logger-queue puts + 200 CAN-thread wakes | 5 (ISR + message queue) + 3 (tap) | about 3 % | existing: 2 KB stack plus the driver's message queue (depth not read) |
 | SD logging (CSV) | about 5,100 text lines/s (4,000 CAN + 1,000 IMU + 25 GNSS + ADC) to the 16 KB buffer; about 10 card writes/s; USDHC1 IRQs per write unknown | 5 per line formatted | about 2.6 % plus the write calls (unknown) | about 52 KB (32 KB queue, 16 KB buffer, 4 KB stack), existing |
@@ -286,9 +313,9 @@ for much longer than any figure above, and all of these interrupts share priorit
 
 1. Teensy 4.1 inputs are **not 5 V tolerant**: "Do not apply more than 3.3V to any pin, except VIN & VUSB" [verified: `pjrc-teensy41-pinout-card-back-rev4.pdf`]; absolute maximum Vin/Vout -0.5 to OVDD + 0.3 V [verified: `nxp-imxrt1060-datasheet-IMXRT1060CEC-rev4.pdf` Table 7, PDF p.24]. NVCC_GPIO range 3.0 to 3.6 V ("All digital I/O supplies", same file PDF p.26) [verified]. Input levels VIH 0.7 x NVCC, VIL 0.3 x NVCC (same datasheet, PDF p.37) = 2.31 V / 0.99 V at 3.3 V. [derived]
 2. **GPS-17285**: all logic 3.3 V from its own LDO [doc: hookup guide]; NEO-M9N input pin voltage max 3.6 V with VCC > 3.1 V (datasheet R08 Table 10, p.10) [verified]; TIMEPULSE 3.3 V push-pull with 4 mA drive (p.11). Compatible with the Teensy without level shifting. [derived]
-3. **EV_ICM-42688-P**: logic level is VDDIO, set by JP1/JP2 (AN-000488 Table 3, p.7); no default positions are stated [verified]. At VDDIO = 3.0 V: IMU VIH = 0.7 x 3.0 = 2.1 V (Teensy VOH about 3.15 V and above, `ipp_dse` conditions p.37) passes; IMU VOH >= 0.9 x 3.0 = 2.7 V (DS-000347 p.14) is above the Teensy VIH of 2.31 V, so MISO and INT1 pass. The IMU input absolute maximum is VDDIO + 0.5 V (DS-000347 p.19) = 3.5 V; the Teensy's 3.3 V (3.0-3.6 V range) leaves 0.2 V of margin. [derived]
-4. **IMU VDDIO hazard:** with JP1 on 2-3 (VDDIO = 1.8 V), the same 3.3 V drive exceeds VDDIO + 0.5 V = 2.3 V (absolute maximum) and the IMU's VOH (1.62 V) is below the Teensy's VIH. See 6.2.
-5. I2C/I3C pins and Qwiic are not used (SPI on the IMU, UART on the GNSS). GPS "SDA/CS" and "SCL/SCK" pads stay unconnected; the on-board 2.2 kohm I2C pull-ups to 3.3 V [doc: index] are harmless.
+3. **SparkFun ISM330DHCX board**: one supply net `3.3V` feeds both Vdd and Vdd_IO (Eagle net list: U1 VDD and VDD_IO both on `3.3V`, JP1 pin 5) [verified], so the logic level is whatever the Teensy 3V3 pin gives. Vdd 1.71 to 3.6 V and Vdd_IO 1.62 to 3.6 V (DS13012 p.13, and the schematic's text); input high VIH = 0.7 x Vdd_IO = 2.31 V, VIL = 0.3 x Vdd_IO; VOH = Vdd_IO - 0.2 V at 4 mA (p.13); input voltage on any control pin -0.3 V to Vdd_IO + 0.3 V = 3.6 V (p.16) [verified]. A 3.3 V Teensy drives up to 3.3 V (NVCC_GPIO max 3.6 V, within the limit) and its VIH of 2.31 V is below the IMU's VOH of about 3.1 V. **No level shifter exists on the board: it is directly compatible, with 0 V to 3.6 V as the hard limit.** [derived]
+4. **SparkFun board hazard: 5 V.** Vdd absolute maximum is 4.8 V and "supply voltage on any pin should never exceed 4.8 V" (p.16) [verified]; the board has no regulator, so **+5 V on the 3.3V pad destroys the chip**. The carrier must never connect JP1 pin 5 to +5V or +12V. See 6.2.
+5. The IMU board's two Qwiic connectors (J1, J2) carry its 3.3 V and the SCL/SDA nets: nothing may be plugged in. GPS "SDA/CS" and "SCL/SCK" pads stay unconnected; the GPS board's 2.2 kohm I2C pull-ups to 3.3 V [doc: index] are harmless.
 6. Pin 24 (OPT12, LPUART1_TX) and pin 25 are not used by the map.
 
 ---
@@ -305,18 +332,26 @@ for much longer than any figure above, and all of these interrupts share priorit
 | NEO-M9N supply (VCC 2.7 to 3.6 V) | acquisition 50 mA (GPS+GLO+GAL+BDS), peak 100 mA, tracking 36 mA, all measured at 3.0 V and **1 Hz** navigation rate; behaviour at 10 to 25 Hz not given | datasheet R08 Table 12, p.11 | [verified]; 25 Hz: [unverified] |
 | Active antenna ANN-MB-00 | 15 mA typical, 3.0 to 5.0 V, through VCC_RF | `ublox-ann-mb-datasheet-UBX-18049862-R05.pdf` Table 2 | [doc: index] |
 | GPS-17285 board (LDO, LEDs, Qwiic pull-ups) | not stated by SparkFun | hookup guide has no current figure | **MISSING**; assume 70 to 125 mA from 3.3 V in total [derived: 36-100 mA receiver + 15 mA antenna + a few mA LEDs] |
-| ICM-42688-P | 0.88 mA, 6-axis, low-noise mode (DS-000347 Table 2, PDF p.13); the two EVB LDOs' own quiescent current is not documented | | [verified] 1 to 2 mA [derived] |
+| ISM330DHCX chip | IddHP (gyro + accel, high-performance) 1.2 mA typical, 1.5 mA max; IddNM 0.7 mA at 208 Hz; power-down 3 uA (DS13012 Table 3, PDF p.13). The datasheet does not give a separate figure for 6.667 kHz: assume the high-performance number | DS13012 p.13 | [verified] 1.5 mA max |
+| SparkFun ISM330DHCX board extras | power LED D1 + 1 k (R4) to 3V3: (3.3 V - Vf) / 1 k, about 1.4 mA if Vf is about 1.9 V (LED Vf not read: [unverified]); the 10 k pull-ups cost 0.33 mA only while their line is held low (CS pull-up: when selected; optional SA0 pull-up: when MISO low); I2C 2.2 k pull-ups: 1.5 mA per line only while the Teensy drives it low | Eagle `.sch` | [derived] about 1.4 mA; total IMU board about 3 mA (1.5 + 1.4), up to 5 mA with MISO/SCK pull-ups uncut |
 
-- **GNSS from the Teensy 3V3 pin:** 125 mA + 5 mA + 2 mA = about 132 mA against 250 mA is arithmetically possible [derived], but the SD card's draw on the same regulator is unknown, and the +3V3 net is the MCP3208 VREF (Rev B: pins 15 and 16 = +3V3). A GNSS draw that steps at each navigation epoch (up to 25 Hz) lands on the ADC reference. **Not recommended.**
+- **GNSS from the Teensy 3V3 pin (not recommended, unchanged):** 125 mA + 5 mA + 2 mA = about 132 mA against 250 mA is arithmetically possible [derived], but the SD card's draw on the same regulator is unknown, and the +3V3 net is the MCP3208 VREF (Rev B: pins 15 and 16 = +3V3). A GNSS draw that steps at each navigation epoch (up to 25 Hz) lands on the ADC reference. **Not recommended.**
 - **GPS-17285 5V pin:** feeds its 3.3 V LDO; input must not exceed 6 V; the 3V3 pin "should only be provided a clean 3.3V" (hookup guide, hardware overview) [verified: `sparkfun-neo-m9n-hookup-guide.html` text]. Use J1 pin 2 "5V" from +5V and **leave J1 pin 3 (3V3) open** (no second regulator tied to its output).
-- **IMU board VIN (CN1 pin 19):** feeds a 3.0 V LDO (Torex XC6210B302) and a 1.8 V LDO (TI TLV70218, VIN 2.0 to 5.5 V) [doc: index; TLV702xx datasheet saved]. The XC6210 datasheet was never retrieved, so its **dropout is MISSING**: feeding VIN from 3.3 V leaves at most 0.3 V headroom to the 3.0 V output (unverified if enough). From +5V the headroom is certain and the limit (5.5 V from the TLV70218) is met.
+- **IMU supply decision (replaces the 5 V recommendation, which is withdrawn for this board): the Teensy 3V3 pin, through a small filter.** The board has no regulator and no 5 V tolerance (6.2). The IMU needs about 3 mA (up to 5 mA with the pull-ups uncut), against the 250 mA PJRC limit [verified]: the sum of the existing Rev B loads (about 5 mA), the IMU (3 to 5 mA) and, if the GNSS were on the same pin, 125 mA would be about 135 mA, but with the GNSS on +5 V the 3V3 net carries only about 5 + 5 = 10 mA of external load, 4 % of the limit [derived]. The SD card's share of the 3V3 rail remains unknown (MISSING), but 10 mA cannot be what breaks it.
+  **VREF noise:** the MCP3208's VREF is the +3V3 net, and the IMU is a mostly constant 1.2 mA load, but its digital I/O switches at up to 10 MHz. Place a **22 ohm series resistor and a 10 uF capacitor to GND at the IMU header** (a first-order RC with fc = 1 / (2 pi x 22 x 10 uF) = 724 Hz [derived]); the 3 mA drop is 66 mV, leaving the IMU at about 3.23 V, inside its 1.71 to 3.6 V range [derived]. Both parts are through-hole. The module's own 0.1 uF decoupling (C3, C4) is local. If the bench still shows ADC noise, the fallback is a small through-hole 3.3 V LDO fed from +5V on the carrier for the IMU alone (for example a TO-92 part; a specific part and its dropout/stability needs are **not verified here**, [unverified]); it adds a part for a 3 mA load, so it is not recommended up front.
 - +5V net voltage: the regulator output through the 1N5819 D1 to Teensy VIN (`design.py` line 78); the drop is [unverified] (about 0.2 to 0.4 V from the Schottky curve, not read here), so the rail is roughly 4.6 to 4.8 V [derived], inside the IMU board's 5.5 V and the GPS board's 6 V limits.
-- Existing 5 V budget: the OKI-78SR-5/1.5 is a 1.5 A part [doc: part number, `murata-oki-78sr-datasheet-C05.pdf`]; Rev B audit assumes 0.5 A on 5 V nets (`reports/audit.txt`). The modules add about 0.15 A (the LDO input current equals the load current): well inside 1.5 A, but the 0.5 A trace-current audit must be rerun with the new loads. [derived]
-- **Never 12 V on a module** (owner rule). Both module supply pins are on +5V; nothing else on the new headers carries a voltage above 3.3 V.
+- Existing 5 V budget: the OKI-78SR-5/1.5 is a 1.5 A part [doc: part number, `murata-oki-78sr-datasheet-C05.pdf`]; Rev B audit assumes 0.5 A on 5 V nets (`reports/audit.txt`). The GPS module adds about 0.15 A (the LDO input current equals the load current); the IMU is not on 5 V: well inside 1.5 A, but the 0.5 A trace-current audit must be rerun with the new loads. [derived]
+- **Never 12 V on a module** (owner rule). The GPS supply pin is on +5V, the IMU supply pin is on +3V3; nothing else on the new headers carries a voltage above 3.3 V.
 
-### 6.2 IMU board jumper hazard (VDDIO)
+### 6.2 SparkFun ISM330DHCX board hazards (replace the EV-board jumper hazard, which no longer applies)
 
-`JP1`: pins 1-2 = VDDIO = VDD, pins 2-3 = VDDIO = 1.8 V; `JP2`: pins 1-2 = VDD 3.0 V, pins 2-3 = VDD 1.8 V; shipped positions are not stated (AN-000488 p.7 Table 3) [verified]. DS-000347 absolute maximum on signal pins is VDDIO + 0.5 V and VDD/VDDIO 4 V (PDF p.19). With JP1 on 1.8 V a 3.3 V Teensy output is 1.0 V above the limit. **Both jumpers must be on 1-2 and checked with a meter before first power-up**; a series resistor on the three Teensy outputs (SCLK, MOSI, CS) is cheap insurance (Rev B change 6). Also: CN1 pin 19 is the VIN pin and is not in the text pin table (AN-000488 Table 2) but is wired to VIN_EVB in the schematic [doc: index; verify with a meter] -- a mis-count of the header by one pin would put the supply on a signal.
+1. **3.3 V only.** Vdd absolute maximum 4.8 V (DS13012 p.16); the board has no regulator [verified]. Check the carrier net on JP1 pin 5 is +3V3 before inserting the board.
+2. **SPI needs hand configuration.** Open the ADDR (SA0) jumper (cut its trace); with it closed, SDO/SA0 is pulled to 3V3 by 10 k and shared with MISO [verified]. Cut the I2C_PU jumper to remove the 2.2 k pull-ups from the shared SCK and MOSI lines. Optional: cut LED. Verify with a meter before connecting: JP1 pin 1 to 3V3 must be open, SCL/SDA to 3V3 open.
+3. **Aux pads at GND.** JP3 pin 4 (SCX) and pin 5 (SDX/PICO_AUX) are grounded through the SCX and SDX jumpers by default (derived from the schematic symbols `NC_TRACE`). Do not wire anything to them.
+4. **Silkscreen versus copper conflict.** In the Eagle board, JP1 pin 1 is at x = 19.05 mm and is the net `POCI/SA0` (copper and schematic agree: pin 1 = POCI/SA0, pin 2 = CS, pin 3 = SCL, pin 4 = SDA/PICO, pin 5 = 3.3V, pin 6 = GND), but the silkscreen text object at x = 19.08 mm is named `##CS##7` and the one at x = 16.51 mm `#POCI#11`, i.e. the silk appears to label the first two pads the other way round [verified: file; reading of the silk text object names is [unverified]]. **Meter JP1 pin 1 and pin 2 against the silkscreen on the physical board before the carrier footprint is drawn**; the schematic and copper order is the one used in this document.
+5. **INT1 at power-on.** Do not pull INT1 up (DS13012 p.37). The pad is a clean push-pull output after configuration.
+6. **Pad geometry check** (Eagle board coordinates in mm, board origin at the lower-left corner, top view): JP1 (row y = 1.27) pin 1 at x = 19.05 and pins 2 to 6 at 16.51, 13.97, 11.43, 8.89, 6.35; JP3 (row y = 24.13) pin 1 at x = 6.35 and pins 2 to 6 at 8.89, 11.43, 13.97, 16.51, 19.05. The two rows are 22.86 mm apart. Pad drill 1.016 mm, pad 1.8796 mm (package `1X06_NO_SILK`); no header is fitted (`NO_POP`) [verified: Eagle `.brd`]. Rows line up column by column: (JP1 6 GND, JP3 1 INT2), (5 3.3V, 2 INT1), (4 SDA, 3 OCS), (3 SCL, 4 SCX), (2 CS, 5 SDX), (1 SDO, 6 SDO_AUX).
+7. Qwiic connectors J1/J2 (right-angle JST, 1 mm) sit at the board's left and right edges: keep the carrier area under them clear and never connect a cable.
 
 ### 6.3 RF and noise
 
@@ -328,7 +363,7 @@ for much longer than any figure above, and all of these interrupts share priorit
 ## 7. Module pin facts used (from TCAN-43, spot-checked here)
 
 - **GPS-17285 J1** (7 pins, 2.54 mm pitch, top row), nets read from the SparkFun Eagle schematic in `sparkfun-gps-17285-eagle-files.zip`: pin 1 GND, 2 5V, 3 3V3, 4 SDA/!CS, 5 RXI/SDI, 6 TXO/SDO, 7 SCL/SCK [verified]. **Bottom row** is two 1x4 groups: `J5` pins 1-4 = GND, 3V3, SDA/!CS, SCL/SCK; `JP15` pins 1-4 = INT, !SAFE, !RESET, PPS [verified]. Board coordinates (mm) from the `.brd`: J1 origin (19.05, 35.56), JP15 origin (21.59, 1.27), J5 origin (24.13, 1.27); the index lists the pads as one row x = 13.97 to 31.75 [doc]. Pads are bare (no header supplied) [doc]. The top and bottom rows are 34.29 mm apart.
-- **EV_ICM-42688-P CN1** (2x10, 2.54 mm, right-angle, fitted by TDK): pin 3 INT1, 4 AP_CS, 5/6 INT2/FSYNC, 11/13 GND, 16 SCL/SCLK, 18 SDA/SDIO/SDI, 20 SDO/AD0; 1, 2, 7, 8, 9, 10, 12, 14, 15, 17 not connected (AN-000488 Table 2, p.7) [verified]; pin 19 VIN [doc]. Board outline: MISSING.
+- **SparkFun SEN-19764 (ISM330DHCX)** (Eagle `.sch` and `.brd` read): board 25.4 x 25.4 mm (outline wires on layer 20, 0 to 25.4 in both axes); four 3.048 mm holes at (2.54, 2.54), (22.86, 2.54), (2.54, 22.86), (22.86, 22.86) = 20.32 mm square. **JP1** (6 pads, y = 1.27): 1 POCI/SA0, 2 CS, 3 SCL, 4 SDA/PICO, 5 3.3V, 6 GND. **JP3** (6 pads, y = 24.13): 1 INT2, 2 INT1, 3 OCS, 4 SCX, 5 PICO_AUX (SDX), 6 POCI_AUX (SDO_AUX). Parts on the board: U1 ISM330DHCX, C3 and C4 0.1 uF, R1 and R2 2.2 k (I2C pull-ups via jumper I2C_PU), R3 10 k (CS pull-up), R4 1 k with D1 (power LED via jumper LED), R5 and R6 10 k (SA0 via jumper ADDR), jumpers SCX and SDX, two Qwiic connectors; no regulator and no level shifter [verified]. Component heights: MISSING.
 
 ---
 
@@ -341,7 +376,7 @@ for much longer than any figure above, and all of these interrupts share priorit
 | Stream | Source | Rate | Size per unit | Rate in B/s |
 |---|---|---|---|---|
 | GNSS | LPUART8 DMA, UBX | 25 Hz PVT + extras | 100-byte frames | 3,370 |
-| IMU | LPSPI3, FIFO bursts, INT1 capture | 1 kHz (also 500 Hz) | 16-byte packets (20 in hi-res) | 16,000 |
+| IMU (ISM330DHCX) | LPSPI3, FIFO bursts, INT1 capture | 1 kHz (also 6.667 kHz, the chip maximum) | 7-byte FIFO words, 2 per sample pair | 14,000 (93,338 at 6.667 kHz) |
 | MCP3208 | LPSPI3 | 8 ch x 100 Hz (worst 1 kHz) | 3 bytes per conversion | 2,400 (24,000) |
 | CAN | FlexCAN3 | about 4,000 frames/s worst case classic CAN at 500 kbit/s | 16-byte record | 64,000 into the queue |
 | SD | USDHC1 | the sum of the above as CSV | text lines (about 25-50 B) | about 150 kB/s to the card (4,000 CAN lines x 25 B = 100 kB/s, plus IMU 1,000 x 40 B = 40 kB/s, plus GNSS 25 x 120 B = 3 kB/s) [derived]; shown sustained: 8,000 CAN lines/s ~ 200 kB/s [journal, 2026-11-22] |
@@ -350,18 +385,18 @@ for much longer than any figure above, and all of these interrupts share priorit
 - S0 baseline: the existing firmware only (CAN flood + SD), for the reference numbers.
 - S1 add GNSS (25 Hz) alone; S2 add IMU (1 kHz) alone; S3 add MCP3208 at 8 x 100 Hz and at 8 x 1 kHz.
 - S4 everything at once, CAN at the 8,000 frame/s flood step (the existing flood thread, `sd_logger.c` `flood_thread`; `DATALOGGER_CAN_LOOPBACK=ON` as the traffic source, so no second node is needed).
-- S5 stress: SD removed and reinserted mid-run; a slow or fragmented card; USB log copy (`usb_transfer`) running while logging; GNSS cold start and the PPS lost/reacquired; IMU cable unplugged (SPI returns zeros / WHO_AM_I fails); CAN bus-off.
+- S5 stress: SD removed and reinserted mid-run; a slow or fragmented card; USB log copy (`usb_transfer`) running while logging; GNSS cold start and the PPS lost/reacquired; IMU unplugged (SPI returns zeros / WHO_AM_I fails); CAN bus-off.
 
 **What to measure (per scenario):**
 - CPU: Zephyr thread runtime statistics (`CONFIG_THREAD_RUNTIME_STATS`, `k_thread_runtime_stats`) per thread and idle; ISR time via the cycle counter wrapped around each ISR body.
 - RAM and stacks: `ram_report` from a build into the scratchpad (not the repo) for static use; `CONFIG_THREAD_ANALYZER` stack high-water marks. Budget [derived]: existing static about 32 KB queue + 16 KB SD buffer + about 22 KB stacks (4 KB SD, 2 KB CAN, 4 KB main, 4 KB ISR, 2+2+2 KB USB, 2 KB system work queue); new about 25 KB (GNSS DMA double buffer 2 x 512 B; GNSS sample queue 32 x 128 B = 4 KB; IMU read buffer 2,080 B per the datasheet; IMU sample queue 512 x 24 B = 12 KB for 0.5 s; two 2 KB stacks); out of 1,024 KB on-chip memory (`boards-pjrc-teensy4-doc-index.rst`). [derived; unmeasured]
 - Queue depth: high-water mark of every queue (the existing `l_queue` plus the new ones: `k_msgq_num_used_get` sampled at every enqueue, keep the maximum).
 - Latency: scope two debug outputs (pins 32 and 33): toggle at the PPS capture ISR and at the moment the sample is in the queue; measure PPS edge to the queue (target for review: p99.9 under 100 us, hardware capture path), IMU INT1 edge to the burst read start (target under 1 ms, i.e. one sample period), SD write call duration histogram (the largest stall the SD thread sees).
-- Drops and errors: IMU `FIFO_LOST_PKT_CNT` (DS-000347 register description, PDF p.87), LPUART overrun/framing flags and the DMA RX buffer-lost count, FlexCAN error and RX-overflow counters, the queue-full counter that already writes `dropped=N` NOTE lines, the SPI transaction return codes.
+- Drops and errors: IMU `FIFO_OVR_IA` / `FIFO_FULL_IA` flags and DIFF_FIFO in FIFO_STATUS1/2 (DS13012 p.32, register 3Ah/3Bh), LPUART overrun/framing flags and the DMA RX buffer-lost count, FlexCAN error and RX-overflow counters, the queue-full counter that already writes `dropped=N` NOTE lines, the SPI transaction return codes.
 - Sequence integrity: monotonic sequence counter in every IMU/GNSS record and a checker (extend `scripts/check_datalogger_log.py`, whose tests exist: 15 cases) that reports gaps.
 - Capture jitter: PPS interval statistics (mean and standard deviation of the captured 1 s intervals, expecting a few tens of ns from the receiver, 4.2) and the IMU INT1 interval spread, using GPT2 itself, plus a scope comparison of the PPS pin against the debug pin.
 
-**Proposed pass criteria (owner to confirm):** zero GNSS/IMU/ADC sample loss and zero FIFO lost packets in S1 to S4 over 30 min; IMU FIFO never above 50 % full; every queue high-water below 50 % of its depth; CAN frames lost equal to the S0 baseline (zero); PPS capture jitter within the receiver's 60 ns (99 %) plus the timer resolution; no thread starved (SD thread may stall but must recover within 2 s as in the TCAN-17 results).
+**Proposed pass criteria (owner to confirm):** zero GNSS/IMU/ADC sample loss and zero FIFO lost packets in S1 to S4 over 30 min; IMU FIFO (3 kB, 438 words) never above 50 % full and FIFO_OVR_IA never set; every queue high-water below 50 % of its depth; CAN frames lost equal to the S0 baseline (zero); PPS capture jitter within the receiver's 60 ns (99 %) plus the timer resolution; no thread starved (SD thread may stall but must recover within 2 s as in the TCAN-17 results).
 
 **Instrument first, then optimise:** the first run only records; change interrupt priorities (4.5) or the batch size (4.3) after seeing the histograms.
 
@@ -370,7 +405,7 @@ for much longer than any figure above, and all of these interrupts share priorit
 ## 9. Sources read this session
 
 - Zephyr 4.4.99 tree: `boards/pjrc/teensy4/{teensy40,teensy41}.dts`, `teensy41_defconfig`, `dts/arm/nxp/imxrt/{nxp_rt10xx,nxp_rt1060,nxp_rt11xx}.dtsi`, `drivers/pwm/pwm_mcux_qtmr.c`, `drivers/counter/{counter_mcux_gpt,counter_mcux_qtmr}.c`, `drivers/serial/uart_mcux_lpuart.c`, `drivers/spi/spi_context.h`, `drivers/clock_control/clock_control_mcux_ccm.c`, `soc/nxp/imxrt/imxrt10xx/soc.c`, `drivers/gpio/gpio_mcux_igpio.c`, HAL pinctrl `mimxrt1062dvj6b-pinctrl.dtsi`.
-- Archived references (TCAN-43): the PJRC pinout cards and schematic, `nxp-imxrt1060-datasheet-IMXRT1060CEC-rev4.pdf`, the RM (local copy), `ublox-neo-m9n-00b-datasheet-UBX-19014285-R08.pdf`, `ublox-m9-spg-4.04-interface-description-UBX-21022436-R02.pdf`, `tdk-icm-42688-p-datasheet-DS-000347-v1.7.pdf`, `tdk-ev-icm-42688-p-user-guide-AN-000488-v1.2.pdf`, `microchip-mcp3204-3208-DS21298E.pdf`, `sparkfun-gps-17285-eagle-files.zip`, `sparkfun-neo-m9n-hookup-guide.html`, `sparkfun-gps-17285-schematic-v10.pdf`.
+- Archived references (TCAN-43): the PJRC pinout cards and schematic, `nxp-imxrt1060-datasheet-IMXRT1060CEC-rev4.pdf`, the RM (local copy), `ublox-neo-m9n-00b-datasheet-UBX-19014285-R08.pdf`, `ublox-m9-spg-4.04-interface-description-UBX-21022436-R02.pdf`, `microchip-mcp3204-3208-DS21298E.pdf`, `sparkfun-gps-17285-eagle-files.zip`, `sparkfun-neo-m9n-hookup-guide.html`, `sparkfun-gps-17285-schematic-v10.pdf`. **IMU (revision 2), local-only files in the scratchpad, not committed:** SparkFun SEN-19764 Eagle `.sch`/`.brd` and schematic (schematic V01, 2022-05-02), ST DS13012 Rev 7 (ISM330DHCX), and the selection report `imu_selection.md`. (The ICM-42688-P / EV-board files from TCAN-43 are no longer used for the IMU.)
 - Project: `DataLogger_Node/{prj.conf,boards/teensy41.overlay,src/main.c,src/logger/sd_logger.c}`, `can/datalogger.c`, `docs/logging-rates.md`, the TCAN-17 journals, Rev B `tools/design.py`, `lib/Teensy41.kicad_sym`, `docs/design-notes.md`, `reports/audit.txt`.
 
-**Not checked in this pass** (so not claimed): LPUART FIFO depth on the RT1062; NVIC priority-bit count; the SparkFun schematic's component values (it is a drawing; the net list was read from the Eagle `.sch`); the integration manual's layout rules; the Torex XC6210 dropout; the Rev A pad-number mapping; the SD card's current draw; the 1N5819 drop at the real load; a firmware build for a measured RAM figure; the INT/GPIO synchroniser delays in the RM.
+**Not checked in this pass** (so not claimed): LPUART FIFO depth on the RT1062; NVIC priority-bit count; the SparkFun schematic's component values (it is a drawing; the net list was read from the Eagle `.sch`); the integration manual's layout rules; the ISM330DHCX ODR tolerance and SDO release time, FIFO burst wrap behaviour, and component heights of the SparkFun board; the Rev A pad-number mapping; the SD card's current draw; the 1N5819 drop at the real load; a firmware build for a measured RAM figure; the INT/GPIO synchroniser delays in the RM.
