@@ -96,7 +96,7 @@ Processed, calibrated samples in the **vehicle frame**. Axes are PROVISIONAL unt
 
 | ID | Message | Bytes | Signals |
 |---|---|---|---|
-| 0x520 | ImuAccel | 0-1, 2-3, 4-5 | `AccelX`, `AccelY`, `AccelZ` int16, 0.001 g, [-32.767, 32.767], 0x8000 invalid. Sensor full scale is smaller [doc: the ICM-42688-P offers +-16 g, to be confirmed from the datasheet] |
+| 0x520 | ImuAccel | 0-1, 2-3, 4-5 | `AccelX`, `AccelY`, `AccelZ` int16, 0.001 g, [-32.767, 32.767], 0x8000 invalid. Sensor full scale is smaller [verified, DS13012: the ISM330DHCX offers +-2/4/8/16 g; its gyro range +-4000 dps exceeds the GyroX/Y/Z range, so select +-2000 dps or lower. IMU changed from the ICM-42688-P, owner decision 2026-12-19] |
 | | | 6 | `ImuSeq` uint8 |
 | | | 7 bit 0-3 | `SampleValid`, `Saturated` (an axis is clipped), `CalApplied`, `Repeated` (old value sent again: stale) |
 | 0x521 | ImuGyro | 0-1, 2-3, 4-5 | `GyroX`, `GyroY`, `GyroZ` int16, 0.1 deg/s, [-3276.7, 3276.7], 0x8000 invalid. `GyroZ` is the yaw **rate** |
