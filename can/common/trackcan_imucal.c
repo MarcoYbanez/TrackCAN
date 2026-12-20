@@ -77,9 +77,29 @@ static float maxf3(const float v[3])
  *******************************************************/
 void ic_params_default(ic_params_t *p)
 {
-    /* Defaults are [derived] from the datasheet where it has a number (zero-g +-20 mg, ZRO +-0.5 dps, noise 0.65 mg and
-     * 0.028 dps at 100 Hz) and [unverified] otherwise: the vibration limits must be tuned on the real car. */
-    *p = (ic_params_t){200u, 0.02f, 0.5f, 5.0f, 0.001f, 0.02f, 0.05f, 1.0f, 50u, 0.15f, 3.0f, 0.5f, 0.02f, 0.05f, 0.1f};
+    /* ISM330DHCX (DS13012 Rev 7, table 2). Derivations are in the journal: zero-g +-65 mg and zero-rate +-3 dps (max), temperature
+     * +-0.5 mg/degC and +-0.015 dps/degC (max), sensitivity +-2 %, cross-axis 0.5 % and 1 %, noise 60 ug/rtHz (100 max) and 5 mdps/rtHz
+     * (8 max). All min/max values are 3-sigma characterisation, not production-tested. The vibration and gate limits are [unverified]:
+     * tune on the real car. */
+    *p = (ic_params_t){.min_samples = 200u,
+                       .max_acc_std_g = 0.02f,
+                       .max_gyro_std_dps = 0.5f,
+                       .drift_k = 5.0f,
+                       .drift_floor_acc_g = 0.001f,
+                       .drift_floor_gyro_dps = 0.02f,
+                       .g_tol = 0.18f,
+                       .max_gyro_mean_dps = 4.0f,
+                       .min_event_samples = 50u,
+                       .min_event_g = 0.15f,
+                       .max_event_turn_dps = 3.0f,
+                       .max_event_vert_ratio = 0.5f,
+                       .six_scale_tol = 0.025f,
+                       .six_bias_max_g = 0.08f,
+                       .six_offaxis_g = 0.1f,
+                       .rz_gate_gyro_dps = 10.0f,
+                       .rz_gate_acc_g = 0.35f,
+                       .rz_speed_kmh = 1.0f,
+                       .rz_step_dps = 0.3f};
 }
 
 void ic_cal_identity(imucal_t *c)
@@ -279,6 +299,92 @@ void ic_fwd_estimate(const ic_stats_t *ev, const ic_level_t *lv, int sign, const
     }
 }
 
+void ic_rz_start(ic_rz_t *rz, const ic_params_t *p, uint32_t n_target, const imucal_t *stored)
+{
+    memset(rz, 0, sizeof(*rz));
+    rz->p = *p;
+    rz->n_target = n_target;
+    ic_win_init(&rz->win, n_target);
+    rz->stored_temp_c = NAN;
+    rz->q = IC_Q_NONE;
+    rz->last = IC_RZ_PENDING;
+    if (stored && ic_crc_ok(stored) && stored->layout == IC_LAYOUT_VERSION && (stored->flags & IC_F_GYRO_BIAS)) {
+        rz->stored_valid = true;
+        memcpy(rz->stored_bias, stored->gyro_bias_dps, sizeof(rz->stored_bias));
+        memcpy(rz->bias, stored->gyro_bias_dps, sizeof(rz->bias));
+        if (stored->flags & IC_F_TEMP) {
+            rz->stored_temp_c = stored->temp_c;
+            rz->temp_c = stored->temp_c;
+        }
+        rz->q = IC_Q_STORED;
+    }
+}
+
+static ic_status_t rz_restart(ic_rz_t *rz, ic_status_t why)
+{
+    if (rz->win.half[0].n + rz->win.half[1].n > 0u) {
+        rz->restarts++;
+    }
+    ic_win_init(&rz->win, rz->n_target);
+    rz->speed_known = 0;
+    rz->last = why;
+    return why;
+}
+
+ic_status_t ic_rz_add(ic_rz_t *rz, const float acc_g[3], const float gyro_dps[3], float temp_c, bool settling, bool speed_valid, float speed_kmh)
+{
+    if (rz->done) {
+        return IC_OK;
+    }
+    const ic_params_t *p = &rz->p;
+    speed_valid = speed_valid && speed_kmh >= 0.0f; /* also false for NaN */
+    const float am = sqrtf(acc_g[0] * acc_g[0] + acc_g[1] * acc_g[1] + acc_g[2] * acc_g[2]);
+    if (settling || fabsf(gyro_dps[0]) > p->rz_gate_gyro_dps || fabsf(gyro_dps[1]) > p->rz_gate_gyro_dps ||
+        fabsf(gyro_dps[2]) > p->rz_gate_gyro_dps || fabsf(am - 1.0f) > p->rz_gate_acc_g || (speed_valid && speed_kmh > p->rz_speed_kmh)) {
+        return rz_restart(rz, IC_ERR_RZ_MOVING);
+    }
+    ic_win_add(&rz->win, acc_g, gyro_dps, temp_c);
+    rz->speed_known += speed_valid ? 1u : 0u;
+    if (rz->win.half[0].n + rz->win.half[1].n < rz->n_target) {
+        return IC_RZ_PENDING;
+    }
+    ic_level_t lv;
+    ic_level_estimate(&rz->win, p, &lv); /* the same motion, drift, gravity and gyro-offset tests as a calibration */
+    if (lv.st != IC_OK) {
+        return rz_restart(rz, lv.st);
+    }
+    if (rz->stored_valid) {
+        const float lim = p->rz_step_dps + (isnan(rz->stored_temp_c) ? 0.0f : ic_gyro_bias_tempco_bound_dps(rz->stored_temp_c, lv.temp_c));
+        for (int i = 0; i < 3; i++) {
+            if (fabsf(lv.gyro_mean[i] - rz->stored_bias[i]) > lim) {
+                rz->step_rejects++;
+                return rz_restart(rz, IC_ERR_RZ_STEP);
+            }
+        }
+    }
+    memcpy(rz->bias, lv.gyro_mean, sizeof(rz->bias));
+    rz->temp_c = lv.temp_c;
+    rz->q = rz->speed_known == rz->n_target ? IC_Q_REZERO_SPEED : IC_Q_REZERO_IMU;
+    rz->done = true;
+    rz->last = IC_OK;
+    return IC_OK;
+}
+
+ic_quality_t ic_rz_commit(const ic_rz_t *rz, imucal_t *work)
+{
+    if (rz->q == IC_Q_NONE) {
+        return IC_Q_NONE;
+    }
+    memcpy(work->gyro_bias_dps, rz->bias, sizeof(work->gyro_bias_dps));
+    work->flags |= IC_F_GYRO_BIAS;
+    if (rz->done) {
+        work->temp_c = rz->temp_c;
+        work->flags |= IC_F_TEMP;
+    }
+    ic_seal(work);
+    return rz->q;
+}
+
 bool ic_cal_from_level(imucal_t *c, const ic_level_t *lv, uint32_t cal_version, uint32_t mount_id, uint32_t unix_sec)
 {
     if (lv->st != IC_OK || cal_version < 1u || cal_version > 255u || mount_id > 255u) {
@@ -347,10 +453,10 @@ void ic_roll_pitch_deg(const float a[3], float *roll, float *pitch)
 
 float ic_gyro_bias_tempco_bound_dps(float cal_temp_c, float now_temp_c)
 {
-    return 0.005f * fabsf(now_temp_c - cal_temp_c);
+    return 0.015f * fabsf(now_temp_c - cal_temp_c);
 }
 
 float ic_accel_bias_tempco_bound_g(float cal_temp_c, float now_temp_c)
 {
-    return 0.00015f * fabsf(now_temp_c - cal_temp_c);
+    return 0.0005f * fabsf(now_temp_c - cal_temp_c);
 }

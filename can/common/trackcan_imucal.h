@@ -8,7 +8,7 @@
  *
  * Vehicle frame (PROVISIONAL until the owner confirms, docs/can-gpsimu-schema.md section 4): X forward, Y left, Z up,
  * right-handed. Accel is specific force in g (a level stationary car reads +1 g on Z). Gyro is deg/s, right-hand rule
- * (+Z = left turn). Sensor frame = the ICM-42688-P's own axes (DS-000347 fig. 16).
+ * (+Z = left turn). Sensor frame = the ISM330DHCX's own axes (DS13012 fig. 4).
  *   vehicle = R * ((raw - bias) / scale)   for accel
  *   vehicle = R * (raw - bias)             for gyro
  *******************************************************/
@@ -60,7 +60,10 @@ typedef enum {
     IC_ERR_EVENT_WEAK, /* forward event: horizontal acceleration too small to give a direction */
     IC_ERR_EVENT_TURNING, /* forward event: yaw rate too high, not a straight line */
     IC_ERR_EVENT_VERTICAL, /* forward event: vertical part too big, not a horizontal push */
-    IC_ERR_SIX /* six-position: a scale, offset or orientation outside the allowed range */
+    IC_ERR_SIX, /* six-position: a scale, offset or orientation outside the allowed range */
+    IC_RZ_PENDING, /* re-zero: window still collecting (not an error) */
+    IC_ERR_RZ_MOVING, /* re-zero: a sample or the speed says the car is not at rest, window restarted */
+    IC_ERR_RZ_STEP /* re-zero: the new bias is too far from the stored one, rejected */
 } ic_status_t;
 
 typedef struct {
@@ -70,16 +73,29 @@ typedef struct {
     float drift_k; /* halves test: reject beyond k x the white-noise sigma of the difference: 5 */
     float drift_floor_acc_g; /* 0.001 */
     float drift_floor_gyro_dps; /* 0.02 */
-    float g_tol; /* | |a| - 1 | limit, g: 0.05 */
-    float max_gyro_mean_dps; /* 1.0 */
+    float g_tol; /* | |a| - 1 | limit, g: 0.18 (ISM330DHCX: derivation in the journal) */
+    float max_gyro_mean_dps; /* 4.0: zero-rate +-3 dps max plus temperature */
     uint32_t min_event_samples; /* 50 */
     float min_event_g; /* horizontal acceleration needed for a direction: 0.15 */
     float max_event_turn_dps; /* 3.0 */
     float max_event_vert_ratio; /* |vertical| / horizontal: 0.5 */
-    float six_scale_tol; /* 0.02 */
-    float six_bias_max_g; /* 0.05 */
+    float six_scale_tol; /* 0.025 */
+    float six_bias_max_g; /* 0.08 */
     float six_offaxis_g; /* 0.1 */
+    /* automatic re-zero at key-on */
+    float rz_gate_gyro_dps; /* any |gyro| above this restarts the window: 10 */
+    float rz_gate_acc_g; /* any | |a| - 1 | above this restarts the window: 0.35 */
+    float rz_speed_kmh; /* speed above this means moving: 1.0 */
+    float rz_step_dps; /* allowed move from the stored bias, on top of the temperature bound: 0.3 */
 } ic_params_t;
+
+/* Automatic gyro re-zero at key-on. The caller feeds every sample from power-up; nothing is asked of the owner. */
+typedef enum {
+    IC_Q_NONE = 0, /* no bias known: raw gyro offset (up to +-3 dps on this part) is NOT removed */
+    IC_Q_STORED, /* the stored bias is used (car moving at power-up, or no good window yet): lower quality */
+    IC_Q_REZERO_IMU, /* a fresh stationary window, evidence from the IMU alone (no speed available) */
+    IC_Q_REZERO_SPEED /* a fresh stationary window and speed was known and ~0 for the whole window */
+} ic_quality_t;
 
 /* Running mean/variance of 7 channels (ax ay az gx gy gz temp), Welford. */
 typedef struct {
@@ -93,6 +109,23 @@ typedef struct {
     uint32_t n_target;
     ic_stats_t half[2];
 } ic_win_t;
+
+typedef struct {
+    ic_params_t p;
+    uint32_t n_target;
+    ic_win_t win;
+    uint32_t speed_known; /* samples of this window that had a valid speed */
+    bool stored_valid;
+    float stored_bias[3];
+    float stored_temp_c;
+    bool done;
+    float bias[3]; /* the bias to use: fresh when done, else the stored one, else 0 */
+    float temp_c; /* temperature the bias belongs to */
+    ic_quality_t q;
+    ic_status_t last; /* result of the last window or gate */
+    uint32_t restarts; /* windows thrown away for motion */
+    uint32_t step_rejects; /* fresh windows rejected for being too far from the stored bias */
+} ic_rz_t;
 
 typedef struct {
     ic_status_t st;
@@ -136,6 +169,18 @@ void ic_level_combine(const ic_level_t *a, const ic_level_t *b, ic_level_t *out)
 /* Yaw of the mount from a straight forward acceleration (sign +1) or braking (sign -1) event, relative to a level estimate
  * of the same session. `ev` holds the samples of the event only. */
 void ic_fwd_estimate(const ic_stats_t *ev, const ic_level_t *lv, int sign, const ic_params_t *p, ic_fwd_t *out);
+
+/* Start a re-zero (key-on). `stored` may be NULL; a record without IC_F_GYRO_BIAS or with a bad CRC counts as "no stored bias".
+ * n_target is the window length in samples (about 10 s of samples). */
+void ic_rz_start(ic_rz_t *rz, const ic_params_t *p, uint32_t n_target, const imucal_t *stored);
+/* One sample. `settling` = the sensor says its gyro is still settling (ISM330DHCX GYRO_SETTLING): the sample is dropped and the window
+ * restarts. Speed (GNSS or wheel) is optional. Returns IC_RZ_PENDING while collecting, IC_OK on the sample that completes a good
+ * window (the bias is then final and further samples are ignored), or the reason a window was restarted or rejected. Bad data never
+ * changes the bias. */
+ic_status_t ic_rz_add(ic_rz_t *rz, const float acc_g[3], const float gyro_dps[3], float temp_c, bool settling, bool speed_valid, float speed_kmh);
+/* Copy the bias into a RAM working copy of the calibration and reseal it. Does nothing (returns the quality) unless a bias is known. The
+ * mount, scale and cal_version are not touched: a re-zero is not a new calibration. */
+ic_quality_t ic_rz_commit(const ic_rz_t *rz, imucal_t *work);
 
 /* Record building. All fail (return false) when the input status is not IC_OK, leaving the record untouched. */
 bool ic_cal_from_level(imucal_t *c, const ic_level_t *lv, uint32_t cal_version, uint32_t mount_id, uint32_t unix_sec);

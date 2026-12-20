@@ -240,8 +240,8 @@ static void test_rejections(void)
     ic_level_estimate(&w, &p, &lv);
     CHECK(lv.st == IC_ERR_TOO_SHORT);
 
-    /* Magnitude mismatch: 1.1 g and 0.9 g are outside 1 +- 0.05; 1.04 g is inside (a legal zero-g offset). */
-    const float hi[3] = {0, 0, 1.1f}, lo[3] = {0, 0, 0.9f}, ok[3] = {0, 0, 1.04f};
+    /* Magnitude mismatch: 1.25 g and 0.75 g are outside 1 +- 0.18; 1.15 g is inside (a legal ISM330DHCX offset stack, see the journal). */
+    const float hi[3] = {0, 0, 1.25f}, lo[3] = {0, 0, 0.75f}, ok[3] = {0, 0, 1.15f};
     fill(&w, 1000u, hi, gyro, 0.002f, 0.05f, 0.0f);
     ic_level_estimate(&w, &p, &lv);
     CHECK(lv.st == IC_ERR_GRAVITY);
@@ -253,14 +253,18 @@ static void test_rejections(void)
     CHECK(lv.st == IC_OK);
 
     /* Constant rotation (a turning car) has a low std but a large mean. */
-    const float turn[3] = {0, 0, 5.0f};
+    const float turn[3] = {0, 0, 8.0f};
     fill(&w, 1000u, acc, turn, 0.002f, 0.05f, 0.0f);
     ic_level_estimate(&w, &p, &lv);
     CHECK(lv.st == IC_ERR_GYRO_OFFSET);
-    const float edge[3] = {0, 0, 0.9f}; /* inside the 1 dps limit */
+    const float edge[3] = {0, 0, 3.5f}; /* above the +-3 dps zero-rate maximum, inside the 4 dps limit with temperature */
     fill(&w, 1000u, acc, edge, 0.002f, 0.05f, 0.0f);
     ic_level_estimate(&w, &p, &lv);
     CHECK(lv.st == IC_OK);
+    const float over[3] = {0, 4.5f, 0};
+    fill(&w, 1000u, acc, over, 0.002f, 0.05f, 0.0f);
+    ic_level_estimate(&w, &p, &lv);
+    CHECK(lv.st == IC_ERR_GYRO_OFFSET);
 }
 
 /* The merge of two unequal halves, by hand: 100 samples at 0 and 300 at 0.4 give mean 0.3 and M2 = 0.16 x 100 x 300 / 400 = 12,
@@ -307,6 +311,177 @@ static void test_combine(void)
     CHECK(m.st != IC_OK);
 }
 
+/* Worst-case ISM330DHCX unit (DS13012 table 2 maxima): zero-g +-65 mg on X and Y and +65 mg on Z, zero-rate +-3 dps. It must be
+ * ACCEPTED, and the tilt error must match the hand arithmetic: u_x = 0.065 / sqrt(0.065^2 + 0.065^2 + 1.065^2) = 0.065 / 1.06960 = 0.06077,
+ * so rot[2] = -0.06077 (3.48 degrees); the per-axis worst case asin(0.065) = 3.727 degrees. */
+static void test_st_worst_unit(void)
+{
+    ic_level_t lv;
+    const float acc[3] = {0.065f, -0.065f, 1.065f}, gyro[3] = {3.0f, -3.0f, 3.0f};
+    level(acc, gyro, &lv);
+    CHECK(lv.st == IC_OK);
+    NEAR(lv.g_mag, 1.0696f, 1e-3f);
+    NEAR(lv.gyro_mean[0], 3.0f, 0.005f);
+    NEAR(lv.rot[2], -0.06077f, 1e-3f); /* the tilt the offsets fake: this is the 3.5 degree budget */
+    NEAR(asinf(0.065f) * 57.29578f, 3.727f, 0.001f);
+}
+
+static ic_status_t feed(ic_rz_t *rz, uint32_t n, const float acc[3], const float gyro[3], float gn, float temp, bool sv, float spd)
+{
+    ic_status_t st = IC_RZ_PENDING;
+    for (uint32_t i = 0; i < n; i++) {
+        const float a[3] = {acc[0] + noise(0.002f), acc[1] + noise(0.002f), acc[2] + noise(0.002f)};
+        const float g[3] = {gyro[0] + noise(gn), gyro[1] + noise(gn), gyro[2] + noise(gn)};
+        st = ic_rz_add(rz, a, g, temp, false, sv, spd);
+    }
+    return st;
+}
+
+static void stored_cal(imucal_t *c, const float bias[3], float temp)
+{
+    ic_level_t lv;
+    const float up[3] = {0, 0, 1};
+    level(up, bias, &lv);
+    CHECK(ic_cal_from_level(c, &lv, 5, 1, 0));
+    for (int i = 0; i < 3; i++) {
+        c->gyro_bias_dps[i] = bias[i]; /* exact values for hand arithmetic */
+    }
+    c->temp_c = temp;
+    ic_seal(c);
+}
+
+static void test_rezero(void)
+{
+    ic_params_t p;
+    ic_params_default(&p);
+    ic_rz_t rz;
+    const float up[3] = {0, 0, 1}, off[3] = {2.9f, -3.0f, 2.5f}, zero[3] = {0, 0, 0};
+
+    /* No stored bias, a good ST-sized offset, speed unknown: 399 samples pending, the 400th completes. Noise +-0.05 dps (sigma 0.029,
+     * mean sigma 0.0014): tolerance 0.01. */
+    ic_rz_start(&rz, &p, 400u, NULL);
+    CHECK(rz.q == IC_Q_NONE);
+    CHECK(feed(&rz, 399u, up, off, 0.05f, 25.0f, false, 0.0f) == IC_RZ_PENDING);
+    CHECK(feed(&rz, 1u, up, off, 0.05f, 25.0f, false, 0.0f) == IC_OK);
+    CHECK(rz.done && rz.q == IC_Q_REZERO_IMU);
+    NEAR(rz.bias[0], 2.9f, 0.01f);
+    NEAR(rz.bias[1], -3.0f, 0.01f);
+    NEAR(rz.bias[2], 2.5f, 0.01f);
+    /* Finished: later junk changes nothing. */
+    const float junk[3] = {20.0f, 20.0f, 20.0f};
+    CHECK(ic_rz_add(&rz, up, junk, 25.0f, false, false, 0.0f) == IC_OK);
+    NEAR(rz.bias[0], 2.9f, 0.01f);
+
+    /* Speed known and 0 for the whole window: the higher quality. One unknown sample: IMU-only quality. */
+    ic_rz_start(&rz, &p, 400u, NULL);
+    CHECK(feed(&rz, 400u, up, off, 0.05f, 25.0f, true, 0.0f) == IC_OK);
+    CHECK(rz.q == IC_Q_REZERO_SPEED);
+    ic_rz_start(&rz, &p, 400u, NULL);
+    feed(&rz, 1u, up, off, 0.05f, 25.0f, false, 0.0f);
+    CHECK(feed(&rz, 399u, up, off, 0.05f, 25.0f, true, 0.0f) == IC_OK);
+    CHECK(rz.q == IC_Q_REZERO_IMU);
+    /* A negative or NaN speed is "unknown", not zero. */
+    ic_rz_start(&rz, &p, 400u, NULL);
+    feed(&rz, 200u, up, off, 0.05f, 25.0f, true, -1.0f);
+    CHECK(feed(&rz, 200u, up, off, 0.05f, 25.0f, true, NAN) == IC_OK);
+    CHECK(rz.q == IC_Q_REZERO_IMU);
+
+    /* Moving at power-up: 30 km/h all the time. Never completes, falls back to the stored bias with the lower quality. */
+    imucal_t stored, work;
+    const float sb[3] = {0.3f, -0.2f, 0.1f};
+    stored_cal(&stored, sb, 25.0f);
+    ic_rz_start(&rz, &p, 400u, &stored);
+    CHECK(rz.q == IC_Q_STORED);
+    CHECK(feed(&rz, 1000u, up, zero, 0.05f, 25.0f, true, 30.0f) == IC_ERR_RZ_MOVING);
+    CHECK(!rz.done && rz.q == IC_Q_STORED);
+    NEAR(rz.bias[0], 0.3f, 1e-6f);
+    NEAR(rz.bias[1], -0.2f, 1e-6f);
+    work = stored;
+    work.gyro_bias_dps[0] = 9.0f;
+    CHECK(ic_rz_commit(&rz, &work) == IC_Q_STORED);
+    NEAR(work.gyro_bias_dps[0], 0.3f, 1e-6f);
+    CHECK(ic_crc_ok(&work) && work.cal_version == 5u);
+
+    /* Speed boundary: exactly 1.0 km/h is still stationary, 1.01 is moving. */
+    ic_rz_start(&rz, &p, 400u, NULL);
+    CHECK(feed(&rz, 400u, up, zero, 0.05f, 25.0f, true, 1.0f) == IC_OK);
+    ic_rz_start(&rz, &p, 400u, NULL);
+    CHECK(feed(&rz, 1u, up, zero, 0.05f, 25.0f, true, 1.01f) == IC_ERR_RZ_MOVING);
+
+    /* A window interrupted late is thrown away whole: 300 samples at 2.0 dps, then a moving sample, then 400 at 0.3 dps. */
+    const float two[3] = {2.0f, 2.0f, 2.0f}, pt3[3] = {0.3f, 0.3f, 0.3f};
+    ic_rz_start(&rz, &p, 400u, NULL);
+    CHECK(feed(&rz, 300u, up, two, 0.05f, 25.0f, false, 0.0f) == IC_RZ_PENDING);
+    CHECK(feed(&rz, 1u, up, two, 0.05f, 25.0f, true, 5.0f) == IC_ERR_RZ_MOVING);
+    CHECK(rz.restarts == 1u);
+    CHECK(feed(&rz, 400u, up, pt3, 0.05f, 25.0f, false, 0.0f) == IC_OK);
+    NEAR(rz.bias[0], 0.3f, 0.01f);
+
+    /* Gates: a gyro spike, a gravity spike, the sensor's settling flag. 1.3 g is inside the 0.35 g gate. */
+    const float spike[3] = {12.0f, 0, 0}, bump[3] = {0, 0, 1.4f}, ok13[3] = {0, 0, 1.3f};
+    ic_rz_start(&rz, &p, 400u, NULL);
+    feed(&rz, 10u, up, zero, 0.05f, 25.0f, false, 0.0f);
+    CHECK(ic_rz_add(&rz, up, spike, 25.0f, false, false, 0.0f) == IC_ERR_RZ_MOVING);
+    CHECK(rz.restarts == 1u);
+    CHECK(ic_rz_add(&rz, bump, zero, 25.0f, false, false, 0.0f) == IC_ERR_RZ_MOVING); /* empty window: not counted */
+    CHECK(rz.restarts == 1u);
+    CHECK(ic_rz_add(&rz, ok13, zero, 25.0f, false, false, 0.0f) == IC_RZ_PENDING);
+    CHECK(ic_rz_add(&rz, up, zero, 25.0f, true, false, 0.0f) == IC_ERR_RZ_MOVING); /* settling */
+    CHECK(rz.restarts == 2u);
+
+    /* Engine vibration on the gyro: the window completes but fails the std test; the bias stays the stored one. */
+    ic_rz_start(&rz, &p, 400u, &stored);
+    CHECK(feed(&rz, 400u, up, zero, 1.5f, 25.0f, false, 0.0f) == IC_ERR_MOVING);
+    CHECK(!rz.done && rz.q == IC_Q_STORED && rz.restarts == 1u);
+
+    /* Step limit: stored (0.3, -0.2, 0.1) at 25 C. A fresh X of 1.0 is 0.7 away: rejected even though the car is perfectly still. */
+    const float far[3] = {1.0f, -0.2f, 0.1f}, near04[3] = {0.7f, -0.2f, 0.1f};
+    ic_rz_start(&rz, &p, 400u, &stored);
+    CHECK(feed(&rz, 400u, up, far, 0.05f, 25.0f, false, 0.0f) == IC_ERR_RZ_STEP);
+    CHECK(rz.step_rejects == 1u && !rz.done && rz.q == IC_Q_STORED);
+    NEAR(rz.bias[0], 0.3f, 1e-6f);
+    /* 0.4 away at the same temperature: limit 0.3, rejected. At 35 C the limit is 0.3 + 0.015 x 10 = 0.45: accepted. */
+    ic_rz_start(&rz, &p, 400u, &stored);
+    CHECK(feed(&rz, 400u, up, near04, 0.05f, 25.0f, false, 0.0f) == IC_ERR_RZ_STEP);
+    ic_rz_start(&rz, &p, 400u, &stored);
+    CHECK(feed(&rz, 400u, up, near04, 0.05f, 35.0f, false, 0.0f) == IC_OK);
+    NEAR(rz.bias[0], 0.7f, 0.01f);
+    NEAR(rz.temp_c, 35.0f, 1e-3f);
+
+    /* No stored bias and a bad window (8 dps = a turning car): rejected, quality stays NONE, commit touches nothing. */
+    const float turning[3] = {0, 0, 8.0f};
+    ic_cal_identity(&work);
+    const uint32_t crc0 = work.crc;
+    ic_rz_start(&rz, &p, 400u, NULL);
+    CHECK(feed(&rz, 400u, up, turning, 0.05f, 25.0f, false, 0.0f) == IC_ERR_GYRO_OFFSET);
+    CHECK(rz.q == IC_Q_NONE && ic_rz_commit(&rz, &work) == IC_Q_NONE && work.crc == crc0);
+
+    /* A stored record with a bad CRC, or without the bias flag, is not trusted as a stored bias. */
+    imucal_t bad = stored;
+    bad.gyro_bias_dps[0] = 1.5f; /* not resealed */
+    ic_rz_start(&rz, &p, 400u, &bad);
+    CHECK(rz.q == IC_Q_NONE && !rz.stored_valid);
+    bad = stored;
+    bad.flags &= ~IC_F_GYRO_BIAS;
+    ic_seal(&bad);
+    ic_rz_start(&rz, &p, 400u, &bad);
+    CHECK(rz.q == IC_Q_NONE);
+
+    /* Commit of a fresh bias: bias, temperature and flags are updated, the mount and the version are not, the CRC is valid. */
+    ic_rz_start(&rz, &p, 400u, &stored);
+    CHECK(feed(&rz, 400u, up, near04, 0.05f, 35.0f, true, 0.0f) == IC_OK);
+    work = stored;
+    CHECK(ic_rz_commit(&rz, &work) == IC_Q_REZERO_SPEED);
+    NEAR(work.gyro_bias_dps[0], 0.7f, 0.01f);
+    NEAR(work.temp_c, 35.0f, 1e-3f);
+    CHECK(ic_crc_ok(&work) && work.cal_version == 5u && work.mount_id == 1u);
+    CHECK(memcmp(work.rot, stored.rot, sizeof(work.rot)) == 0);
+
+    /* Window shorter than min_samples can never complete. */
+    ic_rz_start(&rz, &p, 100u, NULL);
+    CHECK(feed(&rz, 100u, up, zero, 0.05f, 25.0f, false, 0.0f) == IC_ERR_TOO_SHORT);
+}
+
 static void test_forward_event(void)
 {
     ic_level_t lv;
@@ -328,7 +503,7 @@ static void test_forward_event(void)
     }
     ic_fwd_estimate(&ev, &lv, +1, &p, &f);
     CHECK(f.st == IC_OK);
-    NEAR(f.yaw_deg, 53.1301f, 0.01f);
+    NEAR(f.yaw_deg, 53.1301f, 0.04f); /* level-window noise: 5 sigma = 0.035 deg */
     NEAR(f.horiz_g, 0.5f, 1e-3f);
     CHECK(f.yaw_sigma_deg < 0.01f); /* constant input: no variation */
     /* Braking: the same direction reads negative, sign = -1 recovers the forward direction. */
@@ -339,9 +514,9 @@ static void test_forward_event(void)
     }
     ic_fwd_estimate(&ev, &lv, -1, &p, &f);
     CHECK(f.st == IC_OK);
-    NEAR(f.yaw_deg, 53.1301f, 0.01f);
+    NEAR(f.yaw_deg, 53.1301f, 0.04f); /* level-window noise: 5 sigma = 0.035 deg */
     ic_fwd_estimate(&ev, &lv, +1, &p, &f); /* wrong sign: 180 degrees away, this is why the caller must say which */
-    NEAR(fabsf(f.yaw_deg), 126.8699f, 0.01f);
+    NEAR(fabsf(f.yaw_deg), 126.8699f, 0.04f);
 
     /* Rejection paths. */
     imucal_t c;
@@ -455,10 +630,10 @@ static void test_six_position(void)
     memcpy(bad, pos, sizeof(bad));
     bad[0][0] = 1.04f; /* scale 1.0165, bias 0.0235: inside */
     CHECK(ic_six_position(bad, bias, scale, &p) == IC_OK);
-    bad[0][0] = 1.06f; /* scale 1.0265 */
+    bad[0][0] = 1.06f; /* scale 1.0265 > 1.025 */
     CHECK(ic_six_position(bad, bias, scale, &p) == IC_ERR_SIX);
     memcpy(bad, pos, sizeof(bad));
-    bad[4][2] = 1.2f; /* bias 0.107 g > 0.05 */
+    bad[4][2] = 1.2f; /* bias 0.107 g > 0.08 */
     CHECK(ic_six_position(bad, bias, scale, &p) == IC_ERR_SIX);
     memcpy(bad, pos, sizeof(bad));
     bad[3][0] = 0.15f; /* off-axis 0.15 g > 0.1 g: not really on that axis */
@@ -490,9 +665,9 @@ static void test_roll_pitch(void)
 
 static void test_tempco(void)
 {
-    NEAR(ic_gyro_bias_tempco_bound_dps(25.0f, 35.0f), 0.05f, 1e-6f); /* 0.005 dps/C x 10 C */
-    NEAR(ic_gyro_bias_tempco_bound_dps(35.0f, 25.0f), 0.05f, 1e-6f);
-    NEAR(ic_accel_bias_tempco_bound_g(25.0f, 45.0f), 0.003f, 1e-6f); /* 0.15 mg/C x 20 C */
+    NEAR(ic_gyro_bias_tempco_bound_dps(25.0f, 35.0f), 0.15f, 1e-6f); /* 0.015 dps/C x 10 C */
+    NEAR(ic_gyro_bias_tempco_bound_dps(35.0f, 25.0f), 0.15f, 1e-6f);
+    NEAR(ic_accel_bias_tempco_bound_g(25.0f, 45.0f), 0.01f, 1e-6f); /* 0.5 mg/C x 20 C */
 }
 
 int main(void)
@@ -503,6 +678,8 @@ int main(void)
     test_bias_and_noise();
     test_rejections();
     test_merge();
+    test_st_worst_unit();
+    test_rezero();
     test_combine();
     test_forward_event();
     test_end_to_end();
