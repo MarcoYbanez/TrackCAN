@@ -22,7 +22,7 @@ Note: `um2488-stm32h745.pdf` is the discovery-board manual, not the STM32H745 re
 ## 2. Time model
 
 **Master clock.** The DataLogger keeps one 64-bit tick count from GPT2 (TCAN-44: GPT2 input capture, pins 40 and 15, clock frequency **unverified**). The schema's 32-bit `*TimeUs` is that count divided down to microseconds, truncated to 32 bits (wraps at 2^32 us = 4294.967296 s = 71.58 min [verified, schema]).
-GPT2 is a 32-bit counter, so the raw tick count itself wraps at 2^32 / f: 28.63 s at 150 MHz, 57.27 s at 75 MHz, 178.96 s at 24 MHz [derived; f unverified]. The firmware must extend it to 64 bits at least that often. The PPS capture (1 Hz) and IMU capture (about 1 kHz) ISRs do it while they run; **if both stop (GNSS and IMU lost), a periodic read or the GPT2 rollover interrupt is needed** [derived requirement, not in the code here].
+GPT2 is a 32-bit counter, so the raw tick count itself wraps at 2^32 / f: 28.63 s at 150 MHz, 57.27 s at 75 MHz, 178.96 s at 24 MHz [derived; f unverified]. The firmware must extend it to 64 bits at least that often. The PPS capture (1 Hz) and IMU capture (up to 1667 Hz) ISRs do it while they run; **if both stop (GNSS and IMU lost), a periodic read or the GPT2 rollover interrupt is needed** [derived requirement, not in the code here].
 
 **What "UTC" means here.** `y = unix_us(local_us)` is a linear model fitted by `gi_clk_est` from pairs (local capture time of a PPS edge, UTC microsecond of that edge). It is the time of the *edge*, not of any serial message. Nothing is ever written back to the counter, so sample times stay monotonic by construction; a revised UTC model only changes how the log is interpreted.
 
