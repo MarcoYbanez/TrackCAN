@@ -96,7 +96,7 @@ Processed, calibrated samples in the **vehicle frame**. Axes are PROVISIONAL unt
 
 | ID | Message | Bytes | Signals |
 |---|---|---|---|
-| 0x520 | ImuAccel | 0-1, 2-3, 4-5 | `AccelX`, `AccelY`, `AccelZ` int16, 0.001 g, [-32.767, 32.767], 0x8000 invalid. Sensor full scale is smaller [doc: the ICM-42688-P offers +-16 g, to be confirmed from the datasheet] |
+| 0x520 | ImuAccel | 0-1, 2-3, 4-5 | `AccelX`, `AccelY`, `AccelZ` int16, 0.001 g, [-32.767, 32.767], 0x8000 invalid. Sensor full scale is smaller [doc: the ISM330DHCX (SparkFun SEN-19764, from 2026-12-19) offers +-16 g, DS13012; its 0.488 mg/LSB at +-16 g fits the 0.001 g scale] |
 | | | 6 | `ImuSeq` uint8 |
 | | | 7 bit 0-3 | `SampleValid`, `Saturated` (an axis is clipped), `CalApplied`, `Repeated` (old value sent again: stale) |
 | 0x521 | ImuGyro | 0-1, 2-3, 4-5 | `GyroX`, `GyroY`, `GyroZ` int16, 0.1 deg/s, [-3276.7, 3276.7], 0x8000 invalid. `GyroZ` is the yaw **rate** |

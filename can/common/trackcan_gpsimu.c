@@ -1131,47 +1131,103 @@ bool gi_net_to_utc(const struct gi_net_clk *n, uint32_t local_us, uint64_t *utc_
     return true;
 }
 
-/* ---- IMU FIFO timestamps ---- */
-void gi_fifo_ts_init(struct gi_fifo_ts *s, uint32_t expected_delta)
+/* ---- IMU FIFO (ST ISM330DHCX) ---- */
+void gi_st_fifo_init(struct gi_st_fifo *s, const struct gi_st_cfg *cfg)
 {
     memset(s, 0, sizeof(*s));
-    s->expected = expected_delta;
+    s->cfg = *cfg;
 }
 
-void gi_fifo_ts_reset(struct gi_fifo_ts *s)
+void gi_st_fifo_reset(struct gi_st_fifo *s)
 {
-    s->have = false;
-    s->ext = 0;
+    s->have_ts = false;
+    s->ts_ext = 0;
+    s->n_xl = 0;
+    s->n_g = 0;
 }
 
-uint64_t gi_fifo_ts_step(struct gi_fifo_ts *s, uint16_t raw, uint32_t *lost)
+uint32_t gi_st_period_mticks(uint32_t coeff)
 {
-    uint32_t delta, k;
+    return (uint32_t)rdiv((int64_t)coeff * 40000 * 1000, 6667); /* 40 kHz tick, ODR 6667 / coeff Hz */
+}
 
-    *lost = 0;
-    s->packets++;
-    if (!s->have) {
-        s->have = true;
-        s->last_raw = raw;
-        s->ext = raw;
-        return s->ext;
+/* words missing between two timestamp words for one sensor: the time that passed, in periods, minus the words that arrived */
+static uint32_t st_missing(int64_t elapsed_mticks, uint32_t seen, uint32_t period)
+{
+    int64_t extra;
+
+    if (period == 0u) {
+        return 0u;
     }
-    delta = (uint16_t)(raw - s->last_raw);
-    s->ext += delta;
-    s->last_raw = raw;
-    if (s->expected > 0u) {
-        k = (delta + s->expected / 2u) / s->expected; /* samples this delta spans */
-        if (k == 0u) {
-            s->odd++; /* closer than half a sample: duplicate or a bad timestamp */
+    extra = elapsed_mticks - (int64_t)seen * period;
+    return extra > (int64_t)(period / 2u) ? (uint32_t)((extra + period / 2u) / period) : 0u;
+}
+
+enum gi_st_kind gi_st_fifo_word(struct gi_st_fifo *s, const uint8_t w[7], struct gi_st_item *out)
+{
+    uint8_t tag = (uint8_t)(w[0] >> 3);
+    uint32_t i;
+
+    memset(out, 0, sizeof(*out));
+    s->words++;
+    if (tag == GI_ST_TAG_TIMESTAMP) {
+        uint32_t raw = (uint32_t)w[1] | (uint32_t)w[2] << 8 | (uint32_t)w[3] << 16 | (uint32_t)w[4] << 24;
+
+        out->kind = GI_ST_TIMESTAMP;
+        if (s->have_ts) {
+            int64_t elapsed = (int64_t)(uint32_t)(raw - s->last_raw) * 1000;
+
+            s->ts_ext += (uint32_t)(raw - s->last_raw);
+            out->lost = st_missing(elapsed, s->n_xl, s->cfg.period_xl_mticks);
+            s->lost_xl += out->lost;
+            i = st_missing(elapsed, s->n_g, s->cfg.period_g_mticks);
+            s->lost_g += i;
+            out->lost += i;
         } else {
-            *lost = k - 1u;
-            s->lost += k - 1u;
+            s->ts_ext = raw;
         }
+        s->have_ts = true;
+        s->last_raw = raw;
+        s->n_xl = 0;
+        s->n_g = 0;
+        s->timestamps++;
+        out->timed = true;
+        out->mticks = (int64_t)s->ts_ext * 1000;
+        return out->kind;
     }
-    return s->ext;
+    if (tag == GI_ST_TAG_ACCEL || tag == GI_ST_TAG_GYRO) {
+        bool xl = tag == GI_ST_TAG_ACCEL;
+        uint32_t period = xl ? s->cfg.period_xl_mticks : s->cfg.period_g_mticks;
+
+        out->kind = xl ? GI_ST_ACCEL : GI_ST_GYRO;
+        for (i = 0; i < 3u; i++) {
+            out->v[i] = (int16_t)((uint16_t)w[1 + 2u * i] | (uint16_t)((uint16_t)w[2 + 2u * i] << 8));
+        }
+        out->timed = s->have_ts;
+        if (s->have_ts) {
+            uint32_t n = xl ? s->n_xl : s->n_g;
+
+            out->mticks = (int64_t)s->ts_ext * 1000 + (int64_t)n * period + s->cfg.sample_offset_mticks - s->cfg.group_delay_mticks;
+        }
+        if (xl) {
+            s->n_xl++;
+        } else {
+            s->n_g++;
+        }
+        return out->kind;
+    }
+    if (tag == GI_ST_TAG_CFG_CHANGE) {
+        gi_st_fifo_reset(s);
+        out->kind = GI_ST_CFG_CHANGE;
+        return out->kind;
+    }
+    out->kind = GI_ST_NONE;
+    return out->kind;
 }
 
-uint64_t gi_fifo_ts_to_us(uint64_t raw, uint32_t num, uint32_t den)
+uint64_t gi_st_mticks_to_us(uint64_t mticks, int8_t freq_fine)
 {
-    return (raw * num + den / 2u) / den;
+    uint64_t d = (uint64_t)(10000 + 15 * (int)freq_fine); /* 1 + 0.0015 x FINE, scaled by 10000 */
+
+    return (mticks * 250u + d / 2u) / d; /* mticks / 1000 x 25 us x 10000 / d */
 }

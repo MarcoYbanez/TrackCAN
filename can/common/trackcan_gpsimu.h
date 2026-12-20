@@ -407,20 +407,57 @@ uint32_t gi_net_unc_us(const struct gi_net_clk *n, uint32_t local_now_us);
 /* Receiver local time to UTC microseconds, through the last PPS-tied pair. unc_us includes the producer's own uncertainty. */
 bool gi_net_to_utc(const struct gi_net_clk *n, uint32_t local_us, uint64_t *utc_us, uint32_t *unc_us);
 
-/* ---- IMU FIFO timestamps (ICM-42688-P DS-000347 section 6.1 and 12.7) ---- */
-struct gi_fifo_ts {
-    bool have;
-    uint16_t last_raw;
-    uint64_t ext;       /* unwrapped raw counts since the first packet */
-    uint32_t expected;  /* raw counts per sample, e.g. 1000 (1 us units, 1 kHz) or 938 (no CLKIN, 1 kHz) */
-    uint32_t packets, lost, odd;
+/* ---- IMU FIFO decoder: ST ISM330DHCX (DS13012 Rev 7, sections 6.5 and 9.41, 9.52, 9.60) ----
+ * A FIFO word is 7 bytes: a tag byte (sensor in bits 7..3, TAG_CNT in 2..1, parity in 0) and 6 data bytes. Samples carry NO stamp of
+ * their own. The timestamp is a separate 32-bit word (tag 0x04, 25 us per LSB nominal) written once per 1, 8 or 32 batch events
+ * (FIFO_CTRL4 DEC_TS_BATCH). The time of a sample is therefore counted: the timestamp word plus the number of that sensor's words
+ * since it, times the sample period. Times are kept in 1/1000 of a timestamp tick ("mticks") so that the period (not a whole number of ticks) does not round. */
+#define GI_ST_TAG_GYRO 0x01u
+#define GI_ST_TAG_ACCEL 0x02u
+#define GI_ST_TAG_TIMESTAMP 0x04u
+#define GI_ST_TAG_CFG_CHANGE 0x05u
+
+enum gi_st_kind {
+    GI_ST_NONE = 0, /* a 7-byte word of another kind (temperature, sensor hub, step counter): ignored */
+    GI_ST_TIMESTAMP,
+    GI_ST_ACCEL,
+    GI_ST_GYRO,
+    GI_ST_CFG_CHANGE, /* ODR/BDR changed: the counting restarts, the caller must update the periods */
 };
-void gi_fifo_ts_init(struct gi_fifo_ts *s, uint32_t expected_delta);
-void gi_fifo_ts_reset(struct gi_fifo_ts *s); /* after a FIFO overflow or an ODR change: the wrap count is unknown */
-/* Feed the 16-bit timestamp of the next packet. *lost = samples missing before it (delta of 2x expected = 1 lost). Returns the unwrapped raw count. */
-uint64_t gi_fifo_ts_step(struct gi_fifo_ts *s, uint16_t raw, uint32_t *lost);
-/* Raw counts to sensor microseconds: raw * num / den (32/30 when the sensor runs without CLKIN and with 1 us resolution, datasheet 12.7). */
-uint64_t gi_fifo_ts_to_us(uint64_t raw, uint32_t num, uint32_t den);
+
+struct gi_st_cfg {
+    uint32_t period_xl_mticks; /* accelerometer batch period, from gi_st_period_mticks(); 0 = not batched */
+    uint32_t period_g_mticks;  /* gyroscope batch period; 0 = not batched */
+    int32_t sample_offset_mticks; /* where a sample sits relative to the timestamp word that precedes it. UNVERIFIED: the datasheet text does not say; default 0 */
+    int32_t group_delay_mticks;   /* filter group delay subtracted to give measurement time. UNVERIFIED: DS13012 publishes cutoffs, no group delay for this chain; default 0 */
+};
+
+struct gi_st_item {
+    enum gi_st_kind kind;
+    int16_t v[3];       /* raw sample, X Y Z, little-endian as read */
+    bool timed;         /* a timestamp word has been seen: mticks is valid */
+    int64_t mticks;     /* measurement time in 1/1000 sensor ticks since the first timestamp word (sample time minus group delay) */
+    uint32_t lost;      /* on a TIMESTAMP item: words missing since the previous timestamp word (accel + gyro) */
+};
+
+struct gi_st_fifo {
+    struct gi_st_cfg cfg;
+    bool have_ts;
+    uint32_t last_raw;
+    uint64_t ts_ext;       /* unwrapped timestamp ticks. 2^32 ticks x 25 us = 29.8 h to wrap [derived] */
+    uint32_t n_xl, n_g;    /* words of each sensor since the last timestamp word */
+    uint32_t words, timestamps, lost_xl, lost_g;
+};
+
+void gi_st_fifo_init(struct gi_st_fifo *s, const struct gi_st_cfg *cfg);
+void gi_st_fifo_reset(struct gi_st_fifo *s); /* after a FIFO overflow, a CFG_Change word or a reconfiguration */
+/* Sample period in mticks for an ODR coefficient (DS13012 9.52: 512 at 12.5 Hz ... 8 at 833 Hz, 4 at 1667 Hz, 2 at 3333 Hz, 1 at 6667 Hz).
+ * Timestamp and ODR run from the same internal clock, so the period in TICKS is 40000 / (6667 / coeff) whatever INTERNAL_FREQ_FINE is. */
+uint32_t gi_st_period_mticks(uint32_t odr_coeff);
+/* Decode one 7-byte word. Timestamps are unwrapped; on a timestamp word the missing words since the previous one are counted. */
+enum gi_st_kind gi_st_fifo_word(struct gi_st_fifo *s, const uint8_t w[7], struct gi_st_item *out);
+/* mticks to sensor microseconds, corrected with INTERNAL_FREQ_FINE (register 63h, signed): us = ticks x 25 / (1 + 0.0015 x FINE) (DS13012 9.41). */
+uint64_t gi_st_mticks_to_us(uint64_t mticks, int8_t freq_fine);
 
 /*
  * The GNSS speed for a display that wants it as an extra, clearly labelled source. Returns false (and writes
