@@ -17,7 +17,7 @@ MUTATIONS = [  # (name, file, old, new)
     ("C: GNSS latitude written big-endian-wrong (lon bytes swapped)", R, "w32(&w, (uint32_t)(e->pos_valid ? e->lat_e7 : GI_I32_INVALID));\n\tw32(&w, (uint32_t)(e->pos_valid ? e->lon_e7", "w32(&w, (uint32_t)(e->pos_valid ? e->lon_e7 : GI_I32_INVALID));\n\tw32(&w, (uint32_t)(e->pos_valid ? e->lat_e7"),
     ("C: invalid latitude not forced to its sentinel", R, "w32(&w, (uint32_t)(e->pos_valid ? e->lat_e7 : GI_I32_INVALID));", "w32(&w, (uint32_t)e->lat_e7);"),
     ("C: incomplete flag dropped", R, "bit(incomplete, 15)", "0u"),
-    ("C: raw IMU sample time replaced by 0", R, "w32(&w, p->sample_us);\n\tfor (int i = 0; i < 3; i++)\n\t\tw16(&w, (uint16_t)p->accel[i]);", "w32(&w, 0);\n\tfor (int i = 0; i < 3; i++)\n\t\tw16(&w, (uint16_t)p->accel[i]);"),
+    ("C: raw IMU sample time replaced by 0", R, "w32(&w, p->untimed ? 0u : p->sample_us);\n\tfor (int i = 0; i < 3; i++)\n\t\tw16(&w, (uint16_t)p->accel[i]);", "w32(&w, 0);\n\tfor (int i = 0; i < 3; i++)\n\t\tw16(&w, (uint16_t)p->accel[i]);"),
     ("C: time record skew sign lost", R, "w32(&w, (uint32_t)t->skew_ppb);", "w32(&w, (uint32_t)(t->skew_ppb < 0 ? -t->skew_ppb : t->skew_ppb));"),
     ("C: line parser accepts a short payload", R, "if (nd != declared || (*p", "if (nd == 0 || (*p"),
     ("C: line parser ignores trailing text", R, "(*p != '\\0' && !(*p == '\\n' && p[1] == '\\0'))", "false"),
@@ -35,7 +35,26 @@ MUTATIONS = [  # (name, file, old, new)
     ("C: raw IMU written in the daily log", S, "case 0x02: return SEG_REC_NEVER;", "case 0x02: return SEG_DAILY_FAST_MS;"),
     ("C: processed IMU daily interval 1 s", S, "case 0x03: return SEG_DAILY_FAST_MS;", "case 0x03: return SEG_DAILY_SLOW_MS;"),
 ]
+MUTATIONS += [  # TCAN-51 ST ISM330DHCX changes
+    ("C: the 4000 deg/s gyro range accepted", R, "fs == 2000 ? 560u : 0u", "fs == 2000 ? 560u : fs == 4000 ? 1120u : 0u"),
+    ("C: calibration quality shifted to the wrong bits", R, "((uint32_t)c->quality << 2)", "((uint32_t)c->quality << 3)"),
+    ("C: re-zero pending flag dropped", R, " | bit(c->rezero_pending, 4)", ""),
+    ("C: untimed sample keeps its time", R, "p->untimed ? 0u : p->sample_us", "p->sample_us"),
+    ("C: gyro 1000 dps sensitivity wrong", R, "fs == 1000 ? 280u", "fs == 1000 ? 140u"),
+    ("C: accel 16 g sensitivity wrong", R, "fs == 16 ? 488u", "fs == 16 ? 480u"),
+    ("C: decoder accepts an illegal range", R, "return lr_range_ok(c->accel_fs_g, c->gyro_fs_dps); /* a range", "return true; /* a range"),
+    ("C: header IMU model not written", R, "w8(&w, h->imu_model);", "w8(&w, 0);"),
+    ("C: gyro settling flag dropped", R, " | bit(p->gyro_settling, 3)", ""),
+]
 PY_MUTATIONS = [
+    ("PY export: the 4000 deg/s range accepted", E, "2000: 560}", "2000: 560, 4000: 1120}"),
+    ("PY export: gyro scale factor wrong", E, "g0 * gm * 0.000125", "g0 * gm * 0.00125"),
+    ("PY export: untimed sample moves the unwrapping", E, "x = 0 if (fl >> 2) & 1 else unwrap(epoch, st)", "x = unwrap(epoch, st)"),
+    ("PY export: quality name table shifted", E, 'QUALITY = ["NONE", "STORED", "REZERO_IMU", "REZERO_SPEED"]', 'QUALITY = ["NONE", "REZERO_IMU", "STORED", "REZERO_SPEED"]'),
+    ("PY check: the 4000 deg/s range accepted", C, "GYRO_FS_DPS = {125, 250, 500, 1000, 2000}", "GYRO_FS_DPS = {125, 250, 500, 1000, 2000, 4000}"),
+    ("PY check: old header length accepted", C, "REC_LEN = {0: 26,", "REC_LEN = {0: 24,"),
+    ("PY check: unknown IMU model accepted", C, "IMU_MODELS = {0, 1}", "IMU_MODELS = set(range(256))"),
+
     ("PY export: unwrap difference not signed", E, "% 2 ** 32 - 2 ** 31  # signed", "% 2 ** 32  # signed"),
     ("PY export: skew correction dropped", E, "utc = unix * 1000000 + dx + (dx * skew) // 10 ** 9", "utc = unix * 1000000 + dx"),
     ("PY export: skew sign flipped", E, "dx + (dx * skew) // 10 ** 9", "dx - (dx * skew) // 10 ** 9"),

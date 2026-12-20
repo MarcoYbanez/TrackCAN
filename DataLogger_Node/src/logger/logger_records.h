@@ -35,13 +35,13 @@ enum lr_type {
 };
 
 /* Payload sizes in bytes. */
-#define LR_LEN_HEADER 24u
+#define LR_LEN_HEADER 26u
 #define LR_LEN_GNSS 38u
 #define LR_LEN_IMU_RAW 22u
 #define LR_LEN_IMU_PROC 30u
 #define LR_LEN_TIME 22u
 #define LR_LEN_MARK 14u
-#define LR_LEN_CAL 16u
+#define LR_LEN_CAL 30u
 #define LR_LEN_HEALTH 16u
 #define LR_PAYLOAD_MAX 38u
 /* "4294967295,REC,001,38," + 2 hex digits per byte + newline + NUL */
@@ -59,6 +59,19 @@ enum lr_mark_kind {
 };
 enum lr_mark_source { LR_SRC_GNSS = 0, LR_SRC_IMU_RAW = 1, LR_SRC_IMU_PROC = 2, LR_SRC_LOGGER = 3 };
 
+/* The IMU in the header (TCAN-51 after the owner's change of 2026-12-19: SparkFun ISM330DHCX, ST). */
+enum lr_imu_model { LR_IMU_NONE = 0, LR_IMU_ISM330DHCX = 1 };
+
+/* Calibration quality at key-on: the same four levels and numbers as ic_quality_t of the IMU calibration (TCAN-48, trackcan_imucal.h). */
+enum lr_cal_quality { LR_Q_NONE = 0, LR_Q_STORED = 1, LR_Q_REZERO_IMU = 2, LR_Q_REZERO_SPEED = 3 };
+
+/* The ranges the log accepts. The CAN schema carries gyro to +-3276.7 deg/s, so the ISM330DHCX's +-4000 deg/s range is NOT allowed (+-2000 or lower only);
+ * accel +-2, 4, 8 and 16 g (the schema reaches +-32.767 g). Sensitivities are the datasheet's (DS13012 table 2, as quoted in the TCAN-48 journal):
+ * accel 61, 122, 244, 488 ug/LSB; gyro 4.375, 8.75, 17.5, 35, 70 mdps/LSB, returned here in units of 0.125 mdps (35, 70, 140, 280, 560). 0 = not allowed. */
+bool lr_range_ok(uint8_t accel_fs_g, uint16_t gyro_fs_dps);
+uint16_t lr_accel_ug_per_lsb(uint8_t accel_fs_g);
+uint16_t lr_gyro_mdps8_per_lsb(uint16_t gyro_fs_dps);
+
 /* ---- decoded forms (what the encoders take and the decoders give) ---- */
 struct lr_header {
 	uint8_t format_version, schema_major, schema_minor, clock_epoch;
@@ -70,17 +83,22 @@ struct lr_header {
 	uint32_t write_us; /* producer clock when the header was written */
 	uint32_t unix_sec; /* UTC second that contains write_us, 0xFFFFFFFF unknown */
 	uint32_t us_in_sec; /* 0xFFFFFFFF unknown */
-	uint16_t imu_odr_hz;
+	uint16_t imu_odr_hz; /* nominal raw rate: 833 or 1667 (the ISM330DHCX has no 1 kHz), 0 = no IMU */
 	uint8_t gnss_rate_hz;
 	uint8_t imu_proc_rate_hz;
+	uint8_t imu_model; /* lr_imu_model */
 };
 
+/* One raw sample = one accelerometer word and one gyroscope word of the FIFO paired by their count since the last timestamp word (ST: 16-bit counts at the
+ * selected range, the scale is in the calibration record). */
 struct lr_imu_raw {
-	uint16_t raw_seq; /* counts FIFO packets, wraps at 65536 */
+	uint16_t raw_seq; /* counts samples, wraps at 65536 */
 	uint8_t clock_epoch;
-	bool saturated, overflow_before, time_estimated; /* time_estimated: no usable FIFO time stamp, time = previous + period */
-	uint32_t sample_us; /* measurement time (producer clock), NOT the time it was read or written */
-	int16_t accel[3], gyro[3], temp; /* sensor counts, scale in the CAL record */
+	bool saturated, overflow_before; /* overflow_before: the FIFO overflowed before this sample (words lost, the timestamp counting restarts) */
+	bool untimed; /* no timestamp word had been seen: sample_us is NOT valid (written 0) */
+	bool gyro_settling; /* the sensor flagged its gyro as still settling after a power or mode change */
+	uint32_t sample_us; /* measurement time on the producer clock from the TCAN-47 decoder (gi_st_fifo_word, gi_st_mticks_to_us, then gi_clk_est), NOT read or write time */
+	int16_t accel[3], gyro[3], temp; /* sensor counts */
 };
 
 struct lr_imu_proc {
@@ -112,11 +130,17 @@ struct lr_mark {
 struct lr_cal {
 	uint8_t cal_version, mount_id;
 	bool cal_valid, cal_applied;
-	uint8_t accel_fs_g;
-	uint16_t gyro_fs_dps, odr_hz;
+	uint8_t quality;	  /* lr_cal_quality: NONE, STORED, REZERO_IMU, REZERO_SPEED (TCAN-48 automatic gyro re-zero at key-on) */
+	bool rezero_pending;  /* the key-on window is still collecting: quality is still the earlier one */
+	uint8_t accel_fs_g;	  /* 2, 4, 8 or 16 */
+	uint16_t gyro_fs_dps; /* 125, 250, 500, 1000 or 2000. 4000 is refused: it exceeds the schema's +-3276.7 deg/s */
+	uint16_t odr_hz;	  /* nominal: 833 or 1667 */
 	uint8_t filter_id;
-	uint16_t group_delay_us; /* the filter delay already subtracted from sample_us */
-	uint32_t params_crc; /* opaque: a CRC-32 of the calibration parameter set, defined by TCAN-48 */
+	uint16_t group_delay_us; /* the filter delay already subtracted from sample_us (UNVERIFIED for this chip, TCAN-47) */
+	uint32_t params_crc;	 /* the CRC-32 of the TCAN-48 calibration record (imucal_t.crc): names the set that was applied */
+	int16_t gyro_bias_cdps[3]; /* the gyro bias subtracted in the processed records, sensor axes, 0.01 deg/s; INT16_MIN unknown */
+	uint32_t rezero_us;		   /* producer clock when the fresh re-zero window completed; 0 = none this power cycle */
+	uint32_t period_mticks;	   /* the exact sample period in 1/1000 timestamp tick (gi_st_period_mticks: 47998 at 833 Hz, 23999 at 1667 Hz); 0 unknown */
 };
 
 struct lr_health {
@@ -135,6 +159,7 @@ size_t lr_enc_imu_raw(const struct lr_imu_raw *r, uint8_t *out);
 size_t lr_enc_imu_proc(const struct lr_imu_proc *p, uint8_t *out);
 size_t lr_enc_time(const struct lr_time *t, uint8_t *out);
 size_t lr_enc_mark(const struct lr_mark *m, uint8_t *out);
+/* Returns 0 (writes nothing) for a range lr_range_ok refuses or a quality above 3. */
 size_t lr_enc_cal(const struct lr_cal *c, uint8_t *out);
 size_t lr_enc_health(const struct lr_health *h, uint8_t *out);
 

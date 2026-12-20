@@ -24,8 +24,11 @@ FRAME = re.compile(r"^(\d+),(TX|RX),([0-9A-F]{3}),([0-8]),([0-9A-F]*)$")
 NOTE = re.compile(r"^(\d+),NOTE,,,(.*)$")
 FILE_NAME = re.compile(r"^(?:LOG(\d{4})|[DM](\d{7}))\.CSV$", re.IGNORECASE)  # old, daily, high-res
 REC = re.compile(r"^(\d+),REC,([0-9A-F]{3}),(\d+),([0-9A-F]*)$")
-REC_LEN = {0: 24, 1: 38, 2: 22, 3: 30, 4: 22, 5: 14, 6: 16, 7: 16}  # docs/log-format-gpsimu.md section 3
+REC_LEN = {0: 26, 1: 38, 2: 22, 3: 30, 4: 22, 5: 14, 6: 30, 7: 16}  # docs/log-format-gpsimu.md section 3
 REC_DAILY_MS = {1: 1000, 3: 100}  # the daily interval of the GNSS epoch and processed IMU records; raw IMU (2) is not written in a daily log
+ACCEL_FS_G = {2, 4, 8, 16}  # the ISM330DHCX ranges the log may carry; gyro +-4000 deg/s is NOT allowed: the CAN schema stops at +-3276.7 deg/s
+GYRO_FS_DPS = {125, 250, 500, 1000, 2000}
+IMU_MODELS = {0, 1}  # none, ISM330DHCX
 # CAN frames that belong together share a sequence byte (can/trackcan.dbc): id -> byte. A daily log must keep or drop such a group whole.
 GROUPS = {"gnss": {0x510: 6, 0x511: 6, 0x512: 7, 0x513: 6, 0x514: 6}, "imu": {0x520: 6, 0x521: 6}}
 HEARTBEAT_ID = 0x702
@@ -80,6 +83,13 @@ def check_records(name, rec_lines, frames, notes):
     daily = any(text.startswith("mode=daily") for _, text in notes)
     if rec_lines[0][1] != 0 or rec_lines[0][2][0] != 2:
         problems.append(f"{name}: the first GPS/IMU record is not a header record of format version 2")
+    for _, typ, p in rec_lines:
+        if typ == 6 and (p[3] not in ACCEL_FS_G or int.from_bytes(p[4:6], "little") not in GYRO_FS_DPS):
+            problems.append(f"{name}: calibration record with sensor range accel {p[3]} g / gyro {int.from_bytes(p[4:6], 'little')} deg/s (gyro at most 2000 deg/s)")
+            break
+        if typ == 0 and p[24] not in IMU_MODELS:
+            problems.append(f"{name}: header record with unknown IMU model {p[24]}")
+            break
     explained = bool(rec_lines and any(typ == 5 and p[0] in (1, 2, 3, 5) for _, typ, p in rec_lines)) or any(t.startswith("dropped=") for _, t in notes)
     last_t, last_seq = {}, {}
     for t, typ, p in rec_lines:

@@ -83,6 +83,8 @@ size_t lr_enc_header(const struct lr_header *h, uint8_t *out)
 	w16(&w, h->imu_odr_hz);
 	w8(&w, h->gnss_rate_hz);
 	w8(&w, h->imu_proc_rate_hz);
+	w8(&w, h->imu_model);
+	w8(&w, 0);
 	return w.n;
 }
 
@@ -115,6 +117,7 @@ bool lr_dec_header(const uint8_t *in, size_t len, struct lr_header *h)
 	h->imu_odr_hz = (uint16_t)r16(&r);
 	h->gnss_rate_hz = (uint8_t)r8(&r);
 	h->imu_proc_rate_hz = (uint8_t)r8(&r);
+	h->imu_model = (uint8_t)r8(&r);
 	return true;
 }
 
@@ -200,8 +203,8 @@ size_t lr_enc_imu_raw(const struct lr_imu_raw *p, uint8_t *out)
 
 	w16(&w, p->raw_seq);
 	w8(&w, p->clock_epoch);
-	w8(&w, bit(p->saturated, 0) | bit(p->overflow_before, 1) | bit(p->time_estimated, 2));
-	w32(&w, p->sample_us);
+	w8(&w, bit(p->saturated, 0) | bit(p->overflow_before, 1) | bit(p->untimed, 2) | bit(p->gyro_settling, 3));
+	w32(&w, p->untimed ? 0u : p->sample_us);
 	for (int i = 0; i < 3; i++)
 		w16(&w, (uint16_t)p->accel[i]);
 	for (int i = 0; i < 3; i++)
@@ -222,7 +225,8 @@ bool lr_dec_imu_raw(const uint8_t *in, size_t len, struct lr_imu_raw *p)
 	f = r8(&r);
 	p->saturated = tst(f, 0);
 	p->overflow_before = tst(f, 1);
-	p->time_estimated = tst(f, 2);
+	p->untimed = tst(f, 2);
+	p->gyro_settling = tst(f, 3);
 	p->sample_us = r32(&r);
 	for (int i = 0; i < 3; i++)
 		p->accel[i] = (int16_t)r16(&r);
@@ -369,13 +373,30 @@ bool lr_dec_mark(const uint8_t *in, size_t len, struct lr_mark *m)
 }
 
 /* ---- calibration and sensor configuration ---- */
+uint16_t lr_accel_ug_per_lsb(uint8_t fs)
+{
+	return fs == 2 ? 61u : fs == 4 ? 122u : fs == 8 ? 244u : fs == 16 ? 488u : 0u;
+}
+
+uint16_t lr_gyro_mdps8_per_lsb(uint16_t fs)
+{
+	return fs == 125 ? 35u : fs == 250 ? 70u : fs == 500 ? 140u : fs == 1000 ? 280u : fs == 2000 ? 560u : 0u;
+}
+
+bool lr_range_ok(uint8_t accel_fs_g, uint16_t gyro_fs_dps)
+{
+	return lr_accel_ug_per_lsb(accel_fs_g) != 0u && lr_gyro_mdps8_per_lsb(gyro_fs_dps) != 0u;
+}
+
 size_t lr_enc_cal(const struct lr_cal *c, uint8_t *out)
 {
 	struct wr w = {out, 0};
 
+	if (!lr_range_ok(c->accel_fs_g, c->gyro_fs_dps) || c->quality > LR_Q_REZERO_SPEED)
+		return 0;
 	w8(&w, c->cal_version);
 	w8(&w, c->mount_id);
-	w8(&w, bit(c->cal_valid, 0) | bit(c->cal_applied, 1));
+	w8(&w, bit(c->cal_valid, 0) | bit(c->cal_applied, 1) | ((uint32_t)c->quality << 2) | bit(c->rezero_pending, 4));
 	w8(&w, c->accel_fs_g);
 	w16(&w, c->gyro_fs_dps);
 	w16(&w, c->odr_hz);
@@ -383,6 +404,10 @@ size_t lr_enc_cal(const struct lr_cal *c, uint8_t *out)
 	w8(&w, 0);
 	w16(&w, c->group_delay_us);
 	w32(&w, c->params_crc);
+	for (int i = 0; i < 3; i++)
+		w16(&w, (uint16_t)c->gyro_bias_cdps[i]);
+	w32(&w, c->rezero_us);
+	w32(&w, c->period_mticks);
 	return w.n;
 }
 
@@ -398,6 +423,8 @@ bool lr_dec_cal(const uint8_t *in, size_t len, struct lr_cal *c)
 	f = r8(&r);
 	c->cal_valid = tst(f, 0);
 	c->cal_applied = tst(f, 1);
+	c->quality = (uint8_t)((f >> 2) & 3u);
+	c->rezero_pending = tst(f, 4);
 	c->accel_fs_g = (uint8_t)r8(&r);
 	c->gyro_fs_dps = (uint16_t)r16(&r);
 	c->odr_hz = (uint16_t)r16(&r);
@@ -405,7 +432,11 @@ bool lr_dec_cal(const uint8_t *in, size_t len, struct lr_cal *c)
 	(void)r8(&r);
 	c->group_delay_us = (uint16_t)r16(&r);
 	c->params_crc = r32(&r);
-	return true;
+	for (int i = 0; i < 3; i++)
+		c->gyro_bias_cdps[i] = (int16_t)r16(&r);
+	c->rezero_us = r32(&r);
+	c->period_mticks = r32(&r);
+	return lr_range_ok(c->accel_fs_g, c->gyro_fs_dps); /* a range the log never writes is damage */
 }
 
 /* ---- health ---- */

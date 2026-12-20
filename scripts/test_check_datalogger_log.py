@@ -135,9 +135,10 @@ CASES = [  # (name, lines, expected exit code: 0 pass, 1 fail)
 ]
 
 # ---- GPS/IMU record lines (TCAN-51) ----
-V_HDR = "02015A19030702057856341240C3336990D00300E8030A64"
+V_HDR = "02015A19030702057856341240C3336990D0030041030A680100"
 V_GN = "095AFB7F070CC0C62D000778161C304808B7D2049600DC00F10350461900050049C33369F401"
-V_RAW = "34125A0500093D00640038FF00200500FAFF0700C409"
+V_RAW = "34125A0900093D00640038FF00200500FAFF0700C409"
+V_CAL = "07020F10D00741030500FC08EFBEADDE2300F4FF080060823B007EBB0000"
 V_MK = "01015A0002014D000000808D5B00"
 
 
@@ -170,6 +171,13 @@ REC_CASES = [
     ("rec: good log", rl([rec(20, 2, V_RAW), rec(21, 2, patch(V_RAW, 0, 4661, 2)), rec(22, 1, V_GN)]), 0),
     ("rec: no header record first", rl([rec(20, 2, V_RAW)], header=False), 1),
     ("rec: header of format 3", ["t_ms,dir,id,dlc,data", rec(10, 0, patch(V_HDR, 0, 3)), rec(20, 2, V_RAW)], 1),
+    ("rec: calibration record with the 2000 deg/s range", rl([rec(11, 6, V_CAL), rec(20, 2, V_RAW)]), 0),
+    ("rec: calibration record with the 4000 deg/s range", rl([rec(11, 6, patch(V_CAL, 4, 4000, 2)), rec(20, 2, V_RAW)]), 1),
+    ("rec: calibration record with a 125 deg/s range", rl([rec(11, 6, patch(V_CAL, 4, 125, 2)), rec(20, 2, V_RAW)]), 0),
+    ("rec: calibration record with an accel range of 3 g", rl([rec(11, 6, patch(V_CAL, 3, 3)), rec(20, 2, V_RAW)]), 1),
+    ("rec: calibration record of the old 16 byte length", rl([rec(11, 6, V_CAL[:32])]), 1),
+    ("rec: header with an unknown IMU model", ["t_ms,dir,id,dlc,data", rec(10, 0, patch(V_HDR, 24, 9)), rec(20, 2, V_RAW)], 1),
+    ("rec: header of the old 24 byte length", ["t_ms,dir,id,dlc,data", rec(10, 0, V_HDR[:48]), rec(20, 2, V_RAW)], 1),
     ("rec: wrong payload length", rl([rec(20, 2, V_RAW[:-2])[:-2].replace(",21,", ",22,")]), 1),
     ("rec: unknown type", rl([rec(20, 0x0E, V_RAW)]), 1),
     ("rec: cut-short last record", rl([rec(20, 2, V_RAW), rec(21, 2, V_RAW)[:-7]]), 1),

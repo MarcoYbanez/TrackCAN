@@ -1,6 +1,6 @@
 # DataLogger log format 2: GPS/IMU records (TCAN-51)
 
-TCAN-51, 2026-12-17. Code: `DataLogger_Node/src/logger/logger_records.{h,c}` (encode, decode, line format), `logger_segments.{h,c}` (daily thinning). Reader and exporter: `scripts/export_gpsimu_log.py`, `scripts/check_datalogger_log.py`.
+TCAN-51, 2026-12-17, revised 2026-12-20 for the ST ISM330DHCX (SparkFun SEN-19764), which the owner approved on 2026-12-19 in place of the ICM-42688-P. Code: `DataLogger_Node/src/logger/logger_records.{h,c}` (encode, decode, line format), `logger_segments.{h,c}` (daily thinning). Reader and exporter: `scripts/export_gpsimu_log.py`, `scripts/check_datalogger_log.py`.
 Decisions, arithmetic and owner questions: `docs/journal/2026-12-17-tcan51-logger-export.md`. Signal meanings and units: `docs/can-gpsimu-schema.md`. Time model: `docs/journal/2026-12-17-tcan47-time-sync.md`.
 
 Tags: **[repo]** read in this repository. **[derived]** my arithmetic. **[decision]** a choice the owner may change. **[unverified]** nothing confirms it. **No GNSS or IMU module has run. Nothing here is measured on hardware; the firmware does not write these records yet** (the code is pure and host-tested only).
@@ -13,7 +13,7 @@ Tags: **[repo]** read in this repository. **[derived]** my arithmetic. **[decisi
       t_ms,REC,<type: 3 hex digits>,<payload length: decimal bytes>,<payload: hex, 2 digits per byte>
       4010,REC,001,38,095AFB7F07...
 
-* Why not CAN frames: the log line holds `data[8]` and a 1 ms stamp [repo, TCAN-44 item G]. A GNSS epoch is 38 bytes, a raw IMU sample must carry a microsecond time, and a 1 kHz raw stream exists on no CAN bus. Locally acquired GNSS and IMU data therefore go **straight to the log as records** and are not looped through CAN. The GPS/IMU frames this node transmits for the Dash (0x500 to 0x5E1) are **not** logged as CAN lines (`lr_can_tx_suppressed`), because the same data is in the records; the same IDs received from another producer are still logged as CAN lines.
+* Why not CAN frames: the log line holds `data[8]` and a 1 ms stamp [repo, TCAN-44 item G]. A GNSS epoch is 38 bytes, a raw IMU sample must carry a microsecond time, and a raw stream of 833 or 1667 samples/s exists on no CAN bus. Locally acquired GNSS and IMU data therefore go **straight to the log as records** and are not looped through CAN. The GPS/IMU frames this node transmits for the Dash (0x500 to 0x5E1) are **not** logged as CAN lines (`lr_can_tx_suppressed`), because the same data is in the records; the same IDs received from another producer are still logged as CAN lines.
 * Hex text keeps every existing tool and the "no formatting" rule: the logger converts bytes to hex digits, with no decimal or floating-point formatting of measurements. The cost is 2x the bytes (section 7). [decision]
 
 ## 2. Two clocks and how they are tied
@@ -31,7 +31,7 @@ Tags: **[repo]** read in this repository. **[derived]** my arithmetic. **[decisi
 
 Invalid values are the schema's sentinels with the validity flag cleared (`INT32_MIN`, `INT16_MIN`, `0xFFFF`, `0xFF`, `0xFFFFFFFF`), as in `docs/can-gpsimu-schema.md` section 1. Units are the bus units of that schema. Reserved bytes are written 0 and ignored by readers; a new minor step may give them meaning.
 
-### 3.1 Type 0x00 header, 24 bytes (first record of every file; the file is self-describing)
+### 3.1 Type 0x00 header, 26 bytes (first record of every file; the file is self-describing)
 
 | Bytes | Field | Notes |
 |---|---|---|
@@ -45,10 +45,12 @@ Invalid values are the schema's sentinels with the validity flag cleared (`INT32
 | 8-11 | `WriteUs` u32 | producer clock when written |
 | 12-15 | `UnixSec` u32 | the UTC second containing `WriteUs`, 0xFFFFFFFF unknown |
 | 16-19 | `UsInSec` u32 | 0xFFFFFFFF unknown |
-| 20-21 | `ImuOdrHz` u16 | configured raw rate |
-| 22, 23 | `GnssRateHz`, `ImuProcRateHz` | configured producer rates |
+| 20-21 | `ImuOdrHz` u16 | nominal raw rate: **833 or 1667** (the ISM330DHCX has no 1 kHz; the exact period is `PeriodMticks` in the calibration record), 0 = no IMU |
+| 22, 23 | `GnssRateHz`, `ImuProcRateHz` | configured producer rates. The processed rate is the raw rate divided by an integer: 833 / 8 = 104.2 Hz (period 9 600 us), 1667 / 16 = 104.2 Hz; an exact 100 Hz does not divide either rate, the measured `SamplePeriodUs` of every processed sample says what it really is |
+| 24 | `ImuModel` | 0 none, 1 ISM330DHCX |
+| 25 | reserved | 0 |
 
-The header is followed at once by a calibration record (3.7) and a time record (3.4), so the first lines of a file carry schema version, clock epoch, time-sync state and the sensor configuration. The `NOTE` lines (`start`, `continues=`, `mode=`) stay as they are.
+The header is followed at once by a calibration record (3.7, which also says the key-on re-zero quality) and a time record (3.4), so the first lines of a file carry schema version, clock epoch, time-sync state and the sensor configuration. The `NOTE` lines (`start`, `continues=`, `mode=`) stay as they are.
 
 ### 3.2 Type 0x01 GNSS epoch, 38 bytes (one whole epoch per line)
 
@@ -70,18 +72,18 @@ The header is followed at once by a calibration record (3.7) and a time record (
 
 ### 3.3 Types 0x02 and 0x03 IMU samples
 
-**0x02 raw, 22 bytes** (sensor frame, sensor counts; high-resolution logs only):
+**0x02 raw, 22 bytes** (sensor axes, ST 16-bit counts at the selected range; high-resolution logs only). One record is one accelerometer word and one gyroscope word of the sensor FIFO paired by their count since the last timestamp word:
 
 | Bytes | Field |
 |---|---|
-| 0-1 | `RawSeq` u16 (counts FIFO packets, wraps at 65536) |
+| 0-1 | `RawSeq` u16 (counts samples, wraps at 65536) |
 | 2 | `ClockEpoch` |
-| 3 | bit 0 `Saturated`, bit 1 `OverflowBefore` (the FIFO overflowed before this sample), bit 2 `TimeEstimated` (no usable FIFO time stamp: time = previous + period) |
-| 4-7 | `SampleUs` u32: **measurement time** (the TCAN-47 reconstructed FIFO time, group delay already subtracted), not read time or write time |
+| 3 | bit 0 `Saturated`, bit 1 `OverflowBefore` (the FIFO overflowed before this sample: words were lost and the timestamp counting restarted), bit 2 `Untimed` (no timestamp word had been seen: `SampleUs` is written 0 and is not valid), bit 3 `GyroSettling` (the sensor's gyro-settling flag was set) |
+| 4-7 | `SampleUs` u32: **measurement time on the producer clock**, from the TCAN-47 decoder: `gi_st_fifo_word` gives the time of each word in 1/1000 timestamp tick (timestamp word + words counted since it x the sample period, minus the group delay), `gi_st_mticks_to_us` turns it into sensor microseconds with the `INTERNAL_FREQ_FINE` correction, and `gi_clk_est` places it on the producer clock. It is not the read time or the write time. |
 | 8-13, 14-19 | accel x y z, gyro x y z, i16 counts |
 | 20-21 | temperature i16 counts |
 
-Counts convert with the full scale in the calibration record: `g = counts * AccelFsG / 32768`, `dps = counts * GyroFsDps / 32768` [derived; assumes the sensor's counts span the full scale symmetrically, to be confirmed from the datasheet when the sensor runs, unverified]. The temperature scale is left to the datasheet.
+The ICM-specific fields of the first draft (FIFO 16-bit time stamp, "time estimated") are gone: an ST sample carries no stamp of its own (the time is counted), so there is nothing per sample to log except whether a timestamp word was seen. Counts convert with the sensitivity of the range in the calibration record (3.7): `g = counts x AccelUgPerLsb / 1e6`, `dps = counts x GyroMdps8PerLsb x 0.000125`. **The gyro does not use `fs / 32768`**: at +-2000 dps one count is 70 mdps (full range +-2293 dps), not 61 mdps. [doc: DS13012 table 2, as quoted in the TCAN-48 journal]
 
 **0x03 processed, 30 bytes** (what the CAN schema calls 0x520 to 0x523, the vehicle frame, in schema units):
 
@@ -131,18 +133,23 @@ A producer writes a marker **when it knows**: the IMU driver counts a sequence j
 
 0x5E0 and 0x5E1 of the CAN schema plus the logger's own counter: byte 0 `GnssState` (bits 0-3) and `ImuState` (4-7); byte 1 `ResetRecent`, `CalValid`, `GnssStale`, `ImuStale` (bits 0-3); 2-3 `ImuDropped` u16; 4-9 `FifoOverflow`, `QueueOverflow`, `GnssCommErr`, `ImuCommErr`, `CanTxDropped`, `ResetCount` (u8 each); 10-13 `LogDropped` u32 (records the logger's queue dropped since start).
 
-### 3.7 Type 0x06 calibration and sensor configuration slot, 16 bytes (file start and on every change)
+### 3.7 Type 0x06 calibration and sensor configuration slot, 30 bytes (file start and on every change)
 
 | Bytes | Field |
 |---|---|
 | 0, 1 | `CalVersion`, `MountId` (0 = none) |
-| 2 | bit 0 `CalValid`, bit 1 `CalApplied` (the processed records carry calibrated values) |
-| 3 | `AccelFsG` u8 |
-| 4-5 | `GyroFsDps` u16 |
-| 6-7 | `OdrHz` u16 |
-| 8 | `FilterId` (the bandwidth setting, by the sensor's own code) |
-| 10-11 | `GroupDelayUs` u16: the digital-filter delay already subtracted from `SampleUs` (TCAN-47 decision) |
-| 12-15 | `ParamsCrc` u32: a CRC-32 of the calibration parameter set. **TCAN-48 defines the maths and the parameters; this slot only names which set was applied.** The parameter set itself is stored with the calibration tool, not in the log. |
+| 2 | bit 0 `CalValid`, bit 1 `CalApplied` (processed records carry calibrated values), **bits 2-3 `Quality`: 0 NONE, 1 STORED, 2 REZERO_IMU, 3 REZERO_SPEED** (the TCAN-48 `ic_quality_t` of the automatic gyro re-zero at key-on), **bit 4 `RezeroPending`** (the key-on window is still collecting; quality is still the earlier one) |
+| 3 | `AccelFsG`: 2, 4, 8 or 16 |
+| 4-5 | `GyroFsDps`: 125, 250, 500, 1000 or 2000. **+-4000 is not allowed**: it exceeds the CAN schema's +-3276.7 deg/s (`GyroX..Z` int16 at 0.1 deg/s). The encoder refuses to write it, the decoder refuses to read it, the checker fails a file that has it and the exporter reports `illegal_range` and does not convert the counts. |
+| 6-7 | `OdrHz` u16: nominal 833 or 1667 |
+| 8 | `FilterId` (the sensor's own bandwidth code) |
+| 10-11 | `GroupDelayUs` u16: the filter delay already subtracted from `SampleUs`. **[unverified] DS13012 does not publish one for this chain** (TCAN-47 journal), so it is 0 until a bench measurement |
+| 12-15 | `ParamsCrc` u32: the CRC-32 of the TCAN-48 calibration record (`imucal_t.crc`), which names the set that was applied. The parameters themselves live with the calibration tool, not in the log. |
+| 16-21 | `GyroBias` x y z i16, 0.01 deg/s, sensor axes: the bias the processed records subtracted (the re-zero result, or the stored one); INT16_MIN unknown. With it the processed gyro can be re-derived from the raw counts. |
+| 22-25 | `RezeroUs` u32: producer clock when the fresh re-zero window completed; 0 = none this power cycle |
+| 26-29 | `PeriodMticks` u32: the exact sample period in 1/1000 timestamp tick (`gi_st_period_mticks`: **47 998 at 833 Hz, 23 999 at 1667 Hz**; 1 mtick = 25 us / 1000 at `INTERNAL_FREQ_FINE` 0), 0 unknown |
+
+Sensitivities (not stored, fixed by the range, DS13012 table 2 [doc]): accel 61 / 122 / 244 / 488 ug per LSB for 2 / 4 / 8 / 16 g; gyro 4.375 / 8.75 / 17.5 / 35 / 70 mdps per LSB for 125 / 250 / 500 / 1000 / 2000 dps (+-2 % initial tolerance). A new record is written when the range, the calibration, the quality or the re-zero state changes, so the quality change at the end of the key-on window shows up in the log with its time.
 
 ## 4. Rates in the log (the owner's table, `docs/logging-rates.md`)
 
@@ -150,7 +157,7 @@ A producer writes a marker **when it knows**: the IMU driver counts a sequence j
 |---|---|---|
 | GNSS epoch (0x01) | every epoch the producer makes: 10 Hz nominal, 20 Hz maximum (table: 10 to 20 Hz) | **1 Hz** (table: 1 to 10 Hz; the low end, see the journal) |
 | IMU processed (0x03) | 100 Hz nominal, 200 Hz maximum (table: 100 to 200 Hz) | 10 Hz (table: 10 Hz) |
-| IMU raw (0x02) | 500 to 1000 Hz (brief section 5); the brief says "retain raw data where practical" | **not written** in daily logs [decision] |
+| IMU raw (0x02) | **833 Hz recommended** (1667 Hz possible, see the journal); the brief's 500 to 1000 Hz target has no exact match on the ISM330DHCX (it offers 833 and 1667) | **not written** in daily logs [decision] |
 | Time state (0x04), health (0x07) | 1 Hz and on change | all (they are 1 Hz already) |
 | Header, calibration, marker | always | always, never thinned |
 | Existing CAN channels | unchanged (every frame) | unchanged (`seg_daily_interval_ms`) |
@@ -179,13 +186,14 @@ TCAN-50 showed that the daily rule, which keeps one frame per CAN ID per interva
 
 | Record | Payload | Line |
 |---|---|---|
-| header | 24 | 69 |
+| header | 26 | 73 |
 | GNSS | 38 | 97 |
 | raw IMU | 22 | 65 |
 | processed IMU | 30 | 81 |
+| calibration | 30 | 81 |
 | time state | 22 | 65 |
 | marker | 14 | 49 |
-| health / calibration | 16 | 53 |
+| health | 16 | 53 |
 
 Rates and the quota arithmetic are in the journal.
 
@@ -210,7 +218,8 @@ Input to the adapter: `imu_proc.csv`, `gnss.csv`, `can.csv` of one export. One o
 | `gnss_valid` | `gnss.csv` | 1 only if the held row is complete, `pos_valid`, fix 2D or better, and its age `sample_us - nav_time_us` is under 3 GNSS periods (300 ms at 10 Hz); else 0 |
 | `imu_valid` | `imu_proc.csv` | 1 only if `accel_valid`, `gyro_valid`, not `accel_sat`/`gyro_sat`, not `repeated` |
 | `rpm` | `can.csv` rows with `id = 100` | the latest at or before `t_us_est` (hold up to 100 ms, else blank) |
-| `seq` | `imu_proc.imu_seq` | **8 bit, wraps at 256** in this format; the tool's check assumes 65536. The tool's wrap must be changed to 256 (or `raw_seq` used with the raw stream). Missing-sample detection must also read `events.csv` (`detected_gap`, markers). |
+| `seq` | `imu_proc.imu_seq` | **8 bit, wraps at 256** in this format (every 2.5 s at 104 Hz); the tool's check assumes 65536. The tool's wrap must be changed to 256 (or `raw_seq` used with the raw stream, 16 bit). Missing-sample detection must also read `events.csv` (`detected_gap`, markers). The sample rate is about 104 Hz, not 100: use the logged `period_us` or the time differences, never a nominal 0.01 s. |
+| gyro validity | `imu_proc.cal_quality` | **TCAN-48 re-zero quality.** With `NONE` the gyro offset of the part (up to +-3 dps zero-rate [doc, DS13012 via the TCAN-48 journal]) is not removed: the tool must not trust `gz_dps` for yaw-rate features (`imu_valid` 0 for yaw-based results, or report the quality in `summary.csv`); `STORED` is usable with a warning, `REZERO_IMU` and `REZERO_SPEED` are fresh. A `cal` event in `events.csv` marks every change. |
 | line 1 | | `#spec=` of the real format name, e.g. `gpsimu-log-v2` |
 
 Also: the adapter must refuse (as it refuses today) when `events.csv` has `log_dropped`, `imu_fifo_overflow` or `truncated_tail` events inside the analysed span, and it should treat `time_state` Holdover/Expired rows as time-uncertain if it ever uses UTC.
@@ -225,6 +234,7 @@ Input: `can.csv` (and `imu_proc.csv` for the optional acceleration). One row per
 | `speed_kmh`, `rpm` | `can.csv.speed_kmh`, `can.csv.rpm` | already decoded from the DBC. **Caution:** today the live Dash image transmits RPM 0 and speed 0 [docs/logging-rates.md]; the tool must refuse such a log (it rejects frozen values already). |
 | `accel_long_ms2` (optional) | `imu_proc.ax_g` | `* 9.80665` of the latest sample at or before the row (hold up to 20 ms), blank otherwise. Only meaningful with the calibrated frame (`cal_applied`), gravity is not removed (schema), so the slope term of the tool applies. |
 | `valid` | | 0 where the row lies within 50 ms of a `detected_gap`, `log_dropped` or `clock_epoch_change` event, else 1 |
+| `accel_long_ms2` note | `imu_proc.cal_quality` | the accelerometer has no re-zero (only the gyro does): the longitudinal accel is usable at any quality as long as `cal_applied` is 1; with no applied calibration the sensor frame is not the vehicle frame and the column must stay blank |
 | line 1 | | `# trackcan-power-torque-csv v1` replaced by the real format name |
 
 ## 10. Compatibility and versions

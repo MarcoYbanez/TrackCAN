@@ -14,13 +14,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXPORT = os.path.join(HERE, "export_gpsimu_log.py")
 DBC = os.path.join(HERE, "..", "can", "trackcan.dbc")
 H = "t_ms,dir,id,dlc,data"
-V_HDR = "02015A19030702057856341240C3336990D00300E8030A64"
+V_HDR = "02015A19030702057856341240C3336990D0030041030A680100"
 V_GN = "095AFB7F070CC0C62D000778161C304808B7D2049600DC00F10350461900050049C33369F401"
-V_RAW = "34125A0500093D00640038FF00200500FAFF0700C409"
+V_RAW = "34125A0900093D00640038FF00200500FAFF0700C409"
 V_PR = "4D5A33050400404B4C0010270C00DEFFE8030F00F0FF1100FA0083FF1E00"
 V_TM = "5A190300022900093D0049C33369F40A3D006A79FEFF"
 V_MK = "01015A0002014D000000808D5B00"
-V_CAL = "07020310D007E8030500FC08EFBEADDE"
+V_CAL = "07020F10D00741030500FC08EFBEADDE2300F4FF080060823B007EBB0000"
 
 
 def rec(t, typ, hexs):
@@ -76,15 +76,66 @@ def sync_metadata_and_values():
     assert (g["lat_deg"], g["lon_deg"], g["alt_m"], g["hacc_m"], g["vacc_m"], g["num_sv"], g["speed_kmh"], g["course_deg"], g["unix_sec"], g["utc_ms"]) == \
         ("47.1234567", "-122.4194", "308.5", "1.5", "2.2", "12", "10.09", "180.0", "1765000009", "500"), g
     assert g["fix_type"] == "3D" and g["incomplete"] == "0" and g["t_write_ms"] == "4010" and g["line"] == "6"
-    w = r["imu_raw"][0]  # sample at the anchor: exactly the anchor second. 100 * 16 / 32768 = 0.048828125 -> 0.048828
-    assert w["utc_unix_us"] == "1765000009000000" and w["utc_method"] == "ok" and w["raw_seq"] == "4660" and w["ax_g"] == "0.048828" and w["az_g"] == "4.0", w
-    assert (w["gx_dps"], w["gy_dps"], w["gz_dps"]) == ("0.3052", "-0.3662", "0.4272"), w  # 5, -6, 7 * 2000 / 32768
+    w = r["imu_raw"][0]  # sample at the anchor: exactly the anchor second. accel +-16 g = 488 ug/LSB: 100 -> 0.0488, -200 -> -0.0976, 8192 -> 3.997696
+    assert w["utc_unix_us"] == "1765000009000000" and w["utc_method"] == "ok" and w["raw_seq"] == "4660" and w["ax_g"] == "0.0488" and w["az_g"] == "3.997696", w
+    assert w["ay_g"] == "-0.0976" and w["saturated"] == "1" and w["gyro_settling"] == "1" and w["untimed"] == "0" and w["cal_quality"] == "REZERO_SPEED", w
+    assert (w["gx_dps"], w["gy_dps"], w["gz_dps"]) == ("0.35", "-0.42", "0.49"), w  # gyro +-2000 dps = 70 mdps/LSB: 5, -6, 7
+    ev = {e["event"]: e for e in r["events"]}
+    assert "imu=ISM330DHCX imu_odr=833 gnss_hz=10 imu_proc_hz=104" in ev["header"]["detail"], ev["header"]
+    d = ev["cal"]["detail"]
+    assert "quality=REZERO_SPEED" in d and "gyro_bias_dps=0.35/-0.12/0.08" in d and "rezero_us=3900000" in d and "period_mticks=47998" in d and "gyro_fs_dps=2000" in d, d
     p = r["imu_proc"][0]  # 1,000,000 after the anchor: + 1e6 + floor(1e6 * -99990 / 1e9) = +1e6 - 100
+    assert p["cal_quality"] == "REZERO_SPEED"
     assert p["utc_unix_us"] == "1765000009999900" and p["imu_seq"] == "77" and p["ax_g"] == "0.012" and p["ay_g"] == "-0.034" and p["az_g"] == "1.0", p
     assert (p["gx_dps"], p["gy_dps"], p["gz_dps"], p["roll_deg"], p["pitch_deg"], p["att_unc_deg"], p["period_us"], p["cal_version"]) == \
         ("1.5", "-1.6", "1.7", "2.5", "-1.25", "0.3", "10000", "4"), p
     c = r["can"][0]  # 4100 ms is 100 ms after the time record (t_ms 4000, write_us 4,000,500): 4,100,500 us; utc 1765000009e6 + 100500 + floor(100500 * -99990 / 1e9) = -11
     assert c["t_us_est"] == "4100500" and c["utc_unix_us"] == "1765000009100489" and c["rpm"] == "3000.0" and c["speed_kmh"] == "12.34", c
+
+
+def cal_hex(**kw):
+    b = bytearray.fromhex(V_CAL)
+    if "flags" in kw:
+        b[2] = kw["flags"]
+    if "gyro_fs" in kw:
+        b[4:6] = kw["gyro_fs"].to_bytes(2, "little")
+    if "accel_fs" in kw:
+        b[3] = kw["accel_fs"]
+    return b.hex().upper()
+
+
+@case
+def gyro_4000_dps_range_is_refused():
+    # +-4000 deg/s exceeds the schema (+-3276.7): the exporter reports it, exits 1 and does not convert the raw counts
+    rc, r = run([("LOG0001.CSV", [H, rec(1000, 0, V_HDR), rec(1001, 6, cal_hex(gyro_fs=4000)), rec(4020, 2, V_RAW)])])
+    assert rc == 1 and [e for e in r["events"] if e["event"] == "illegal_range"], r["events"]
+    assert r["imu_raw"][0]["gx_dps"] == "" and r["imu_raw"][0]["ax_g"] == "", r["imu_raw"]
+
+
+@case
+def lower_ranges_scale_with_their_own_sensitivity():
+    # accel +-2 g = 61 ug/LSB: 8192 -> 0.499712; gyro +-125 dps = 4.375 mdps/LSB: 5 -> 0.0219 (0.021875), -6 -> -0.0263 (-0.02625), 7 -> 0.0306 (0.030625)
+    rc, r = run([("LOG0001.CSV", [H, rec(1000, 0, V_HDR), rec(1001, 6, cal_hex(accel_fs=2, gyro_fs=125)), rec(4020, 2, V_RAW)])])
+    w = r["imu_raw"][0]
+    assert rc == 0 and w["az_g"] == "0.499712" and (w["gx_dps"], w["gy_dps"], w["gz_dps"]) == ("0.0219", "-0.0262", "0.0306"), w
+
+
+@case
+def quality_levels_are_named():
+    names = {0x01: "NONE", 0x05: "STORED", 0x09: "REZERO_IMU", 0x0D: "REZERO_SPEED"}  # valid bit 0 plus quality << 2
+    for fl, name in names.items():
+        rc, r = run([("LOG0001.CSV", [H, rec(1000, 0, V_HDR), rec(1001, 6, cal_hex(flags=fl)), rec(4020, 2, V_RAW)])])
+        assert rc == 0 and r["imu_raw"][0]["cal_quality"] == name, (fl, r["imu_raw"])
+
+
+@case
+def untimed_raw_sample_has_no_time_and_does_not_move_the_clock():
+    b = bytearray.fromhex(raw_hex(4660, 4000000000))  # a value far from the next one: if it moved the unwrapping the next time would be wrong
+    b[3] |= 0x04  # untimed
+    rc, r = run([("LOG0001.CSV", base_log([rec(4020, 2, b.hex().upper()), rec(4021, 2, raw_hex(4661, 4001000))]))])
+    u, t = r["imu_raw"]
+    assert rc == 0 and u["untimed"] == "1" and u["sample_us"] == "" and u["utc_unix_us"] == "" and u["utc_method"] == ""
+    assert t["sample_us"] == "4001000" and t["utc_method"] == "ok" and not [e for e in r["events"] if e["event"] == "detected_gap"]
 
 
 @case

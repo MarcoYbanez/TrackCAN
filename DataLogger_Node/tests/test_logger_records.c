@@ -26,13 +26,13 @@
 static int l_checks;
 static int l_failures;
 
-static const char *V_HDR = "02015A19030702057856341240C3336990D00300E8030A64";
+static const char *V_HDR = "02015A19030702057856341240C3336990D0030041030A680100";
 static const char *V_GN = "095AFB7F070CC0C62D000778161C304808B7D2049600DC00F10350461900050049C33369F401";
-static const char *V_RAW = "34125A0500093D00640038FF00200500FAFF0700C409";
+static const char *V_RAW = "34125A0900093D00640038FF00200500FAFF0700C409";
 static const char *V_PR = "4D5A33050400404B4C0010270C00DEFFE8030F00F0FF1100FA0083FF1E00";
 static const char *V_TM = "5A190300022900093D0049C33369F40A3D006A79FEFF";
 static const char *V_MK = "01015A0002014D000000808D5B00";
-static const char *V_CAL = "07020310D007E8030500FC08EFBEADDE";
+static const char *V_CAL = "07020F10D00741030500FC08EFBEADDE2300F4FF080060823B007EBB0000";
 static const char *V_HL = "320A0102040506070809A08601000000";
 
 static void hex(const uint8_t *b, size_t n, char *out)
@@ -52,15 +52,15 @@ static bool same(const uint8_t *b, size_t n, const char *want)
 static void test_vectors(void)
 {
 	uint8_t b[LR_PAYLOAD_MAX], b2[LR_PAYLOAD_MAX];
-	struct lr_header h = {2, 1, 0, 0x5A, 1, true, true, 3, 7, 2, true, false, true, 0x12345678u, 1765000000u, 250000u, 1000, 10, 100};
+	struct lr_header h = {2, 1, 0, 0x5A, 1, true, true, 3, 7, 2, true, false, true, 0x12345678u, 1765000000u, 250000u, 833, 10, 104, LR_IMU_ISM330DHCX};
 	struct lr_header h2;
 	struct gi_gnss_epoch e, e2;
 	bool inc;
-	struct lr_imu_raw r = {0x1234, 0x5A, true, false, true, 4000000u, {100, -200, 8192}, {5, -6, 7}, 2500}, r2;
+	struct lr_imu_raw r = {0x1234, 0x5A, true, false, false, true, 4000000u, {100, -200, 8192}, {5, -6, 7}, 2500}, r2;
 	struct lr_imu_proc p, p2;
 	struct lr_time t = {0x5A, 1, true, true, 3, 0, 2, 41, 4000000u, 1765000009u, 4000500u, -99990}, t2;
 	struct lr_mark m = {LR_MARK_IMU_GAP, LR_SRC_IMU_RAW, 0x5A, 0x0102, 77, 6000000u}, m2;
-	struct lr_cal c = {7, 2, true, true, 16, 2000, 1000, 5, 2300, 0xDEADBEEFu}, c2;
+	struct lr_cal c = {7, 2, true, true, LR_Q_REZERO_SPEED, false, 16, 2000, 833, 5, 2300, 0xDEADBEEFu, {35, -12, 8}, 3900000u, 47998u}, c2;
 	struct lr_health hl = {2, 3, false, true, false, true, 513, 4, 5, 6, 7, 8, 9, 100000u}, hl2;
 
 	CHECK(lr_enc_header(&h, b) == LR_LEN_HEADER && same(b, LR_LEN_HEADER, V_HDR));
@@ -126,6 +126,108 @@ static void test_vectors(void)
 
 	/* a wrong length is refused by every decoder */
 	CHECK(!lr_dec_header(b, 23, &h2) && !lr_dec_gnss(b, 37, &e2, &inc) && !lr_dec_imu_raw(b, 21, &r2) && !lr_dec_time(b, 21, &t2));
+}
+
+static void test_st_changes(void)
+{
+	/* ranges: the +-4000 deg/s range exceeds the schema (+-3276.7) and is refused, +-2000 is the largest allowed; accel to +-16 g */
+	uint8_t b[LR_PAYLOAD_MAX];
+	struct lr_cal c = {7, 2, true, true, LR_Q_STORED, false, 16, 2000, 833, 5, 0, 0, {0, 0, 0}, 0, 47998u}, c2;
+
+	CHECK(lr_range_ok(2, 125) && lr_range_ok(16, 2000) && !lr_range_ok(16, 4000) && !lr_range_ok(32, 2000) && !lr_range_ok(16, 0) && !lr_range_ok(3, 250));
+	CHECK(lr_accel_ug_per_lsb(2) == 61 && lr_accel_ug_per_lsb(4) == 122 && lr_accel_ug_per_lsb(8) == 244 && lr_accel_ug_per_lsb(16) == 488);
+	/* 4.375, 8.75, 17.5, 35, 70 mdps in units of 0.125 mdps: 35, 70, 140, 280, 560 */
+	CHECK(lr_gyro_mdps8_per_lsb(125) == 35 && lr_gyro_mdps8_per_lsb(250) == 70 && lr_gyro_mdps8_per_lsb(500) == 140 && lr_gyro_mdps8_per_lsb(1000) == 280 &&
+		  lr_gyro_mdps8_per_lsb(2000) == 560 && lr_gyro_mdps8_per_lsb(4000) == 0);
+	c.gyro_fs_dps = 4000;
+	CHECK(lr_enc_cal(&c, b) == 0); /* refused, not written */
+	c.gyro_fs_dps = 2000;
+	c.accel_fs_g = 3;
+	CHECK(lr_enc_cal(&c, b) == 0);
+	c.accel_fs_g = 16;
+	c.quality = 4;
+	CHECK(lr_enc_cal(&c, b) == 0);
+	/* a payload with a 4000 range (damage or a foreign writer) does not decode */
+	c.quality = LR_Q_STORED;
+	CHECK(lr_enc_cal(&c, b) == LR_LEN_CAL);
+	b[4] = 0xA0; /* 4000 = 0x0FA0 */
+	b[5] = 0x0F;
+	CHECK(!lr_dec_cal(b, LR_LEN_CAL, &c2));
+	/* quality and re-zero flags: flags byte = valid | applied << 1 | quality << 2 | pending << 4 */
+	for (unsigned q = 0; q <= 3; q++)
+	{
+		c.quality = (uint8_t)q;
+		c.rezero_pending = (q == 1);
+		CHECK(lr_enc_cal(&c, b) == LR_LEN_CAL && b[2] == (uint8_t)(0x03u | (q << 2) | (q == 1 ? 0x10u : 0u)));
+		CHECK(lr_dec_cal(b, LR_LEN_CAL, &c2) && c2.quality == q && c2.rezero_pending == (q == 1));
+	}
+	/* an untimed raw sample (no timestamp word yet) is written with time 0 whatever the caller left in sample_us, and flags 0b0100 */
+	{
+		struct lr_imu_raw r = {1, 0x5A, false, false, true, false, 123456u, {1, 2, 3}, {4, 5, 6}, 7}, r2;
+
+		CHECK(lr_enc_imu_raw(&r, b) == LR_LEN_IMU_RAW && b[3] == 0x04 && b[4] == 0 && b[5] == 0 && b[6] == 0 && b[7] == 0);
+		CHECK(lr_dec_imu_raw(b, LR_LEN_IMU_RAW, &r2) && r2.untimed && r2.sample_us == 0 && !r2.gyro_settling);
+		r.untimed = false;
+		r.gyro_settling = true;
+		(void)lr_enc_imu_raw(&r, b);
+		CHECK(b[3] == 0x08 && b[4] == 0x40 && b[5] == 0xE2 && b[6] == 0x01 && b[7] == 0x00); /* 123456 = 0x0001E240 */
+	}
+}
+
+static void test_st_decoder_to_records(void)
+{
+	/* the TCAN-47 decoder at 833 Hz (coefficient 8): timestamp word 100 000 ticks, then pairs of accel and gyro words.
+	 * hand: period 47 998 mticks (1199.95 us); sample k at 100 000 000 + k x 47 998 mticks; us = mticks / 40 rounded: k = 0 2 500 000, k = 1 100 047 998 / 40 = 2 501 199.95 -> 2 501 200,
+	 * k = 2 100 095 996 / 40 = 2 502 399.9 -> 2 502 400. The producer clock here is the sensor clock + 1 000 000 us (the gi_clk_est mapping is TCAN-47's). */
+	struct gi_st_cfg cfg = {0};
+	struct gi_st_fifo f;
+	struct gi_st_item it;
+	uint8_t w[7], b[LR_PAYLOAD_MAX];
+	struct lr_imu_raw r, o;
+	static const uint32_t want[3] = {3500000u, 3501200u, 3502400u};
+	struct lr_seq sq;
+
+	cfg.period_xl_mticks = cfg.period_g_mticks = gi_st_period_mticks(8);
+	CHECK(cfg.period_xl_mticks == 47998u);
+	gi_st_fifo_init(&f, &cfg);
+	lr_seq_init(&sq, true);
+	/* a pair before the first timestamp word is untimed */
+	w[0] = (uint8_t)(GI_ST_TAG_ACCEL << 3);
+	memset(w + 1, 0, 6);
+	(void)gi_st_fifo_word(&f, w, &it);
+	CHECK(it.kind == GI_ST_ACCEL && !it.timed);
+	memset(w, 0, sizeof(w));
+	w[0] = (uint8_t)(GI_ST_TAG_TIMESTAMP << 3);
+	w[1] = 0xA0; /* 100000 = 0x000186A0 */
+	w[2] = 0x86;
+	w[3] = 0x01;
+	(void)gi_st_fifo_word(&f, w, &it);
+	CHECK(it.kind == GI_ST_TIMESTAMP);
+	for (uint16_t k = 0; k < 3; k++)
+	{
+		int16_t ax = (int16_t)(100 + k);
+		struct gi_st_item xl, g;
+
+		w[0] = (uint8_t)(GI_ST_TAG_ACCEL << 3);
+		w[1] = (uint8_t)ax;
+		w[2] = 0;
+		(void)gi_st_fifo_word(&f, w, &xl);
+		w[0] = (uint8_t)(GI_ST_TAG_GYRO << 3);
+		w[1] = (uint8_t)(5 + k);
+		w[2] = 0;
+		(void)gi_st_fifo_word(&f, w, &g);
+		CHECK(xl.mticks == 100000000 + (int64_t)k * 47998 && g.mticks == xl.mticks);
+		memset(&r, 0, sizeof(r));
+		r.raw_seq = k;
+		r.clock_epoch = 0x5A;
+		r.untimed = !xl.timed;
+		r.sample_us = (uint32_t)gi_st_mticks_to_us((uint64_t)xl.mticks, 0) + 1000000u;
+		r.accel[0] = xl.v[0];
+		r.gyro[0] = g.v[0];
+		CHECK(lr_enc_imu_raw(&r, b) == LR_LEN_IMU_RAW && lr_dec_imu_raw(b, LR_LEN_IMU_RAW, &o));
+		CHECK(o.sample_us == want[k] && o.accel[0] == 100 + k && o.gyro[0] == 5 + k && !o.untimed);
+		CHECK(lr_seq_observe(&sq, o.raw_seq) == 0);
+	}
 }
 
 static void test_invalid_values(void)
@@ -446,6 +548,8 @@ static void test_record_thinning(void)
 int main(void)
 {
 	test_vectors();
+	test_st_changes();
+	test_st_decoder_to_records();
 	test_invalid_values();
 	test_line();
 	test_truncated_tail();

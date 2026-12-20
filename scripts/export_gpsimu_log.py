@@ -22,9 +22,9 @@ import struct
 import sys
 
 FMT = {  # type -> (name, struct format, length)
-    0x00: ("header", "<BBBBBBBBIIIHBB"), 0x01: ("gnss", "<BBHBBIiihHHHHHBBIH"), 0x02: ("imu_raw", "<HBBIhhhhhhh"),
+    0x00: ("header", "<BBBBBBBBIIIHBBBB"), 0x01: ("gnss", "<BBHBBIiihHHHHHBBIH"), 0x02: ("imu_raw", "<HBBIhhhhhhh"),
     0x03: ("imu_proc", "<BBBBBBIHhhhhhhhhH"), 0x04: ("time", "<BBBBBBIIIi"), 0x05: ("mark", "<BBBBHII"),
-    0x06: ("cal", "<BBBBHHBBHI"), 0x07: ("health", "<BBHBBBBBBIH"),
+    0x06: ("cal", "<BBBBHHBBHIhhhII"), 0x07: ("health", "<BBHBBBBBBIH"),
 }
 LEN = {t: struct.calcsize(f) for t, (_, f) in FMT.items()}
 HEADER = "t_ms,dir,id,dlc,data"
@@ -35,6 +35,10 @@ STATE = ["NoTime", "Locked", "Holdover", "Expired", "?", "?", "?", "?"]
 MARK_KIND = {1: "imu_gap", 2: "imu_fifo_overflow", 3: "gnss_missing", 4: "gnss_incomplete", 5: "log_dropped", 6: "clock_step", 7: "sensor_state"}
 SRC = {0: "gnss", 1: "imu_raw", 2: "imu_proc", 3: "logger"}
 FIX = {0: "NoFix", 1: "DR", 2: "2D", 3: "3D", 4: "GNSS+DR", 5: "TimeOnly"}
+QUALITY = ["NONE", "STORED", "REZERO_IMU", "REZERO_SPEED"]  # TCAN-48 ic_quality_t
+IMU_MODEL = {0: "none", 1: "ISM330DHCX"}
+ACCEL_UG = {2: 61, 4: 122, 8: 244, 16: 488}  # ug/LSB, DS13012 table 2 (as quoted in the TCAN-48 journal)
+GYRO_MDPS8 = {125: 35, 250: 70, 500: 140, 1000: 280, 2000: 560}  # in units of 0.125 mdps/LSB: 4.375 ... 70 mdps. +-4000 is NOT allowed (the schema stops at +-3276.7)
 I32, U32, I16, U16, U8 = -2 ** 31, 0xFFFFFFFF, -2 ** 15, 0xFFFF, 0xFF
 SYNC_COLS = ["utc_unix_us", "time_state", "time_unc_us", "anchor_age_s", "utc_method"]
 
@@ -191,17 +195,22 @@ def export(files, outdir, dbc):
         elif k == "truncated":
             event(it, "truncated_tail", detail=it["text"])
         elif k == "header":
-            fv, sch, epoch, sf, unc, calv, mount, fl, wus, unix, uis, odr, gr, pr = v
+            fv, sch, epoch, sf, unc, calv, mount, fl, wus, unix, uis, odr, gr, pr, model, _r = v
             thinned[it["file"]] = bool(fl & 2)
             event(it, "header", epoch=epoch, detail=f"format={fv} schema={sch & 15}.{sch >> 4} state={STATE[sf & 7]} cal={calv} mount={mount} "
-                  f"raw_imu={fl & 1} thinned_daily={(fl >> 1) & 1} continued={(fl >> 2) & 1} unix={blank(unix, U32)} imu_odr={odr} gnss_hz={gr} imu_proc_hz={pr}")
+                  f"raw_imu={fl & 1} thinned_daily={(fl >> 1) & 1} continued={(fl >> 2) & 1} unix={blank(unix, U32)} imu={IMU_MODEL.get(model, model)} imu_odr={odr} gnss_hz={gr} imu_proc_hz={pr}")
             if fv != 2:
                 problems.append(f"{it['file']} line {it['line']}: format version {fv}, this exporter reads 2")
         elif k == "cal":
-            calv, mount, fl, afs, gfs, odr, filt, _r, gd, crc = v
-            cal = {"accel_fs_g": afs, "gyro_fs_dps": gfs}
-            event(it, "cal", detail=f"cal_version={calv} mount={mount} valid={fl & 1} applied={(fl >> 1) & 1} accel_fs_g={afs} gyro_fs_dps={gfs} odr_hz={odr} "
-                  f"filter={filt} group_delay_us={gd} params_crc={crc:08X}")
+            calv, mount, fl, afs, gfs, odr, filt, _r, gd, crc, b0, b1, b2, rz_us, per = v
+            ok_range = afs in ACCEL_UG and gfs in GYRO_MDPS8
+            cal = {"accel_ug": ACCEL_UG.get(afs) if ok_range else None, "gyro_mdps8": GYRO_MDPS8.get(gfs) if ok_range else None, "quality": QUALITY[(fl >> 2) & 3]}
+            event(it, "cal", detail=f"cal_version={calv} mount={mount} valid={fl & 1} applied={(fl >> 1) & 1} quality={cal['quality']} rezero_pending={(fl >> 4) & 1} "
+                  f"accel_fs_g={afs} gyro_fs_dps={gfs} odr_hz={odr} filter={filt} group_delay_us={gd} params_crc={crc:08X} "
+                  f"gyro_bias_dps={'/'.join('?' if b == I16 else f'{b * 0.01:.2f}' for b in (b0, b1, b2))} rezero_us={rz_us} period_mticks={per}")
+            if not ok_range:  # +-4000 deg/s or an unknown range: never converted, never silently scaled
+                event(it, "illegal_range", detail=f"accel_fs_g={afs} gyro_fs_dps={gfs}")
+                problems.append(f"{it['file']} line {it['line']}: sensor range accel {afs} g / gyro {gfs} deg/s is not allowed (gyro at most 2000 deg/s)")
         elif k == "health":
             gs, fl, imud, fifo, qo, gce, ice, ctd, rc, ld, _r = v
             event(it, "health", detail=f"gnss_state={gs & 15} imu_state={gs >> 4} flags={fl} imu_dropped={imud} fifo_overflow={fifo} queue_overflow={qo} "
@@ -243,7 +252,7 @@ def export(files, outdir, dbc):
             seq_check(it, "imu_proc", epoch, seq, 256, "imu_proc")
             x = unwrap(epoch, st)
             a_ok, g_ok = fl & 1, (fl >> 1) & 1
-            row = dict(base, clock_epoch=epoch, imu_seq=seq, sample_us=x, period_us=blank(per, U16), cal_version=calv,
+            row = dict(base, clock_epoch=epoch, imu_seq=seq, sample_us=x, period_us=blank(per, U16), cal_version=calv, cal_quality=cal.get("quality", ""),
                        accel_valid=a_ok, gyro_valid=g_ok, accel_sat=(fl >> 2) & 1, gyro_sat=(fl >> 3) & 1, cal_applied=(fl >> 4) & 1, repeated=(fl >> 6) & 1,
                        ax_g=scaled(ax, I16, 0.001, 3) if a_ok else "", ay_g=scaled(ay, I16, 0.001, 3) if a_ok else "", az_g=scaled(az, I16, 0.001, 3) if a_ok else "",
                        gx_dps=scaled(gx, I16, 0.1, 1) if g_ok else "", gy_dps=scaled(gy, I16, 0.1, 1) if g_ok else "", gz_dps=scaled(gz, I16, 0.1, 1) if g_ok else "",
@@ -255,13 +264,15 @@ def export(files, outdir, dbc):
             seq, epoch, fl, st, a0, a1, a2, g0, g1, g2, tmp = v
             epoch_check(it, "imu_raw", epoch)
             seq_check(it, "imu_raw", epoch, seq, 65536, "imu_raw")
-            x = unwrap(epoch, st)
-            af, gf = cal.get("accel_fs_g"), cal.get("gyro_fs_dps")
-            row = dict(base, clock_epoch=epoch, raw_seq=seq, sample_us=x, saturated=fl & 1, overflow_before=(fl >> 1) & 1, time_estimated=(fl >> 2) & 1,
+            x = 0 if (fl >> 2) & 1 else unwrap(epoch, st)  # an untimed sample has no time: it must not move the unwrapping
+            au, gm = cal.get("accel_ug"), cal.get("gyro_mdps8")
+            untimed = (fl >> 2) & 1
+            row = dict(base, clock_epoch=epoch, raw_seq=seq, sample_us="" if untimed else x, saturated=fl & 1, overflow_before=(fl >> 1) & 1,
+                       untimed=untimed, gyro_settling=(fl >> 3) & 1, cal_quality=cal.get("quality", ""),
                        ax_raw=a0, ay_raw=a1, az_raw=a2, gx_raw=g0, gy_raw=g1, gz_raw=g2, temp_raw=tmp,
-                       ax_g=round(a0 * af / 32768, 6) if af else "", ay_g=round(a1 * af / 32768, 6) if af else "", az_g=round(a2 * af / 32768, 6) if af else "",
-                       gx_dps=round(g0 * gf / 32768, 4) if gf else "", gy_dps=round(g1 * gf / 32768, 4) if gf else "", gz_dps=round(g2 * gf / 32768, 4) if gf else "")
-            row.update(sync_cols(anchors, epoch, x))
+                       ax_g=round(a0 * au / 1e6, 6) if au else "", ay_g=round(a1 * au / 1e6, 6) if au else "", az_g=round(a2 * au / 1e6, 6) if au else "",
+                       gx_dps=round(g0 * gm * 0.000125, 4) if gm else "", gy_dps=round(g1 * gm * 0.000125, 4) if gm else "", gz_dps=round(g2 * gm * 0.000125, 4) if gm else "")
+            row.update({c: "" for c in SYNC_COLS} if untimed else sync_cols(anchors, epoch, x))
             rows["imu_raw"].append(row)
         elif k == "can":
             row = dict(base, dir=it["dir"], id=f"{it['id']:03X}", dlc=it["dlc"], data=it["data"], t_us_est="", utc_unix_us="", rpm="", speed_kmh="")
@@ -288,10 +299,10 @@ def export(files, outdir, dbc):
     write("gnss.csv", b + ["clock_epoch", "nav_seq", "fix_type", "incomplete", "nav_time_us", "time_anchored", "nav_time_valid", "lat_deg", "lon_deg", "alt_m",
                            "hacc_m", "vacc_m", "num_sv", "speed_kmh", "course_deg", "speed_acc_kmh", "course_acc_deg", "utc_valid", "unix_sec", "utc_ms",
                            "date_valid", "tod_valid", "fully_resolved"] + sc, rows["gnss"])
-    write("imu_proc.csv", b + ["clock_epoch", "imu_seq", "sample_us", "period_us", "cal_version", "accel_valid", "gyro_valid", "accel_sat", "gyro_sat", "cal_applied",
+    write("imu_proc.csv", b + ["clock_epoch", "imu_seq", "sample_us", "period_us", "cal_version", "cal_quality", "accel_valid", "gyro_valid", "accel_sat", "gyro_sat", "cal_applied",
                                "repeated", "ax_g", "ay_g", "az_g", "gx_dps", "gy_dps", "gz_dps", "att_valid", "converging", "roll_deg", "pitch_deg", "att_unc_deg"] + sc,
           rows["imu_proc"])
-    write("imu_raw.csv", b + ["clock_epoch", "raw_seq", "sample_us", "saturated", "overflow_before", "time_estimated", "ax_raw", "ay_raw", "az_raw", "gx_raw",
+    write("imu_raw.csv", b + ["clock_epoch", "raw_seq", "sample_us", "saturated", "overflow_before", "untimed", "gyro_settling", "cal_quality", "ax_raw", "ay_raw", "az_raw", "gx_raw",
                               "gy_raw", "gz_raw", "temp_raw", "ax_g", "ay_g", "az_g", "gx_dps", "gy_dps", "gz_dps"] + sc, rows["imu_raw"])
     write("time.csv", b + ["clock_epoch", "sync_seq", "state", "pps_valid", "time_valid", "time_unc_us", "holdover_age_s", "pps_jitter_us", "pps_capture_us",
                            "unix_sec", "write_us", "skew_ppb"], rows["time"])
