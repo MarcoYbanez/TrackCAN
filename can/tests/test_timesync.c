@@ -902,91 +902,189 @@ static void test_net_saturated_uncertainty(void)
     CHECK(gi_net_to_utc(&s.n, 4 * US, &utc, &unc) && unc == 0xFFFFFFFEu);
 }
 
-/* ------------------------------------------------------ IMU FIFO timestamps ------------------------------------------------------ */
-static void test_fifo_ts(void)
+/* ------------------------------------------------------ IMU FIFO (ST ISM330DHCX) ------------------------------------------------------ */
+static void st_word(uint8_t w[7], uint8_t tag, uint32_t a, uint32_t b)
 {
-    struct gi_fifo_ts s;
-    uint32_t lost;
-
-    gi_fifo_ts_init(&s, 1000);
-    CHECK(gi_fifo_ts_step(&s, 65000, &lost) == 65000u && lost == 0);
-    /* hand: 464 after the wrap = 65 536 + 464 = 66 000 */
-    CHECK(gi_fifo_ts_step(&s, 464, &lost) == 66000u && lost == 0);
-    CHECK(gi_fifo_ts_step(&s, 1464, &lost) == 67000u && lost == 0);
-    /* a missed packet: delta 2000 = 1 lost; delta 3000 = 2 lost; delta 1499 rounds to 1 sample (nothing lost), 1500 to 2 (1 lost) */
-    CHECK(gi_fifo_ts_step(&s, 3464, &lost) == 69000u && lost == 1);
-    CHECK(gi_fifo_ts_step(&s, 6464, &lost) == 72000u && lost == 2);
-    CHECK(gi_fifo_ts_step(&s, 7963, &lost) == 73499u && lost == 0);
-    CHECK(gi_fifo_ts_step(&s, 9463, &lost) == 74999u && lost == 1); /* delta 1500: (1500 + 500) / 1000 = 2 samples */
-    CHECK(s.lost == 4 && s.packets == 7);
-    /* duplicate (delta 0) and a packet closer than half a sample */
-    CHECK(gi_fifo_ts_step(&s, 9463, &lost) == 74999u && lost == 0 && s.odd == 1);
-    CHECK(gi_fifo_ts_step(&s, 9900, &lost) == 75436u && s.odd == 2);
-    /* the 1 kHz ODR without CLKIN reports 937 / 938 raw counts: no losses, and the scale 32/30 gives 1000 us (datasheet 12.7) */
-    gi_fifo_ts_init(&s, 938);
-    {
-        uint16_t raw = 100;
-        int k, bad = 0;
-        uint64_t e = 0;
-
-        (void)gi_fifo_ts_step(&s, raw, &lost);
-        for (k = 1; k <= 64; k++) { /* 64 intervals of 937.5 average cross the 16-bit wrap */
-            raw = (uint16_t)(raw + ((k & 1) ? 938 : 937));
-            e = gi_fifo_ts_step(&s, raw, &lost);
-            bad += lost != 0;
-        }
-        CHECK(bad == 0);
-        CHECK(e == 100u + 64u * 937u + 32u); /* hand: 32 intervals of 938 and 32 of 937 */
-        CHECK(s.lost == 0 && s.odd == 0);
-    }
-    CHECK(gi_fifo_ts_to_us(30, 32, 30) == 32u);
-    CHECK(gi_fifo_ts_to_us(1, 32, 30) == 1u);       /* 1.0667 rounds to 1 */
-    CHECK(gi_fifo_ts_to_us(15, 32, 30) == 16u);     /* 16.0 */
-    CHECK(gi_fifo_ts_to_us(2812, 32, 30) == 2999u); /* 2999.47 -> 2999 */
-    /* a reset (FIFO overflow) forgets the wrap count: the next packet starts a new sequence */
-    gi_fifo_ts_reset(&s);
-    CHECK(gi_fifo_ts_step(&s, 5, &lost) == 5u && lost == 0);
+    w[0] = (uint8_t)(tag << 3);
+    w[1] = (uint8_t)a;
+    w[2] = (uint8_t)(a >> 8);
+    w[3] = (uint8_t)(a >> 16) ;
+    w[4] = (uint8_t)(a >> 24);
+    w[5] = (uint8_t)b;
+    w[6] = (uint8_t)(b >> 8);
 }
 
-/* FIFO packets from a sensor whose clock runs 0.5 % off (the datasheet allows +-1 % in PLL mode), host anchors every 10th packet. */
+static void st_ts(struct gi_st_fifo *f, uint32_t raw, struct gi_st_item *it)
+{
+    uint8_t w[7];
+
+    st_word(w, GI_ST_TAG_TIMESTAMP, raw, 0);
+    (void)gi_st_fifo_word(f, w, it);
+}
+
+static void st_sample(struct gi_st_fifo *f, bool accel, int16_t x, int16_t y, int16_t z, struct gi_st_item *it)
+{
+    uint8_t w[7];
+
+    w[0] = (uint8_t)((accel ? GI_ST_TAG_ACCEL : GI_ST_TAG_GYRO) << 3);
+    w[1] = (uint8_t)x;
+    w[2] = (uint8_t)((uint16_t)x >> 8);
+    w[3] = (uint8_t)y;
+    w[4] = (uint8_t)((uint16_t)y >> 8);
+    w[5] = (uint8_t)z;
+    w[6] = (uint8_t)((uint16_t)z >> 8);
+    (void)gi_st_fifo_word(f, w, it);
+}
+
+static void test_st_fifo(void)
+{
+    struct gi_st_cfg cfg = {0};
+    struct gi_st_fifo f;
+    struct gi_st_item it;
+    uint8_t w[7];
+    int k;
+
+    /* hand: period in 1/1000 tick = coeff x 40 000 000 / 6667: coeff 1 = 5999.70 -> 6000; 4 (1667 Hz) = 23998.80 -> 23999; 8 (833 Hz) = 47997.60 -> 47998 */
+    CHECK(gi_st_period_mticks(1) == 6000u && gi_st_period_mticks(4) == 23999u && gi_st_period_mticks(8) == 47998u);
+    /* hand: 25 us per tick at FINE 0: 1000 mticks = 1 tick = 25 us; 40 000 ticks = 1 s */
+    CHECK(gi_st_mticks_to_us(1000, 0) == 25u && gi_st_mticks_to_us(40000000ull, 0) == 1000000u);
+    /* hand: FINE +10 = +1.5 %: 1000 ticks = 25 000 us / 1.015 = 24 630.54 -> 24 631; FINE -10: 25 000 / 0.985 = 25 380.7 -> 25 381 */
+    CHECK(gi_st_mticks_to_us(1000000ull, 10) == 24631u && gi_st_mticks_to_us(1000000ull, -10) == 25381u);
+    CHECK(gi_st_mticks_to_us(1000000ull, -128) == 30941u && gi_st_mticks_to_us(1000000ull, 127) == 21000u); /* hand: 25 000 / 0.808 = 30 940.6; 25 000 / 1.1905 = 20 999.6 */
+
+    cfg.period_xl_mticks = cfg.period_g_mticks = gi_st_period_mticks(4);
+    gi_st_fifo_init(&f, &cfg);
+
+    /* a sample before any timestamp word has no time */
+    st_sample(&f, true, 1, 2, 3, &it);
+    CHECK(it.kind == GI_ST_ACCEL && !it.timed && it.v[0] == 1 && it.v[1] == 2 && it.v[2] == 3);
+
+    /* other words are ignored: temperature tag 0x03 */
+    st_word(w, 0x03, 0, 0);
+    CHECK(gi_st_fifo_word(&f, w, &it) == GI_ST_NONE);
+
+    /* timestamp 100 000 ticks, decimation 8: 8 accel and 8 gyro words, then the next timestamp 192 ticks later (8 x 23.9988 = 191.99) */
+    st_ts(&f, 100000, &it);
+    CHECK(it.kind == GI_ST_TIMESTAMP && it.timed && it.mticks == 100000000 && it.lost == 0);
+    for (k = 0; k < 8; k++) {
+        st_sample(&f, true, (int16_t)(-100 - k), (int16_t)k, 16384, &it);
+        CHECK(it.timed && it.mticks == 100000000 + (int64_t)k * 23999);
+        if (k == 0) {
+            CHECK(it.v[0] == -100 && it.v[1] == 0 && it.v[2] == 16384); /* signed 16-bit little-endian */
+        }
+        st_sample(&f, false, 7, (int16_t)-7, 0, &it);
+        CHECK(it.kind == GI_ST_GYRO && it.mticks == 100000000 + (int64_t)k * 23999);
+    }
+    st_ts(&f, 100192, &it); /* hand: expected 8 x 23 999 = 191 992, actual 192 000, difference 8 mticks, under half a period */
+    CHECK(it.lost == 0 && f.lost_xl == 0 && f.lost_g == 0 && f.ts_ext == 100192);
+
+    /* the group delay and the sample offset move the time, in mticks: 5 ticks delay, 2 ticks offset */
+    f.cfg.group_delay_mticks = 5000;
+    f.cfg.sample_offset_mticks = 2000;
+    st_sample(&f, true, 0, 0, 0, &it);
+    CHECK(it.mticks == 100192000 + 2000 - 5000);
+    f.cfg.group_delay_mticks = f.cfg.sample_offset_mticks = 0;
+
+    /* lost words: 6 of 8 accel words and all 8 gyro words arrive before the next timestamp. hand: elapsed 192 000, accel 6 x 23 999 = 143 994,
+     * extra 48 006, (48 006 + 11 999) / 23 999 = 2.5 -> 2 lost; gyro 0 seen: extra 192 000 -> (192 000 + 11 999) / 23 999 = 8 lost */
+    for (k = 0; k < 6; k++) {
+        st_sample(&f, true, 0, 0, 0, &it);
+    }
+    /* the accel word above this loop was counted too: restart the interval cleanly */
+    st_ts(&f, 100192, &it);
+    for (k = 0; k < 6; k++) {
+        st_sample(&f, true, 0, 0, 0, &it);
+    }
+    st_ts(&f, 100384, &it);
+    CHECK(it.lost == 10 && f.lost_xl == 2 && f.lost_g == 8);
+    /* exactly half a period of extra time is not a loss (11 999 of 23 999): an interval of 8 words + 12 ticks */
+    for (k = 0; k < 8; k++) {
+        st_sample(&f, true, 0, 0, 0, &it);
+        st_sample(&f, false, 0, 0, 0, &it);
+    }
+    st_ts(&f, 100384 + 192 + 6, &it); /* 6 ticks = 6000 mticks, less than half a period: jitter */
+    CHECK(it.lost == 0);
+
+    /* 32-bit rollover of the timestamp word: 0xFFFFFF00, then 0x000000C0 = 448 ticks later */
+    gi_st_fifo_init(&f, &cfg);
+    st_ts(&f, 0xFFFFFF00u, &it);
+    CHECK(it.mticks == 4294967040ll * 1000);
+    st_ts(&f, 0x000000C0u, &it);
+    CHECK(f.ts_ext == 4294967040ull + 448u && it.mticks == (4294967040ll + 448) * 1000 && f.timestamps == 2);
+
+    /* a CFG_Change word restarts the counting (the caller must re-read the configuration) */
+    st_word(w, GI_ST_TAG_CFG_CHANGE, 0, 0);
+    CHECK(gi_st_fifo_word(&f, w, &it) == GI_ST_CFG_CHANGE && !f.have_ts);
+    st_sample(&f, true, 0, 0, 0, &it);
+    CHECK(!it.timed);
+
+    /* only the accelerometer batched (gyro period 0): no gyro loss is ever reported */
+    cfg.period_g_mticks = 0;
+    gi_st_fifo_init(&f, &cfg);
+    st_ts(&f, 1000, &it);
+    st_sample(&f, true, 0, 0, 0, &it);
+    st_ts(&f, 1024, &it);
+    CHECK(it.lost == 0 && f.lost_g == 0);
+    /* rounding: 60 ticks with no word seen = 60 000 / 23 999 = 2.5 periods, (60 000 + 11 999) / 23 999 = 3 lost (rounded to nearest, not down) */
+    gi_st_fifo_init(&f, &cfg);
+    st_ts(&f, 1000, &it);
+    st_ts(&f, 1060, &it);
+    CHECK(it.lost == 3 && f.lost_xl == 3);
+}
+
+/* The sensor's tick runs off by the part FINE does not correct (0.3 % here); host edges capture a data-ready pulse every sample.
+ * Every FIFO sample is placed on the host clock from its reconstructed sensor time, with an anchor to the estimator only every 100 ms. */
 static void test_imu_reconstruction(void)
 {
-    struct gi_clk_params p = {.floor_us = 5, .reject_us = 200, .max_ppm = 20000, .skew_unc_ppm = 100, .offset_tau_us = 400000, .skew_tau_us = 800000};
+    struct gi_clk_params p = {.floor_us = 25, .reject_us = 200, .max_ppm = 5000, .skew_unc_ppm = 100, .offset_tau_us = 400000, .skew_tau_us = 800000};
     struct gi_clk_est e;
-    struct gi_fifo_ts f;
-    int64_t n, worst = 0, base = 4294000000ll; /* host clock close to its wrap */
-    uint32_t lost;
-    int out = 0;
-    bool ok = true;
+    struct gi_st_cfg cfg = {0};
+    struct gi_st_fifo f;
+    struct gi_st_item it;
+    const int8_t fine = 20;                       /* +3 % trim read from register 63h */
+    const int64_t base = 4294000000ll;            /* host clock close to its wrap */
+    const int64_t period_us = 600;                /* 1667 Hz: 600 us nominal; the clock runs 1.033 x fast (trim 3 % + 0.3 % residual) */
+    int64_t n, worst = 0;
+    uint64_t y;
+    int out = 0, untimed = 0, bad = 0;
 
+    cfg.period_xl_mticks = cfg.period_g_mticks = gi_st_period_mticks(4);
+    gi_st_fifo_init(&f, &cfg);
     gi_clk_est_init(&e, &p);
-    gi_fifo_ts_init(&f, 1005);
-    for (n = 0; n < 6000; n++) {
-        int64_t t_true = n * 1000;                             /* one sample per ms, host truth */
-        uint16_t raw = (uint16_t)((t_true * 1005 / 1000) + 11); /* sensor counts 0.5 % fast, started at 11 */
-        uint64_t sens = gi_fifo_ts_step(&f, raw, &lost);
-        uint32_t host32 = (uint32_t)(base + t_true + jit(4));   /* INT capture on the host clock, +-4 us noise */
+    for (n = 0; n < 12000; n++) { /* 7.2 s */
+        int64_t t_true = n * period_us * 1000 / 1033; /* host truth of sample n, us: ODR and tick share one clock, so a fast clock shortens the period too */
+        int64_t host_cap = base + t_true + jit(4);    /* INT1 captured by GPT2 */
+        /* sensor ticks at the true time: 40 kHz x (1 + 0.0015 x 20 + 0.003) per second */
+        uint32_t raw = (uint32_t)(t_true * 40 * 1033 / 1000 / 1000 + 5000);
 
-        ok &= lost == 0;
-        if (n % 100 == 0) { /* an anchor every 100 ms (a data-ready edge captured by the hardware timer) */
-            if (gi_clk_est_observe(&e, (uint32_t)sens, (uint64_t)(base + t_true + jit(4)), NULL) == GI_CLK_OUTLIER) {
-                out++;
+        if (n % 8 == 0) {
+            st_ts(&f, raw, &it);
+        }
+        st_sample(&f, true, 0, 0, 0, &it);
+        if (!it.timed) {
+            untimed++;
+            continue;
+        }
+        {
+            uint64_t sens_us = gi_st_mticks_to_us((uint64_t)it.mticks, fine);
+
+            if (n % 167 == 0) { /* about every 100 ms */
+                out += gi_clk_est_observe(&e, (uint32_t)sens_us, (uint64_t)host_cap, NULL) == GI_CLK_OUTLIER;
+            }
+            if (n >= 6000) {
+                int64_t err;
+
+                bad += !gi_clk_est_map(&e, (uint32_t)sens_us, &y);
+                err = llabs64((int64_t)y - (base + t_true));
+                worst = err > worst ? err : worst;
             }
         }
-        (void)host32;
-        if (n >= 3000) { /* every sample is placed on the host clock from its own sensor stamp, with no per-sample capture */
-            uint64_t y;
-            int64_t err;
-
-            ok &= gi_clk_est_map(&e, (uint32_t)sens, &y);
-            err = llabs64((int64_t)y - (base + t_true));
-            worst = err > worst ? err : worst;
-        }
     }
-    CHECK(ok && out == 0);
-    CHECK(worst <= 10); /* simulation: 4 us of capture noise -> a few us; says nothing about the real sensor or ISR */
-    /* the nominal 1000 us period would have been 0.5 % = 5 us per sample off: over the 50 samples to the nearest anchor, 250 us */
-    CHECK(llabs64(e.skew_ppb + 4975124) < 20000); /* hand: 1/1.005 - 1 = -0.004975 -> -4 975 124 ppb */
+    CHECK(untimed == 0 && bad == 0 && out == 0);
+    /* simulation: ticks are 25 us quantized (+-12.5 us), the timestamp word every 8 samples adds that quantization to each sample, plus 4 us of capture noise */
+    CHECK(worst <= 40);
+    /* the learnt skew is what the trim leaves: corrected sensor time runs 1.033 / 1.03 = 1.002913 fast, so skew = 1 / 1.002913 - 1 = -2 904 ppm (hand) */
+    CHECK(llabs64(e.skew_ppb + 2904000) < 40000);
 }
 
 /*******************************************************
@@ -1011,7 +1109,7 @@ int main(void)
     test_net_pair_loss_shapes();
     test_two_call_flow();
     test_net_saturated_uncertainty();
-    test_fifo_ts();
+    test_st_fifo();
     test_imu_reconstruction();
 
     printf("%d checks, %d failures\n", l_checks, l_failures);
