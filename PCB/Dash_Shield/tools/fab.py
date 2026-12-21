@@ -52,7 +52,7 @@ EXTRAS = [   # not board parts: what you need to connect and mount it (quantitie
     (2, "Molex KK 254 housing 22-01-3047 (4-pos)", "mates J1 and J7", "trunk tap and fan lead"),
     (4, "Molex KK 254 housing 22-01-3027 (2-pos)", "mates J3 (both ends: the adapter's J3 is KK 2-pin too), J8, J9", "LCD adapter 12 V lead, inlet NTC, LCD NTC lead"),
     (1, "Molex KK 254 housing 22-01-3037 (3-pos)", "mates J6", "RPM / speed lead"),
-    (24, "Molex KK crimp terminals 16-02-0086 (DigiKey WM2510CT-ND, 22-24 AWG ONLY, cut tape MOQ 100 about 6.57 USD; 08-50-0114 is obsolete; the fan's 26 AWG leads are below its range: see the to-do)", "17 for the housings + spares", "all KK housings"),
+    (24, "Molex KK crimp terminals 08-50-0032 (DigiKey WM2623-ND, KK254 series 4809, 22-30 AWG tin, 192,289 in stock, 0.109 USD each at 100; this is the terminal for the KK254 2695 housings: 16-02-0086 is series SL 70058 and does NOT match them, 08-50-0114 is obsolete; the 22-30 AWG range covers the fan's 26 AWG leads)", "17 for the housings + spares", "all KK housings"),
     (1, "Short USB-A to Micro-B cable (power)", "J4 to the Discovery's CN15", "set the Discovery's JP8 jumper to USBPWR"),
     (2, "2.54 mm jumper shunts", "JP1", "CAN termination (only at a bus end)"),
     (1, "Female 3-pin 2.54 mm jumper lead", "J5 to the Discovery's CAN connector", "check that connector's pinout first"),

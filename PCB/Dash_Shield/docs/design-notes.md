@@ -222,7 +222,7 @@ connector (spec 5); Q2 + R10 + R11 + R8 + R9 open-collector PWM with safe defaul
 pull-up, filter, clamp (spec 5); R14-R17 + C11/C12 + J8/J9 the two NTC inputs (spec 6); TP1-TP4 (spec 5). Owned (from the owner's DigiKey invoices, part
 numbers only): resistors 120 R, 4k7, 10k, 47k, 100k (13-MFR-25FRF52), 1 uF 445-8356-ND, 100 nF 56-1C10X7R104K050R, 10 nF 478-7658-ND,
 47 uF 493-UPV1H470MGD1TACT-ND. **To buy** (`fab/to_buy.csv`): LM2940T-12.0/NOPB, 2N3904BU, 1N5231B, Schurter 0031.8201 holder + 0034.3112, Molex
-22-23-2041, 22-23-2031 (J6, WM4201-ND) and two more 22-27-2021, 1.82k R4/R6 (13-MFR-25FRF52-1K82CT-ND), plus the NTC, fan, housings, crimps (16-02-0086, WM2510CT-ND), standoffs.
+22-23-2041, 22-23-2031 (J6, WM4201-ND) and two more 22-27-2021, 1.82k R4/R6 (13-MFR-25FRF52-1K82CT-ND), plus the NTC, fan, housings, crimps (08-50-0032, WM2623CT-ND), standoffs.
 DigiKey codes marked "API 2026-12-20" in `to_buy.csv` (R4/R6, J6, and the crimp terminal here) were read live with the DigiKey product API; the rest are not verified.
 
 **TCAN-61 substitutions (owner approved 2026-12-19/20; stock from the DigiKey API on 2026-12-20):**
@@ -235,8 +235,8 @@ DigiKey codes marked "API 2026-12-20" in `to_buy.csv` (R4/R6, J6, and the crimp 
 - **Height of J6 above the board [verified, drawing + DigiKey "Insulation Height 0.322 in"]:** wall 8.18 mm (the 22-27-2031 was 11.70 mm), pin tips about 10.7 mm
   (14.22 - 3.56). The KiCad 3D model (STEP, 11.9 mm) is the taller 22-27 style: it only affects renders, not the gerbers. With the mated 22-01-3037 housing the connector stays
   about 12 mm (estimate, below), so the stack-up numbers below do not change; J6 is simply no longer one of the tallest bare headers.
-- **Crimp terminal 08-50-0114 (obsolete) -> 16-02-0086** (WM2510CT-ND, 434166 in stock, **22-24 AWG only**, cut tape minimum 100 pieces = 6.57 USD, 0.0657 each). Owner confirmed the crimper.
-  **The fan's leads are 26 AWG**, below that range: those four need a terminal rated for 26 AWG (or the owner's old 08-50-0114 stock).
+- **Crimp terminal: use Molex 08-50-0032** (WM2623-ND, KK254 series 4809, 22-30 AWG, 192,289 in stock, 0.109 USD each at 100). TCAN-61 first substituted the obsolete 08-50-0114 with 16-02-0086 (WM2510CT-ND) but DigiKey lists that part as series SL 70058, a different connector family than the KK254 2695 housings (22-01-30x7): corrected 2026-12-20. The pairing is from DigiKey series data [doc]; confirm it in Molex's terminal-housing sheet. The 22-30 AWG range covers the fan's 26 AWG leads.
+
 
 ## 8. Mounting tail and what stands on it
 Outline: 80.0 x 82.34 mm = the Uno body, a 6.3 mm ear on the left and a 5.1 mm ear on the right (the adapter's 80 mm width) and 29 mm below for the fan circuit.
