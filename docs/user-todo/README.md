@@ -10,6 +10,7 @@ Claude the results so they go into `docs/journal/`.
 - [hardware-todo.md](hardware-todo.md): bench measurements, wiring and protection, and facts
   only you know (ECU, sensor, tune). Items are ordered **safest first**: do the bench
   measurements before anything is connected to the ECU.
+- [power-torque-todo.md](power-torque-todo.md): constants and a validation pull for the offline power and torque estimate (TCAN-42).
 
 Rules for this folder:
 
