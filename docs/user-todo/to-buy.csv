@@ -57,3 +57,4 @@ Ethanol carrier,J5-to-Discovery lead,3-pin female-female 2.54 mm jumper lead fro
 Datalogger Rev B,Teensy sockets,Two 1x24 female headers that carry the Teensy 4.1,Teensy 1x24 female headers,,0,2,,0.00,,Owned,owned (owner confirmed 2026-12-21)
 Ethanol carrier,Feather,Adafruit RP2040 CAN Feather (the Ethanol node MCU),Adafruit RP2040 CAN Feather,,0,1,,0.00,,Owned,owned (owner confirmed 2026-12-21)
 Ethanol carrier,J4,Gravity DAC cable (Ethanol J4),DFRobot Gravity DAC cable,,0,1,,0.00,,Owned,owned (owner confirmed 2026-12-21)
+Datalogger Rev B,Teensy VIN/VUSB mod,"1N5819 Schottky bridging the cut Teensy VIN/VUSB pads (anode on VUSB, band on VIN); TCAN-36 default USB-power procedure",onsemi 1N5819G DO-41,1N5819GOS-ND,0,10,0.39,0,n/a,Owned,"DigiKey invoice 125791760: 10 x 1N5819GOS-ND. Rev B board uses 9 (D1, D4-D7, D9-D12) plus this 1 = all 10: buy 10 more ($0.392 each on that invoice, stock not re-checked) if you build another board or need spares."

@@ -164,5 +164,6 @@ Before powering a built board (use the KA3005DE with the current limit set low, 
 - [ ] Measure **3.3 V** only after the Teensy is fitted; each sensor input at 5 V in should read about **3.2 V** at the MCP3208 pin.
 - [ ] **Teensy USB and board power:** cut the VUSB-VIN pad pair and solder a 1N5819 across it (USB side is the anode) *before* connecting USB with the board powered.
       Until then, unplug the 12V connector first. *Why: PJRC says power should not be applied to VIN while USB is connected; the diode is my suggestion, not PJRC's.*
+      Full procedure and bench tests (Rev B, applies to every Teensy node): `datalogger-revb-todo.md` Step 0; analysis in the Rev B design notes section 6.12.
 - [ ] J3 console: adapter TX to pin 2 (Teensy RX), adapter RX to pin 3 (Teensy TX), **3.3 V logic only**, 115200 baud.
 - [ ] On a bench CAN bus with a second node: bit time **2.0 us** (500 kbit/s) on CAN_H/CAN_L; set JP1 only on an end-of-bus node.

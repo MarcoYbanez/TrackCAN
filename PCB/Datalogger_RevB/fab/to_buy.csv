@@ -39,3 +39,4 @@ Qty,What,Value,Used for,Verified on DigiKey?
 4,"M2.5 x 16 mm screws, Essentra 50M025045K016B (DigiKey 145-50M025045K016B-ND)",IMU posts H11-H14 (holes are 3.048 mm),from the module side,"Yes: DigiKey MCP 2026-12-20, $0.16 (1) / $0.12 (10), 2000 in stock; listing gives slotted hex black, material not stated"
 4,"M3 nuts (BFirst MHNZ 003, DigiKey H762-ND, zinc, minimum order 100 = $11.42) or your own",GNSS posts,under the carrier,"Yes: DigiKey MCP 2026-12-20, 24800 in stock, MOQ 100"
 4,"M2.5 nylon hex nuts, Essentra 04M025045HN (DigiKey RPC7085-ND)",IMU posts,under the carrier,"Yes: DigiKey MCP 2026-12-20, $0.11 (1) / $0.082 (10), 25435 in stock"
+0,"1N5819 (owned: 10 on DigiKey invoice 125791760; Rev B uses 9, this is the 10th)",1N5819 Schottky,"Teensy VIN/VUSB cut bridge (anode on VUSB), TCAN-36 default; buy 10 spares if you want margin","No: owned, no purchase needed"
