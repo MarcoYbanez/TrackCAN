@@ -27,6 +27,8 @@ target_sources(app PRIVATE
 if(DATALOGGER_CAN)
 	target_sources(app PRIVATE
 		${TRACKCAN_PATH}/can/datalogger.c
+		src/lamps/lamp_inputs.c
+		src/lamps/lamp_gpio.c
 		${TRACKCAN_PATH}/can/common/trackcan_core.c
 		${TRACKCAN_PATH}/can/generated/trackcan.c
 	)
@@ -37,6 +39,7 @@ target_include_directories(app PRIVATE
 	src/logger
 	src/transfer
 	src/bootloader
+	src/lamps
 	${TRACKCAN_PATH}/can
 	${TRACKCAN_PATH}/can/common
 	${TRACKCAN_PATH}/can/generated

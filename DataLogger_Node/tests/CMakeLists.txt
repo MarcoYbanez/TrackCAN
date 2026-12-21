@@ -61,3 +61,13 @@ target_link_libraries(test_logger_records PRIVATE logger_records trackcan_gpsimu
 target_compile_options(test_logger_records PRIVATE -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=undefined)
 target_link_options(test_logger_records PRIVATE -fsanitize=address,undefined)
 add_test(NAME logger_records COMMAND test_logger_records)
+
+# Rev B dash-lamp inputs: polarity, debounce, lights bit order (TCAN-8). Host only.
+add_library(lamp_inputs STATIC ${CMAKE_CURRENT_LIST_DIR}/../src/lamps/lamp_inputs.c)
+target_include_directories(lamp_inputs PUBLIC ${CMAKE_CURRENT_LIST_DIR}/../src/lamps)
+target_compile_options(lamp_inputs PRIVATE -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=undefined)
+add_executable(test_lamp_inputs test_lamp_inputs.c)
+target_link_libraries(test_lamp_inputs PRIVATE lamp_inputs)
+target_compile_options(test_lamp_inputs PRIVATE -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=undefined)
+target_link_options(test_lamp_inputs PRIVATE -fsanitize=address,undefined)
+add_test(NAME lamp_inputs COMMAND test_lamp_inputs)

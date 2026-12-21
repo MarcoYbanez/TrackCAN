@@ -39,6 +39,10 @@ struct datalogger_sample {
 /* Thread-safe. Takes effect on the next transmit of each message. */
 void datalogger_can_set_sample(const struct datalogger_sample *sample);
 
+/* Thread-safe. Sets only the DataLogger_Lights bits (bit 0 check engine ... bit 8 charge warning); the next datalogger_can_set_sample()
+   overwrites them with its own `lights`. */
+void datalogger_can_set_lights(uint16_t lights);
+
 /* Thread-safe copy of the latest payload for a message another Node sends. */
 tcan_rx_state_t datalogger_can_get(tcan_msg_t msg, uint8_t data[TCAN_MAX_DLC]);
 
