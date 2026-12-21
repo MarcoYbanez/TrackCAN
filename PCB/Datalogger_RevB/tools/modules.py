@@ -14,11 +14,11 @@ GPS_HOLES = [(2.54, 2.54), (38.1, 2.54), (2.54, 34.2646), (38.1, 34.2646)]      
 GPS_HOLE_DRILL = 3.302
 # J1 (7 pads, y = 35.56, pin 1 at x = 19.05 rising by 2.54): net names from the Eagle board [brd]
 GPS_ROW_A_Y, GPS_ROW_A_X1 = 35.56, 19.05
-GPS_ROW_A = ["GND", "5V", "3V3", "SDA/!CS", "RXI/SDI", "TXO/SDO", "SCL/SCK"]
+GPS_ROW_A = ["GND", "5V", "3.3V", "SDA/!CS", "RXI/SDI", "TXO/SDO", "SCL/SCK"]
 # bottom row (y = 1.27): JP15 (pin 1 at 21.59, falling) = INT, !SAFE, !RESET, PPS and J5 (pin 1 at 24.13, rising) = GND, 3V3, SDA/!CS, SCL/SCK.
 # One contiguous 1x8 row, listed here by rising x (13.97 ... 31.75) = carrier J8 pins 1-8 [brd]
 GPS_ROW_B_Y, GPS_ROW_B_X1 = 1.27, 13.97
-GPS_ROW_B = ["PPS", "!RESET", "!SAFE", "INT", "GND", "3V3", "SDA/!CS", "SCL/SCK"]
+GPS_ROW_B = ["PPS", "!RESET", "!SAFE", "INT", "GND", "3.3V", "SDA/!CS", "SCL/SCK"]
 PAD_DRILL, PAD_DIA = 1.016, 1.8796
 
 # ---- SparkFun SEN-19764 (ISM330DHCX): "SparkFun_6DoF_ISM330DHCX.brd" [brd]

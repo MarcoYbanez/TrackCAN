@@ -15,10 +15,12 @@ import pcbnew
 
 sys.path.insert(0, os.path.dirname(__file__))
 from sexpr import find, first, parse  # noqa: E402
+import modules as M  # noqa: E402
 
 PRJ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 KFP = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
-W, H = 100.0, 125.0
+SHIFT = M.SHIFT_Y                       # TCAN-45: all Rev B parts move down by this; the module band is added above
+W, H = 100.0, 125.0 + SHIFT
 MM = pcbnew.FromMM
 TX, TY = 5.0, 8.6                       # Teensy socket pad 1 (top-left), USB end at the left as v1
 
@@ -53,7 +55,22 @@ for n, refs in CHAN.items():
     x0, y0 = 4.0 + 18.5 * col, 90.0 + 21.0 * row
     for k, ref in enumerate(refs):
         PLACE[ref] = (x0 + 3.6 * k, y0, 90)
-HOLES = [(3.5, 3.5), (W - 3.5, 3.5), (3.5, H - 3.5), (W - 3.5, H - 3.5)]
+for _ref in list(PLACE):
+    _x, _y, _r = PLACE[_ref]
+    PLACE[_ref] = (_x, _y + SHIFT, _r)
+# TCAN-45 module headers. Footprint origin = pad 1, pads run along +y; rotation turns them along the row. Checked by check_modules.py.
+ROT_PLUS_X, ROT_MINUS_X = 90, 270
+PLACE.update({
+    "J7": (*M.gps_row_a_pads()[0], ROT_PLUS_X), "J8": (*M.gps_row_b_pads()[0], ROT_PLUS_X),
+    "J9": (*M.imu_row_a_pads()[0], ROT_MINUS_X), "J10": (*M.imu_row_b_pads(1)[0], ROT_PLUS_X),
+    "R39": (30.0, 43.9, 90), "R41": (14.0, 43.9, 90), "R42": (18.0, 43.9, 90), "R43": (22.0, 43.9, 90), "R44": (26.0, 43.9, 90),
+    "C17": (45.0, 28.0, 0), "C18": (96.0, 30.0, 0), "C19": (64.0, 8.0, 0),
+    "TP4": (97.0, 24.0, 0), "TP5": (43.0, 10.0, 0), "TP6": (43.0, 15.0, 0), "TP7": (46.0, 36.0, 0), "TP8": (43.0, 25.0, 0), "TP9": (43.0, 20.0, 0),
+    "R40": (60.0, 30.0, 0),
+})
+HOLES = [(3.5, 3.5 + SHIFT), (W - 3.5, 3.5 + SHIFT), (3.5, H - 3.5), (W - 3.5, H - 3.5),        # the four Rev B holes, moved with the board
+         (3.5, 3.5), (W - 3.5, 3.5)]                                                            # new top corners
+HOLES += [M.gps_xy(*h) for h in M.GPS_HOLES] + [M.imu_xy(*h) for h in M.IMU_HOLES]             # M3 posts under the module holes
 
 
 def load_fp(fpid):
@@ -72,7 +89,8 @@ def box(fp, margin=0.0):
     return bb.GetLeft() - m, bb.GetTop() - m, bb.GetRight() + m, bb.GetBottom() + m
 
 
-FIXED = {"J1", "J2", "J4", "J5", "J6", "U1", "U2", "U3", "F1", "Q1", "U4", "D3", "H1", "H2", "H3", "H4"}   # everything else may shift to the nearest free spot
+FIXED_H = tuple(f"H{i}" for i in range(1, 15))
+FIXED = set(FIXED_H) | {"J7", "J8", "J9", "J10", "J1", "J2", "J4", "J5", "J6", "U1", "U2", "U3", "F1", "Q1", "U4", "D3", "H1", "H2", "H3", "H4", "H5", "H6"}   # everything else may shift to the nearest free spot
 
 
 def legalize(board):
@@ -115,8 +133,9 @@ def rect(board, layer, x1, y1, x2, y2, w=0.15):
         board.Add(s)
 
 
-def label(board, text, x, y, size=1.0):
+def label(board, text, x, y, size=1.0, angle=0):
     t = pcbnew.PCB_TEXT(board)
+    t.SetTextAngleDegrees(angle)
     t.SetText(text)
     t.SetLayer(pcbnew.F_SilkS)
     t.SetPosition(pcbnew.VECTOR2I(MM(x), MM(y)))
@@ -125,16 +144,79 @@ def label(board, text, x, y, size=1.0):
     board.Add(t)
 
 
+def seg(board, x1, y1, x2, y2, w=0.15):
+    s = pcbnew.PCB_SHAPE(board)
+    s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+    s.SetLayer(pcbnew.F_SilkS)
+    s.SetStart(pcbnew.VECTOR2I(MM(x1), MM(y1)))
+    s.SetEnd(pcbnew.VECTOR2I(MM(x2), MM(y2)))
+    s.SetWidth(MM(w))
+    board.Add(s)
+
+
+def arrow(board, x1, y1, x2, y2, head=1.2):
+    """Silkscreen arrow from (x1, y1) to (x2, y2), head at the end."""
+    import math
+    seg(board, x1, y1, x2, y2, 0.2)
+    a = math.atan2(y2 - y1, x2 - x1)
+    for d in (2.5, -2.5):
+        seg(board, x2, y2, x2 - head * math.cos(a + d / 3), y2 - head * math.sin(a + d / 3), 0.2)
+
+
+def vlabel(board, text, x, y_anchor, below, size=1.0):
+    """Vertical (reading bottom to top) label centred on x; starts 1.8 mm below (below=True) or above the row at y_anchor."""
+    n = len(text) * 0.95 * size
+    yc = y_anchor + 1.9 + n / 2 if below else y_anchor - 1.9 - n / 2
+    label(board, text, x, yc, size, 90)
+
+
+def module_silk(board):
+    """Module outlines, names, pin names, pin-1 marks and the IMU axis arrows (TCAN-45)."""
+    for (x1, y1), (x2, y2) in zip(M.GPS_OUTLINE, M.GPS_OUTLINE[1:]):
+        seg(board, *M.gps_xy(x1, y1), *M.gps_xy(x2, y2), 0.2)
+    for i in range(4):
+        x1, y1 = M.IMU_OX + (0, 25.4, 25.4, 0)[i], M.IMU_ROW_A_CY + M.IMU_ROW_A_Y - (0, 0, 25.4, 25.4)[i]
+        x2, y2 = M.IMU_OX + (25.4, 25.4, 0, 0)[i], M.IMU_ROW_A_CY + M.IMU_ROW_A_Y - (0, 25.4, 25.4, 0)[i]
+        seg(board, x1, y1, x2, y2, 0.2)
+    gx, gy = M.gps_xy(20.3, 20.0)
+    label(board, "GNSS: SparkFun GPS-17285 (NEO-M9N)", gx, gy, 1.0)
+    label(board, "USB-C up, SMA right. Its 3V3 pin: NOT used", gx, gy + 1.8, 1.0)
+    label(board, "Fit male pins on ALL 7 + 8 pads", gx, gy + 3.6, 1.0)
+    for pads, names, below in ((M.gps_row_a_pads(), ["GND", "5V", "3V3 NC", "NC", "RXI", "TXO", "NC"], True),
+                               (M.gps_row_b_pads(), ["PPS", "RST", "NC", "NC", "GND", "3V3 NC", "NC", "NC"], False)):
+        for (x, y), t in zip(pads, names):
+            vlabel(board, t, x, y, below)
+    label(board, "1", M.gps_row_a_pads()[0][0] - 2.4, M.gps_row_a_pads()[0][1], 1.2)
+    label(board, "1", M.gps_row_b_pads()[0][0] - 2.4, M.gps_row_b_pads()[0][1], 1.2)
+    label(board, "IMU: SparkFun SEN-19764 (3.3V ONLY)", M.IMU_OX + 12.7, 7.2, 1.0)
+    for (x, y), t in zip(M.imu_row_a_pads(), ["MISO", "CS", "SCK", "MOSI", "3V3", "GND"]):
+        vlabel(board, t, x, y, False)
+    for (x, y), t in zip(M.imu_row_b_pads(2), ["INT2 NC", "INT1"]):
+        vlabel(board, t, x, y, True)
+    label(board, "1", M.imu_row_a_pads()[0][0] + 2.4, M.imu_row_a_pads()[0][1], 1.2)
+    label(board, "1", M.imu_row_b_pads(1)[0][0] - 2.4, M.imu_row_b_pads(1)[0][1], 1.2)
+    label(board, "MALE PINS: JP1 x6 + JP3 1-2 ONLY", M.IMU_OX + 12.7, 19.0, 1.0)
+    label(board, "METER JP1 PINS 1/2 FIRST (silk?)", M.IMU_OX + 12.7, 20.8, 1.0)
+    # IMU axes (module X = toward the module's left edge, Y = toward its JP1 edge, Z out of the top; TCAN-48 vehicle frame X fwd, Y left, Z up)
+    ax, ay = 6.0, 26.5
+    arrow(board, ax + 4.0, ay, ax - 3.5, ay)
+    label(board, "X=FWD", ax, ay - 1.8, 1.0)
+    arrow(board, ax + 1.0, 8.5, ax + 1.0, 15.0)
+    label(board, "Y=LEFT", ax + 1.0, 17.0, 1.0)
+    label(board, "IMU X-forward arrow: X = car front, Y = left, Z = up", 29.0, 4.7, 1.0)
+
+
 def outline_drawings(board):
-    label(board, "TrackCAN DATALOGGER  Rev B  (TCAN-36)", 30.0, 2.2, 1.2)
-    label(board, "< USB END   TEENSY 4.1", TX + 13.0, TY + 7.6, 1.0)
-    label(board, "LAMP JUMPERS: 1-2 = wire at +12V when ON   2-3 = wire grounded when ON", 40.0, 77.5, 1.0)
-    label(board, "LAMPS 1-6", 10.0, 115.0, 1.0)
-    label(board, "LAMPS 7-12", 28.0, 115.0, 1.0)
-    label(board, "SENS 1-4", 46.5, 115.0, 1.0)
-    label(board, "SENS 5-8", 64.5, 115.0, 1.0)
-    label(board, "12V GND H L", 85.0, 115.6, 1.0)
-    label(board, "F1 1A T", 66.0, 108.0, 1.0)
+    label(board, "TrackCAN DATALOGGER  Rev B  (TCAN-36, TCAN-45)", 52.0, 2.2 + SHIFT, 1.2)
+    label(board, "< USB END   TEENSY 4.1", TX + 13.0, TY + SHIFT + 7.6, 1.0)
+    label(board, "LAMP JUMPERS: 1-2 = wire at +12V when ON   2-3 = wire grounded when ON", 40.0, 77.5 + SHIFT, 1.0)
+    label(board, "LAMPS 1-6", 10.0, 115.0 + SHIFT, 1.0)
+    label(board, "LAMPS 7-12", 28.0, 115.0 + SHIFT, 1.0)
+    label(board, "SENS 1-4", 46.5, 115.0 + SHIFT, 1.0)
+    label(board, "SENS 5-8", 64.5, 115.0 + SHIFT, 1.0)
+    label(board, "12V GND H L", 85.0, 115.6 + SHIFT, 1.0)
+    label(board, "F1 1A T", 66.0, 108.0 + SHIFT, 1.0)
+    module_silk(board)
 
 
 def main():
@@ -198,6 +280,12 @@ def main():
         h = load_fp("MountingHole:MountingHole_3.2mm_M3")
         h.SetReference(f"H{HOLES.index((hx, hy)) + 1}")
         h.SetBoardOnly(True)                          # mechanical only, intentionally not in the schematic
+        if HOLES.index((hx, hy)) >= 6:
+            # module posts: 5.0 mm OD round spacers sit 2.54 mm from the header bodies; check_modules.py checks that physically,
+            # the stock 3.45 mm courtyard would flag a false overlap
+            for g in list(h.GraphicalItems()):
+                if g.GetLayer() in (pcbnew.F_CrtYd, pcbnew.B_CrtYd):
+                    h.Remove(g)
         h.SetPosition(pcbnew.VECTOR2I(MM(hx), MM(hy)))
         board.Add(h)
 

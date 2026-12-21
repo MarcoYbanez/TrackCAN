@@ -17,7 +17,7 @@ PCB = os.path.join(PRJ, "Datalogger_RevB.kicad_pcb")
 BUILD = os.path.join(PRJ, "build")
 FR = os.path.expanduser("~/Library/Application Support/konnect/freerouting/freerouting-2.5.0.jar")
 MM, T = pcbnew.FromMM, pcbnew.ToMM
-W, H = 100.0, 125.0
+W, H = 100.0, 125.0 + 38.0
 HIDE_GND = False   # Rev B: route GND as tracks too, so no pad depends on a pour island (tools/gnd_islands.py checks)
 
 

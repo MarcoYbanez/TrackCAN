@@ -15,6 +15,9 @@ C13,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKe
 C14,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
 C15,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
 C16,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,
+C17,10uF 50V,CP_Radial_D5.0mm_P2.00mm,10 uF 50 V radial 5 mm,have (your DigiKey orders / v1 stock),fit,"IMU supply filter, next to R39. Keep it outside the module outline: it is 11 mm tall"
+C18,10uF 50V,CP_Radial_D5.0mm_P2.00mm,10 uF 50 V radial 5 mm,have (your DigiKey orders / v1 stock),fit,local bulk for the GNSS 5 V (receiver acquisition steps)
+C19,100nF,C_Disc_D5.0mm_W2.5mm_P5.00mm,100nF 50 V disc/ceramic,have (your DigiKey orders / v1 stock),fit,"GNSS 5 V bypass, next to J7 pin 2"
 D1,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,1N5819,have (your DigiKey orders / v1 stock),fit,regulator -> Teensy VIN (as v1)
 D2,1N5245B 15V,D_DO-35_SOD27_P7.62mm_Horizontal,1N5245B,have (your DigiKey orders / v1 stock),fit,"gate-source clamp, cathode at the source (as v1)"
 D3,1.5KE24A TVS,D_DO-201AD_P15.24mm_Horizontal,Littelfuse 1.5KE24A,BUY,fit,after the FET (a unidirectional TVS before it would short a reversed battery); clamp current now passes F1
@@ -34,6 +37,10 @@ J3,CONSOLE,PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header,have (your DigiKey
 J4,SENSORS 5-8,Molex_KK-254_AE-6410-06A_1x06_P2.54mm_Vertical,Molex 22-27-2061,BUY,fit,NEW in Rev B: same pin order as J2
 J5,LAMPS 1-6,Molex_KK-254_AE-6410-06A_1x06_P2.54mm_Vertical,Molex 22-27-2061,BUY,fit,one dash-lamp tap wire per pin; ground comes through J1
 J6,LAMPS 7-12,Molex_KK-254_AE-6410-06A_1x06_P2.54mm_Vertical,Molex 22-27-2061,BUY,fit,
+J7,GPS-17285 top row,PinSocket_1x07_P2.54mm_Vertical,Sullins PPPC071LFBN-RC 1x7 female header (DigiKey S7040-ND),BUY,fit,"SparkFun GPS-17285 J1, pin 1 = GND ... pin 7 = SCL/SCK [Eagle brd]. 5V feeds the module's own 3.3 V LDO. Pin 3 (3V3, the LDO OUTPUT) and pins 4 and 7 (I2C/SPI, unused) stay open: never feed 3V3 and 5V together"
+J8,GPS-17285 bottom row,PinSocket_1x08_P2.54mm_Vertical,Sullins PPPC081LFBN-RC 1x8 female header (DigiKey S7041-ND),BUY,fit,"GPS-17285 bottom row by rising x: 1 PPS, 2 !RESET, 3 !SAFE, 4 INT, 5 GND, 6 3V3, 7 SDA/!CS, 8 SCL/SCK [Eagle brd]"
+J9,SEN-19764 JP1,PinSocket_1x06_P2.54mm_Vertical,Sullins PPPC061LFBN-RC 1x6 female header (DigiKey S7039-ND),BUY,fit,"SparkFun SEN-19764 JP1 copper order: 1 POCI/SA0, 2 CS, 3 SCL(SCK), 4 SDA/PICO(MOSI), 5 3.3V, 6 GND [Eagle brd]. Silkscreen on the module labels pins 1 and 2 the other way round: meter them before the first power-up"
+J10,SEN-19764 JP3 pins 1-2,PinSocket_1x02_P2.54mm_Vertical,Sullins PPPC021LFBN-RC 1x2 female header (DigiKey S7035-ND),BUY,fit,"SEN-19764 JP3 pin 1 INT2 (open), pin 2 INT1 (push-pull, no pull-up). Only 2 of the 6 JP3 positions have sockets: this is the 180 degree key"
 JP1,CAN_TERM,PinHeader_1x02_P2.54mm_Vertical,2.54 mm 1x2 header + shunt,have (your DigiKey orders / v1 stock),fit,fit the shunt only if this node is at an end of the bus
 JP2,L1 HI/LO,PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header + shunt,BUY,fit,"shunt 1-2 (GND): lamp wire goes to +12 V when the lamp is on (high-side switched, e.g. turn signals, high beam). Shunt 2-3 (+12V): lamp wire is pulled to ground when on (low-side, e.g. check engine, oil, charge)"
 JP3,L2 HI/LO,PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header + shunt,BUY,fit,"shunt 1-2 (GND): lamp wire goes to +12 V when the lamp is on (high-side switched, e.g. turn signals, high beam). Shunt 2-3 (+12V): lamp wire is pulled to ground when on (low-side, e.g. check engine, oil, charge)"
@@ -86,6 +93,12 @@ R35,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,
 R36,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-814/EL814 IF max 50-60 mA); 54 mW at 14.5 V"
 R37,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-814/EL814 IF max 50-60 mA); 54 mW at 14.5 V"
 R38,3.3k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 3.3k,BUY,fit,"LED current 2.4 mA at 9 V, 4 mA at 14.5 V (LTV-814/EL814 IF max 50-60 mA); 54 mW at 14.5 V"
+R39,22,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 22 ohm (DigiKey 13-MFR-25FRF52-22RCT-ND),BUY,fit,IMU supply filter with C17: fc = 724 Hz; the IMU draws about 3 mA so the drop is about 66 mV
+R40,1k,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 1k,have (your DigiKey orders / v1 stock),fit,Teensy TX (pin 20) to GNSS RXI. Limits the back-feed current into the unpowered GNSS when only USB powers the Teensy (about 2 mA)
+R41,100,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 100 ohm (DigiKey 13-MFR-25FRF52-100RCT-ND),BUY,fit,series resistor in the IMU SCK line: limits the fault current if the module is plugged in wrongly or shorted (3.3 V / 100 ohm = 33 mA at most)
+R42,100,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 100 ohm (DigiKey 13-MFR-25FRF52-100RCT-ND),BUY,fit,series resistor in the IMU MOSI line: limits the fault current if the module is plugged in wrongly or shorted (3.3 V / 100 ohm = 33 mA at most)
+R43,100,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 100 ohm (DigiKey 13-MFR-25FRF52-100RCT-ND),BUY,fit,series resistor in the IMU MISO line: limits the fault current if the module is plugged in wrongly or shorted (3.3 V / 100 ohm = 33 mA at most)
+R44,100,R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1/4 W metal film 100 ohm (DigiKey 13-MFR-25FRF52-100RCT-ND),BUY,fit,series resistor in the IMU CS line: limits the fault current if the module is plugged in wrongly or shorted (3.3 V / 100 ohm = 33 mA at most)
 RN1,10k x6 bussed,R_Array_SIP7,Bourns 4607X-101-103LF,BUY,fit,pull-ups for OPT1-6: output reads LOW when the lamp is on
 RN2,10k x6 bussed,R_Array_SIP7,Bourns 4607X-101-103LF,BUY,fit,pull-ups for OPT7-12
 U1,Teensy_4.1,Teensy_4.1_Sockets_2x24_P2.54mm_W15.24mm,PJRC Teensy 4.1 + 2x Sullins 1x24 female headers,have (your DigiKey orders / v1 stock),fit,"lamp inputs OPT1-OPT11 = Teensy pins 2-12, OPT12 = pin 24 (all on the socket row next to the optocouplers)"
