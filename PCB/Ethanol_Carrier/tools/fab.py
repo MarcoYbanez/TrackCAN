@@ -43,12 +43,16 @@ def gerbers():
 
 
 EXTRAS = [   # not board parts: what you need to connect and mount it (quantities are minimums)
-    (1, "Molex KK 254 housing 22-01-3047 (4-pos)", "mates J1", "12 V + CAN pigtail"),
-    (3, "Molex KK 254 housing 22-01-3037 (3-pos)", "mates J2, J3, J5", "sensor, ECU, DAC out pigtails"),
-    (13, "Molex KK crimp terminals 08-50-0114 (or the ones you already use)", "10 for the housings + spares", "all KK housings"),
+    (2, "Molex KK 254 housing 22-01-3047 (4-pos) [DigiKey WM2002-ND, 43996 in stock 2026-12-20]", "mates J1 and J3", "12 V + CAN pigtail, ECU pigtail (J1 and J3 are both 4-pin KK: label the harness, see design-notes 3)"),
+    (2, "Molex KK 254 housing 22-01-3037 (3-pos)", "mates J2, J5", "sensor, DAC out pigtails"),
+    (14, "Molex KK crimp terminals 08-50-0114 (or the ones you already use)", "13 for the housings + 1 spare", "all KK housings (J1 4, J2 3, J3 3 used + J5 3; J3 pin 4 stays empty by default)"),
     (6, "M3 standoffs + screws", "4 board corners, 2 DFR0971", "mounting (module holes are 3.1 mm)"),
-    (1, "Deutsch DT/DTM connector set + contacts + crimp tool", "case connector", "NOT on the board: your harness side"),
+    (0, "Deutsch DTM/WM housings and AT60/AT62-20-0222 contacts: OWNED (invoice 125791760), do not re-buy", "", "harness side. Crimp tool for the STAMPED AT60/AT62 contacts: UNVERIFIED, open question (do not buy HDT-48-00 blindly)"),
     (1, "Wire for pigtails (22-24 AWG, automotive)", "", "J1/J2/J3/J5 pigtails"),
+    (1, "Short tinned wire (lead offcut) for the R12 link", "", "R12 is fitted as a wire link by default"),
+    (0, "CONFIRM YOU OWN: Adafruit RP2040 CAN Bus Feather (product 5724)", "", "not on any invoice and not on this list"),
+    (0, "CONFIRM YOU OWN: DFRobot Gravity 4-pin I2C cable (module socket is PH2.0, J4 is a 2.54 mm header; or use the cable in the DFR0971 box / dupont wires)", "", "not on any invoice; cannot verify it came with the module"),
+    (0, "OPTIONAL, only if the bench short test (to-do) shows F1 opens first: 100 ohm axial resistor, 3 W or more (2 W is 2.2 W in a hard short, derived), body that fits 12.7 mm pitch", "", "R12. Not chosen or verified on DigiKey: do not buy before the bench test"),
 ]
 
 
@@ -70,7 +74,7 @@ def boms():
         for (mpn, value), refs in sorted(groups.items(), key=lambda kv: refkey(sorted(kv[1], key=refkey)[0])):
             w.writerow([len(refs), mpn, value, ", ".join(sorted(refs, key=refkey)), "No: search the MPN (DigiKey blocks automated lookups)"])
         for qty, what, value, used in EXTRAS:
-            w.writerow([qty, what, value, used, "No: check against your existing stock first"])
+            w.writerow([qty, what, value, used, "No: check against your existing stock first" if qty else "Not a purchase (owned / confirm / optional)"])
     return len(ps), len(groups)
 
 

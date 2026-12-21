@@ -157,7 +157,7 @@ second pin:
 
 The RP2040's internal watchdog is a plain countdown timer (datasheet 4.7.1). A separate
 supervisor chip would survive a fault that disables the whole RP2040, but it is extra hardware
-and firmware, and the DAC already holds its last value through a reset (to be confirmed,
+and firmware, and the DAC already holds its last value through a reset ([unverified]: the GP8403 datasheet does not say, no reset pin; bench A8; to be confirmed,
 hardware-todo A8). Skip unless A8 shows the output glitches during a reset.
 
 ## Order to do it in

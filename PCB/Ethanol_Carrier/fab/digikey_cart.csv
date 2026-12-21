@@ -1,24 +1,21 @@
 Qty,Search for on DigiKey,Used for,Status
-1,Molex 0705430003 (KK254 header 4-pos),J1 12V+CAN,"UNVERIFIED: Molex lists 70543-0003; check it is 4-position on DigiKey"
-3,Molex 0705430002 (KK254 header 3-pos),J2 J3 J5,"seen on DigiKey in a web search; check stock"
-1,Molex 0050579404 (KK254 housing 4-pos),J1 mate,"UNVERIFIED: pattern from your 0050579402 (2-pos)"
-3,Molex 0050579403 (KK254 housing 3-pos),J2 J3 J5 mates,"UNVERIFIED: pattern from your 0050579402 (2-pos)"
-13,Molex 0016020086 crimp (you already have 100 in cart),all housings,"in your cart"
+2,Molex 0022272041 (22-27-2041, KK254 header 4-pos, DigiKey WM4113-ND),J1 J3,"VERIFIED on DigiKey 2026-12-20: series KK254 6410, friction lock, 52185 in stock (matches the board footprint AE-6410-04A)"
+2,Molex 0022272031 (22-27-2031, KK254 header 3-pos),J2 J5,"UNVERIFIED on DigiKey (3-pos 22-27-2031 not looked up: the 4-pos sibling was)"
+2,Molex 0022013047 (22-01-3047 KK254 housing 4-pos WM2002-ND),J1 J3 mates,"VERIFIED on DigiKey 2026-12-20: 43996 in stock, polarizing key"
+2,Molex 0022013037 (22-01-3037 KK254 housing 3-pos),J2 J5 mates,"UNVERIFIED (4-pos sibling verified)"
+14,Molex KK crimp terminal (to_buy.csv says 08-50-0114; an earlier cart said 0016020086 with 100 already in your cart),all housings,"OPEN: two different part numbers were listed. Pick one KK 254 terminal that matches 22-24 AWG and check it on DigiKey before buying"
 1,Sullins PPPC161LFBN-RC,Feather 16-pin socket,UNVERIFIED
 1,Sullins PPPC121LFBN-RC,Feather 12-pin socket,UNVERIFIED
 1,Littelfuse 1.5KE24A,D3 TVS,UNVERIFIED
 1,Schurter 0031.8201 fuse holder + 1 A slow-blow 5x20 fuse,F1,UNVERIFIED
 1,Bourns MF-RHT050,F2 PTC,UNVERIFIED
-1,100 uF 50 V radial 8 mm dia 3.5 mm lead spacing,C1,pick any
-1,10 uF 25 V radial 5 mm dia 2 mm lead spacing,C3,pick any
-3,100 nF 50 V radial ceramic 5 mm,C2 C4 C6,pick any
+1,100 uF 50 V radial 8 mm dia 3.5 mm lead spacing,C1,"You may already own 1189-50YXJ100MTA8X11.5CT-ND (invoice 125791760): confirm lead spacing 3.5 mm before buying"
+1,10 uF 25 V radial 5 mm dia 2 mm lead spacing,C3,"You may already own 1189-50YXM10MEFRTA5X11CT-ND (10 uF 50 V): confirm lead spacing 2 mm before buying"
+3,100 nF 50 V radial ceramic 5 mm,C2 C4 C6,"You may already own 56-1C10X7R104K050RCT-ND (invoice 125791760): confirm lead pitch 5.00 mm before buying"
 1,1 nF 50 V radial ceramic 5 mm,C5,pick any
 2,47 ohm 1/4 W axial 1%,R6 R7,pick any
-1,1N5231B zener 5.1 V,ZD1,pick any
+1,1N5231B zener 5.1 V,ZD1,"footprint only (DNP): buy only if you decide to fit it"
 1,3 mm LED,LED1,pick any
---- Deutsch (case side and harness side) ---,,,
-1,Deutsch DTM04-4P (or flange-mount variant for the case),case connector,"UNVERIFIED: choose the flange/panel-mount version; check with TE"
-1,Deutsch DTM06-4S,harness mate,UNVERIFIED
-2,Deutsch wedgelock for 4-way DTM (WM-4P / WM-4S),both halves,"from a Deutsch parts list in a web search"
-8,Deutsch size-20 contacts 0460-202-20141 (pin) and 0462-201-20141 (socket) 4 each + spares,contacts,"from a TE contact listing; confirm which half takes pins"
-1,Deutsch HDT-48-00 crimp tool,contacts,"listed as size 12/16/20: needed, not in your invoices"
+0,Deutsch DTM04-4P / DTM06-4S housings + WM-4P / WM-4S wedges + AT60/AT62-20-0222 contacts,harness,"OWNED (invoice 125791760: 5 housings of each, 5 wedges of each, 40 of each contact). Removed from the buy list"
+0,Crimp tool for stamped AT60/AT62 contacts,harness,"OPEN QUESTION, UNVERIFIED: the Deutsch HDT-48-00 is for Deutsch's own solid/machined contacts; whether it suits stamped Amphenol contacts is not verified. Do not buy until checked"
+0,Molex 0705430003 (SL 70543 shrouded latching header),-,"REMOVED: different series from the board's KK254 AE-6410 footprint (DigiKey 2026-12-20: SL 70543, shrouded 4-wall, latch holder)"
