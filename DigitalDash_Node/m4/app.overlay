@@ -48,3 +48,34 @@
 		max-bitrate = <1000000>;
 	};
 };
+
+/*
+ * RPM and speed pulse capture (TCAN-7). The shield's H11L1 optocoupler outputs go to Arduino D5 = PA8 = TIM1_CH1 (RPM) and
+ * D6 = PE6 = TIM15_CH2 (speed) (UM2488 table 8). The M4 owns the timers, like the fan and CAN. The Zephyr PWM driver does the
+ * period capture (slave-mode reset on each edge). The prescaler gives a tick of timer clock / 2000; the timer clock is queried
+ * at run time, and with a 200 MHz timer clock that is 100 kHz (10 us), so the 16-bit counter runs for 655 ms before it
+ * overflows. Whether the M4 reads the right timer clock (the M7 owns the clock tree) is unproven until the bench test.
+ * Nothing else on this chip may use TIM1 or TIM15: the M7 image must not enable them (its board file defines a pwm LED on
+ * TIM1_CH1 / PA8, which the M7 image does not use).
+ */
+&timers1 {
+	st,prescaler = <1999>;
+	status = "okay";
+
+	pwm_tach: pwm {
+		status = "okay";
+		pinctrl-0 = <&tim1_ch1_pa8>;
+		pinctrl-names = "default";
+	};
+};
+
+&timers15 {
+	st,prescaler = <1999>;
+	status = "okay";
+
+	pwm_speed: pwm {
+		status = "okay";
+		pinctrl-0 = <&tim15_ch2_pe6>;
+		pinctrl-names = "default";
+	};
+};

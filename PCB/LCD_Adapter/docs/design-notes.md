@@ -233,7 +233,7 @@ of panel and no hold-up hardware is added. [OPEN risk O7]
 |---|---|---|---|---|---|
 | U1 | SN65LVDS93ADGGR (TSSOP-56) | C131728 | 374 | ext | -40/85 C |
 | U1 alt | SN75LVDS83BDGGR | C35164 | 5164 | ext | same pinout (S5/S6 pin lists identical); -10/70 C, bench only |
-| U2 | TPS61194PWPR (HTSSOP-20) | C2678565 | 47 | ext | alt TPS61194PWPRQ1 C485994 (same footprint); MP3394SGS-Z C134270 = different footprint |
+| U2 | TPS61194PWPR (HTSSOP-20) | C2678565 | 25 (2026-12-19; was 47) | ext | alt TPS61194PWPRQ1 C485994 (same footprint); MP3394SGS-Z C134270 = different footprint |
 | U3 | LMR16006XDDCR (TSOT-23-6) | C87080 | 67343 | ext | |
 | U4 | TPS22918DBVR (SOT-23-6) | C131941 | 41603 | ext | |
 | U5 | SN74LVC2G34DBVR (SOT-23-6) | C347589 | 26201 | ext | **Ioff verified** (VCC = 0, VI/VO up to 5.5 V, +-10 uA; SCES359K). 1A=1, GND=2, 2A=3, 2Y=4, VCC=5, 1Y=6 |
@@ -270,19 +270,22 @@ buffer format is Kconfig), and `de-active` must be 0 (RM0399 Rev 5 33.7.5: DEPOL
 
 | # | Item | Why it matters | Status / minimum action |
 |---|---|---|---|
-| O1 | U33 is 40 bare pads with the 4.3" panel's flex soldered on (owner photos; board MB1381-H745XI-B03, panel RK043FN88H-CT661C). | No plug: the adapter cannot attach without rework. | **Decided (owner): option A.** One-time rework: desolder the 4.3" flex, solder the JLC flex (section 11) to U33. Removable at J1. Pin 1 check: U33 pad 3 beeps to GND. |
+| O1 | U33 is 40 bare pads with the 4.3" panel's flex soldered on (owner photos; board MB1381-H745XI-B03, panel RK043FN88H-CT661C). | No plug: the adapter cannot attach without rework. | **Decided (owner): option A.** One-time rework: desolder the 4.3" flex, solder the JLC flex (section 11) to U33. Removable at J1. Pin 1 check: U33 pad 3 beeps to GND. **Open (TCAN-59): the rework is hand-soldering 40 SMD pads at 0.5 mm pitch, which conflicts with the owner's no-hot-air / no-microscope / through-hole-only rule; see O14. U33 pad pitch, width and length are not in UM2488 [verified absent, audit]; the flex assumes 0.5 mm pitch, 0.30 x 3.0 mm fingers, pin 1 at x = 0.5 mm: measure first (to-do section 0).** |
 | O2 | Panel FPC contact side | J2 is single-sided: contacts on the wrong face would make the order mirror (pin 1 <-> 60). | **Resolved from S1 [doc-inferred, strong]:** front view p12 draws the fingers dashed (hidden) and carries the pull-tab stiffener; rear view p13 draws them solid and dimensions them (0.30 / 0.50 / 29.50). Contacts are on the **rear** face. With contacts toward the adapter, J2 pin k = panel pin k (derived in the journal). Bench check before power: TP14-TP15 reads the panel thermistor (kOhm). Owner: glance at the ribbon to confirm. |
 | O3 | Backlight 300 mA vs 4 x 90 mA conflict | Overdriving cuts LED life. | Designed at 74.8 mA/string (safe for both). Ask Youritech; raise RISET only if they confirm 90 mA. |
-| O4 | Panel LVDS termination | If the panel has no internal 100 Ohm, pairs are unterminated. | DNP 100 R footprints R15-R19 near J2. Most LVDS panels terminate internally. Bench: VOD about 350 mV p-p differential when terminated. |
+| O4 | Panel LVDS termination | If the panel has no internal 100 Ohm, pairs are unterminated. | DNP 100 R footprints R15-R19 near J2. Most LVDS panels terminate internally [unverified for this panel]. If the panel has no internal 100 Ohm the pairs are unterminated; if it has one and R15-R19 were fitted the load is 50 Ohm and VOD (about 125-225 mV) is near the 100 mV receiver threshold. No 0603 can be added later without JLC. Owner check: to-do section 0. Bench: VOD about 350 mV p-p differential when terminated. |
 | O5 | RL/TB default orientation | Image may be mirrored/flipped. | JP2/JP3 shunts; set at first power-up. |
 | O6 | FAIL_DET and NTC behaviour | Not described. | Test pads only. NTC used for the orientation check. |
 | O7 | Key-off without sequence | Possible image retention artefacts; unspecified by the panel. | Accept; bench-test power cuts. |
 | O8 | SDRAM bandwidth at 1280 x 480 | Could limit frame rate or cause LTDC underruns. | Test build F0 before ordering (firmware-integration.md). |
-| O9 | LED driver stock is thin (47) | Could be gone at order time. | Re-check; Q1 variant C485994 has the same footprint. |
+| O9 | LED driver stock is thin (25 on 2026-12-19, was 47 on 2026-12-02) | Could be gone at order time. | Re-check; Q1 variant C485994 has the same footprint. |
 | O10 | Full load dump | Can exceed the TVS. | Accepted hobby risk. |
 | O11 | LTDC sampling edge (PCPOL vs CLKSEL high) | Wrong edge = data sampled while changing. | Same setting as the working 4.3" panel (rising-edge latch); scope check at bring-up; flip PCPOL in firmware if needed, no hardware change. |
 | O12 | JLC part rotations in the CPL | JLC's library zero angle differs for some packages. | CPL carries the community rotation corrections (tools/fab.py). Check every IC, diode, the electrolytic and both FPC connectors against fab/ASSEMBLY_CHECK.md in JLC's preview before paying. |
 | O13 | RGB link over the flex (unterminated, 40 MHz) | Ringing can make a false clock edge or leave data unsettled. | Simulated (section 13): OK up to 100 mm worst case; flex is 80 mm and LCD_CLK has an RC termination. Scope TP8 at bring-up; if ringing, populate nothing else: shorten the flex. |
+| O14 | U33 hand-soldering vs owner rule (TCAN-59) | 40 pads at 0.5 mm pitch by hand, no hot air, no microscope. | Owner decision, options in `docs/user-todo/lcd-adapter-todo.md` section 2. Not decided here. |
+| O15 | Unexplained 138 +-5 mm wire with a 2-pin connector on the panel rear (S1 p13) [doc, audit] | Not in the CN1 table or these notes; the adapter has no mating connector. | Owner: inspect the panel (to-do section 0). |
+| O16 | RL and TB default | Unknown; the adapter pulls both to 3.3 V through 10k with a shunt to GND (JP2/JP3); the panel's internal pulls are unknown. | Set by shunts at first power-up. |
 
 ## 11. Layout, stack-up and the flex
 
@@ -301,10 +304,34 @@ buffer format is Kconfig), and `de-active` must be 0 (RM0399 Rev 5 33.7.5: DEPOL
   (loosely coupled pair about 135 Ohm diff); **w = 0.3 mm -> 55 Ohm (about 110 Ohm diff, less where the pair runs
   close)**, so the LVDS class is 0.3 mm. SN65LVDS93A is specified into 90-132 Ohm [S5 7.3]. Lines are about 2 cm
   (about 130 ps), shorter than the 225-500 ps edges, so residual mismatch is small. No impedance control ordered.
-- **Flex (`flex/LCD_Flex.kicad_pcb`):** 1-layer 25 um PI, 1 oz Cu, ENIG, 20.5 x 80 mm (see section 13: 80 mm, not 150 mm), 40 conductors 0.25 mm on
-  0.5 mm. Discovery end: 0.30 x 3.0 mm fingers soldered face-down to U33. J1 end: 0.35 x 3.0 mm fingers (JUSHUO
-  recommended FPC), 0.225 mm PI stiffener on the back for 0.30 mm total (JLC's own ZIF example). Copper side faces
-  down at both ends; laid flat, conductor k = U33 pin k = J1 pin k. Pin 1 and "THIS SIDE DOWN" printed at both ends.
+- **Flex (`flex/LCD_Flex.kicad_pcb`):** 1-layer 25 um PI, **0.5 oz Cu (finished 0.07 mm)**, ENIG, 20.5 x 80 mm (see section 13: 80 mm,
+  not 150 mm), 40 conductors 0.25 mm on 0.5 mm. Discovery end: 0.30 x 3.0 mm fingers soldered face-down to U33. J1 end:
+  0.35 x 3.0 mm fingers (JUSHUO recommended FPC), **0.25 mm PI stiffener** on the back. Copper side faces down at both ends;
+  laid flat, conductor k = U33 pin k = J1 pin k. Pin 1 and "THIS SIDE DOWN" printed at both ends. The stiffener is one filled
+  polygon alone on User.1 (x 0-20.5, y 74-80, no text); material, thickness and side are in `fab/LCD_Flex_ORDER_NOTES.md`,
+  preview checks in `fab/LCD_Flex_JLC_CHECKLIST.md`.
+- **Flex thickness at the J1 end (TCAN-59) [doc/derived].** Connector: JUSHUO AFC01-S40FCA-00 takes 0.30 +-0.03 mm FFC
+  (0.3 mm [verified, datasheet text]; the +-0.03 [doc, from the pre-order audit's reading of the drawing]). JLC
+  (jlcpcb.com/capabilities/flex-pcb-capabilities and /gold-fingers-pi-thickness-calculator, read 2026-12-19 [verified]):
+  1-layer finished options 0.07 / 0.11 mm; PI stiffener 0.1 / 0.15 / 0.20 / 0.225 / 0.25 mm; gold-finger area tolerance +-0.03 mm.
+  The calculator's table: 0.07 = PI 0.025 + Cu 0.018 (0.5 oz) + coverlay 0.0275; 0.11 = PI 0.025 + Cu 0.035 (1 oz) +
+  coverlay 0.05. **The 0.07 stack is 0.5 oz copper, not 1 oz.** The fingers have no coverlay, so the finger area is
+  FPC thickness minus one coverlay layer (calculator rule 1) plus the stiffener (the calculator takes the stiffener
+  thickness as-is; its adhesive is not stated [unverified]):
+
+  | Stack | Finger area | vs 0.27-0.33 | Worst case (+-0.03) |
+  |---|---|---|---|
+  | 0.11 + 0.225 (earlier design) | 0.06 + 0.225 = 0.285 | inside | 0.255-0.315, 0.015 under |
+  | 0.11 + 0.25 | 0.06 + 0.25 = 0.310 | inside | 0.280-0.340, 0.010 over |
+  | **0.07 + 0.25 (chosen)** | 0.0425 + 0.25 = **0.2925** | inside, 0.0075 from nominal | 0.2625-0.3225, 0.0075 under |
+  | 0.07 + 0.225 (audit suggestion) | 0.0425 + 0.225 = 0.2675 | **outside** (0.0025 under) | worse |
+  | 0.11 + 0.20 (audit suggestion) | 0.06 + 0.20 = 0.260 | **outside** | worse |
+
+  The audit's 0.335 figure (0.11 + 0.225) added the coverlay that is not present at the fingers, so that stack was
+  inside the window (0.285), not above it; but 0.07 + 0.25 centres better (0.2925 vs 0.285) and is the choice here.
+  A worst case of exactly +-0.03 on a nominal that is not exactly 0.30 cannot fit the connector window completely with
+  any option JLC offers. **Owner: confirm in JLC's order form/preview (or with support) that 0.07 mm with 0.5 oz and a
+  0.25 mm PI stiffener are selectable together and that they quote about 0.29-0.30 mm in the finger area.**
 - Reproducible build: `sh tools/build_all.sh` (schematic -> netlist check -> ERC -> board -> route -> DRC);
   manufacturing files: `python3 tools/fab.py`.
 
@@ -319,7 +346,7 @@ buffer format is Kconfig), and `de-active` must be 0 (RM0399 Rev 5 33.7.5: DEPOL
 | DRC (adapter) | kicad-cli `pcb drc`, zones refilled | **0 errors, 0 unconnected**. 390 warnings, all silkscreen (silk over pads / overlapping silk on the dense 0603 area): JLC clips silk on pads and the Gerbers are plotted with "subtract soldermask"; no copper or assembly effect. Intentional, not fixed. |
 | DRC (flex) | kicad-cli `pcb drc` | **0 violations, 0 unconnected** |
 | Courtyard overlap | `tools/gen_pcb.py` | 0 clashes |
-| JLC stock / part identity | `tools/check_bom.py` (official API) | all 33 codes found, value/MPN match, in stock (TPS61194PWPR: 47) |
+| JLC stock / part identity | `tools/check_bom.py` (official API) | all 33 codes found, value/MPN match, in stock (TPS61194PWPR: 47 then, 25 on 2026-12-19) |
 | Firmware overlay | Zephyr build in a scratch dir | compiles; devicetree values checked (section 9) |
 
 Post-route audit (`tools/audit_pcb.py`, `reports/audit.txt`):
