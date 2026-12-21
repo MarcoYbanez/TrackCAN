@@ -37,23 +37,23 @@ struct gpt_regs {
 };
 
 /* CR (RM p.3025-3027) */
-#define GPT_CR_EN (1u << 0)
-#define GPT_CR_ENMOD (1u << 1) /* 1 = counter restarts from 0 when enabled */
-#define GPT_CR_DBGEN (1u << 2)
-#define GPT_CR_CLKSRC_24M (5u << 6) /* 101b: oscillator as reference clock (ipg_clk_24M) */
-#define GPT_CR_FRR (1u << 9)        /* free-run: the counter is not reset by a compare event */
-#define GPT_CR_EN_24M (1u << 10)
-#define GPT_CR_SWR (1u << 15)
-#define GPT_CR_IM1_RISING (1u << 16) /* 01b: capture on rising edge only */
-#define GPT_CR_IM2_RISING (1u << 18)
+#define GPTC_CR_EN (1u << 0)
+#define GPTC_CR_ENMOD (1u << 1) /* 1 = counter restarts from 0 when enabled */
+#define GPTC_CR_DBGEN (1u << 2)
+#define GPTC_CR_CLKSRC_24M (5u << 6) /* 101b: oscillator as reference clock (ipg_clk_24M) */
+#define GPTC_CR_FRR (1u << 9)        /* free-run: the counter is not reset by a compare event */
+#define GPTC_CR_EN_24M (1u << 10)
+#define GPTC_CR_SWR (1u << 15)
+#define GPTC_CR_IM1_RISING (1u << 16) /* 01b: capture on rising edge only */
+#define GPTC_CR_IM2_RISING (1u << 18)
 /* PR (p.3027): PRESCALER24M in bits 15..12, divides the 24 MHz clock by value + 1. 23 -> 1 MHz. */
-#define GPT_PR_24M_DIV24 (23u << 12)
+#define GPTC_PR_24M_DIV24 (23u << 12)
 /* SR (p.3028) and IR (p.3029) */
-#define GPT_SR_IF1 (1u << 3)
-#define GPT_SR_IF2 (1u << 4)
-#define GPT_SR_ALL 0x3Fu
-#define GPT_IR_IF1IE (1u << 3)
-#define GPT_IR_IF2IE (1u << 4)
+#define GPTC_SR_IF1 (1u << 3)
+#define GPTC_SR_IF2 (1u << 4)
+#define GPTC_SR_ALL 0x3Fu
+#define GPTC_IR_IF1IE (1u << 3)
+#define GPTC_IR_IF2IE (1u << 4)
 
 struct gpt_capture {
 	struct gpt_regs *r;

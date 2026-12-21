@@ -31,7 +31,8 @@
 &lpspi3{
 		status = "okay";
 
-		cs-gpios = <&gpio1 28 GPIO_ACTIVE_LOW>;
+		/* cs-gpios index 0 = the ADC (pin 38), index 1 = the IMU (pin 37 = GPIO_B1_03 = GPIO2_IO19, RM table 10-1). */
+		cs-gpios = <&gpio1 28 GPIO_ACTIVE_LOW>, <&gpio2 19 GPIO_ACTIVE_LOW>;
 
 		engine_management_spi: engine-management-spi@0{
 				compatible = "vnd,spi-device";
@@ -56,6 +57,18 @@
 
 		};
 
+};
+
+/* TCAN-49: the IMU, ST ISM330DHCX, on the same LPSPI3 (SCK 27, MOSI 26, MISO 39). The SPI mode (3) is set in C, gpsimu_spi_mode.h, for every device of the bus.
+ * 2 MHz is a bring-up value (TCAN-44 4.3): the chip allows 10 MHz (DS13012 Table 5), raise it after a scope check of the shared lines. */
+&lpspi3{
+		ism330: ism330dhcx@1{
+				compatible = "vnd,spi-device";
+				reg = <1>;
+				spi-max-frequency = <2000000>;
+				spi-cs-setup-delay-ns = <100>;
+				spi-cs-hold-delay-ns = <100>;
+		};
 };
 
 &pinmux_lpspi3{
@@ -111,4 +124,24 @@
 	usb_serial: usb_serial {
 		compatible = "zephyr,cdc-acm-uart";
 	};
+};
+
+/* TCAN-49: GNSS receiver (u-blox NEO-M9N on the SparkFun GPS-17285) on LPUART8: pin 21 = RX, pin 20 = TX (through 1 kOhm). The pin group is the board's
+ * pinmux_lpuart8. 38400 baud is the receiver's default (UBX-21022436 CFG-UART1-BAUDRATE default). */
+&lpuart8 {
+		status = "okay";
+		current-speed = <38400>;
+};
+
+/* GPT2 capture pads (pin 15 IMU INT1, pin 40 GNSS PPS) are muxed in gpsimu_zephyr.c with the HAL macros; GPT2 itself is driven by registers. No Zephyr driver
+ * claims GPT2 as long as CONFIG_COUNTER stays off (TCAN-44 Q8). */
+
+/ {
+		/* GNSS RESET_N, pin 22 = GPIO_AD_B1_08 = GPIO1_IO24 (flexcan1, which also uses it, is disabled above). Active low; driven only while resetting. */
+		gpsimu_gpio {
+				compatible = "gpio-leds";
+				gnss_reset: gnss-reset {
+						gpios = <&gpio1 24 GPIO_ACTIVE_LOW>;
+				};
+		};
 };

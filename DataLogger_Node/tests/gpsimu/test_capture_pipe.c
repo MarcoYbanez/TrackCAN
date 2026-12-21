@@ -187,7 +187,7 @@ static void push_chunk(struct spsc_ring *ring, const uint8_t *data, size_t n, ui
 	}
 }
 
-static void test_pipeline(int order_variant)
+static void test_pipeline(void)
 {
 	struct gi_tb tb;
 	struct gi_tb_params tp;
@@ -204,46 +204,46 @@ static void test_pipeline(int order_variant)
 	CHECK(spsc_init(&epochs, es, sizeof(es[0]), 8) && spsc_init(&pps, edges, 4, 16) && spsc_init(&rx, chunks, sizeof(chunks[0]), 64));
 	gnss_pipe_init(&gp, &tb, &epochs, 7);
 
-	/* a NAV-PVT before any lock: carries the arrival time, flagged neither anchored nor valid */
-	n = nav_pvt_frame(f, U0, 0);
-	push_chunk(&rx, f, n, L(U0) + 50000u);
-	/* edges for seconds U0 .. U0+5 and the TIM-TP for U0+1 .. U0+5, each arriving 200 ms after the edge of the second before it */
-	if (order_variant == 0) { /* chronological push */
-		for (uint32_t s = U0; s <= U0 + 5; s++) {
-			uint32_t t = L(s);
+	/* All edges are queued first and the chunks second: the order BETWEEN the rings carries no timing information, the stamps do. Inside a ring the
+	 * stamps rise, as they do in the firmware (one ISR fills each). Per second s, in time order: +50 ms a NAV-PVT before any lock (arrival time only);
+	 * +200 ms the TIM-TP for second s+1; +500 ms (s = U0+1) a NAV-PVT after the first accepted edge but before the lock, when a model exists but is not
+	 * trusted yet; +150 ms (s = U0+4) a NAV-PVT for 08:00:04.100, which arrived 150 ms after that pulse. */
+	for (uint32_t s = U0; s <= U0 + 5; s++) {
+		uint32_t t = L(s);
 
-			CHECK(spsc_push(&pps, &t));
-			if (s < U0 + 5) {
-				n = tim_tp_frame(f, s + 1);
-				push_chunk(&rx, f, n, t + 200000u);
-			}
+		CHECK(spsc_push(&pps, &t));
+	}
+	for (uint32_t s = U0; s <= U0 + 5; s++) {
+		if (s == U0) {
+			n = nav_pvt_frame(f, U0, 0);
+			push_chunk(&rx, f, n, L(s) + 50000u);
 		}
-	} else { /* all edges are queued first: the ring order carries no timing information, the stamps do */
-		for (uint32_t s = U0; s <= U0 + 5; s++) {
-			uint32_t t = L(s);
-
-			CHECK(spsc_push(&pps, &t));
+		if (s == U0 + 4) {
+			n = nav_pvt_frame(f, U0 + 4, 100);
+			push_chunk(&rx, f, n, L(s) + 150000u);
 		}
-		for (uint32_t s = U0; s < U0 + 5; s++) {
+		if (s < U0 + 5) {
 			n = tim_tp_frame(f, s + 1);
 			push_chunk(&rx, f, n, L(s) + 200000u);
 		}
+		if (s == U0 + 1) {
+			n = nav_pvt_frame(f, U0 + 1, 0);
+			push_chunk(&rx, f, n, L(s) + 500000u);
+		}
 	}
-	/* a NAV-PVT for 08:00:04.100 that arrived 150 ms after pulse U0+4 */
-	n = nav_pvt_frame(f, U0 + 4, 100);
-	push_chunk(&rx, f, n, L(U0 + 4) + 150000u);
 
 	(void)gnss_pipe_service(&gp, &pps, &rx);
 	CHECK(gp.edge_result[GI_EDGE_UNLABELLED] == 1);  /* the first edge had no message before it */
 	CHECK(gp.edge_result[GI_EDGE_LABELLED] == 5);    /* edges U0+1 .. U0+5, each with the second its TIM-TP announced */
 	CHECK(gp.edge_result[GI_EDGE_INCONSISTENT] == 0 && gp.edge_result[GI_EDGE_GLITCH] == 0 && tb.tp_replaced == 0 && tb.tp_stale == 0);
-	CHECK(gp.tim_tp == 5 && gp.tim_tp_unusable == 0 && gp.nav_pvt == 2);
+	CHECK(gp.tim_tp == 5 && gp.tim_tp_unusable == 0 && gp.nav_pvt == 3);
 	CHECK(tb.state == GI_TS_LOCKED && tb.last_edge_unix == U0 + 5);
-	CHECK(spsc_count(&epochs) == 2);
+	CHECK(spsc_count(&epochs) == 3);
 	CHECK(spsc_pop(&epochs, &e) && e.nav_seq == 0 && e.clock_epoch == 7);
 	CHECK(!e.time_anchored && !e.nav_time_valid && e.nav_time_us == L(U0) + 50000u);
 	CHECK(e.utc_valid && e.unix_sec == U0 && e.utc_ms == 0);
-	CHECK(spsc_pop(&epochs, &e) && e.nav_seq == 1);
+	CHECK(spsc_pop(&epochs, &e) && e.nav_seq == 1 && !e.time_anchored && !e.nav_time_valid && e.nav_time_us == L(U0 + 1) + 500000u);
+	CHECK(spsc_pop(&epochs, &e) && e.nav_seq == 2);
 	/* hand: pulse U0+4 was captured at 10 000 000 + 4 000 000 = 14 000 000 us; the epoch is 100 ms after it */
 	CHECK(e.time_anchored && e.nav_time_valid);
 	CHECK(gi_us_diff(e.nav_time_us, 14100000u) >= -2 && gi_us_diff(e.nav_time_us, 14100000u) <= 2);
@@ -305,8 +305,7 @@ int main(void)
 {
 	test_ring();
 	test_gpt();
-	test_pipeline(0);
-	test_pipeline(1);
+	test_pipeline();
 	test_pipeline_noise();
 	printf("%d checks, %d failures\n", l_checks, l_failures);
 	return l_failures == 0 ? 0 : 1;

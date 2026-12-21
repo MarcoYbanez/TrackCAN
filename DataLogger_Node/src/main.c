@@ -1,5 +1,9 @@
 
 #include "bootloader_control.h"
+#include "gpsimu_spi_mode.h"
+#ifdef DATALOGGER_GPSIMU
+#include "gpsimu.h"
+#endif
 #ifndef DATALOGGER_NO_SD
 #include "transfer/usb_transfer.h"
 #endif
@@ -26,7 +30,7 @@ const struct device *random_gen = DEVICE_DT_GET(RAND_GEN);
 
 /* ENGINE MANAGEMENT ADC*/
 #define ENG_SPI DT_ALIAS(eng_spi)
-const struct spi_dt_spec eng_spi = SPI_DT_SPEC_GET(ENG_SPI, SPI_WORD_SET(8) | SPI_OP_MODE_MASTER | SPI_TRANSFER_MSB, 0);
+const struct spi_dt_spec eng_spi = SPI_DT_SPEC_GET(ENG_SPI, SPI_WORD_SET(8) | SPI_OP_MODE_MASTER | SPI_TRANSFER_MSB | GPSIMU_SPI_MODE3, 0);
 // const struct spi_dt_spec *engine_management_adc = SPI_DT_SPEC_GET(ENG_SPI);
 //  const struct device *random_gen = DEVICE_DT_GET(DT_CHOSEN(zephyr_entropy));
 
@@ -40,6 +44,12 @@ int main(void)
 	if (usb_transfer_start() < 0)
 	{
 		printf("USB log copy unavailable\n");
+	}
+#endif
+#ifdef DATALOGGER_GPSIMU
+	if (gpsimu_start() < 0)
+	{
+		printf("GPS/IMU layer unavailable\n");
 	}
 #endif
 
