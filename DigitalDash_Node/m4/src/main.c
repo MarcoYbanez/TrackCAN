@@ -4,8 +4,8 @@
  *
  * Three images, chosen when building (-DDASH_MODE, see CMakeLists.txt):
  *  - LIVE (the default): real FDCAN on the bus. Publishes only what the CAN logic received.
- * Anything without a source (speed, RPM, boost, battery, AFR, gear) stays invalid and the screen
- * shows "--". With nothing on the bus the ethanol alert comes on 2 s after start: the correct
+ * RPM and speed are measured here from the timer input capture (TCAN-7; the M4 owns timers and CAN).
+ * Anything without a source (boost, battery, AFR, gear) stays invalid and the screen shows "--". With nothing on the bus the ethanol alert comes on 2 s after start: the correct
  * fail-closed behavior.
  *  - LOOPBACK (bench, no wiring): the FDCAN controller runs in internal loopback and simulated
  * DataLogger and Ethanol Nodes send real TrackCAN frames through it, so the whole receive path is
@@ -35,6 +35,10 @@
 #ifndef DASH_MODE_DEMO
 #include "dash.h"
 #endif
+#ifdef DASH_MODE_LIVE
+#include "dash_capture.h"
+#include "dash_pulse.h"
+#endif
 #include "dash_shared.h"
 #include "dash_watchdog.h"
 #include "dash_xcore.h"
@@ -55,6 +59,69 @@
 /*******************************************************
  * Static Function Definitions
  *******************************************************/
+#ifdef DASH_MODE_LIVE
+static dash_pulse_t l_rpm_pulse;
+static dash_pulse_t l_speed_pulse;
+static bool l_speed_configured; /* the speed constants are set (they default to 0 = not set) */
+
+/* Capture failures and unset constants leave the pulse tracker in NO_PULSES: the value stays invalid. */
+static void measure_init(void)
+{
+    uint32_t hz;
+    dash_pulse_cfg_t c = {0};
+    uint32_t now = k_uptime_get_32();
+
+    (void)dash_capture_start();
+    hz = dash_capture_tick_hz(DASH_CAPTURE_RPM);
+    if (hz != 0) {
+        dash_pulse_cfg_from_rpm(&c, hz, DASH_RPM_PULSES_PER_REV, DASH_RPM_MIN_PLAUSIBLE,
+                                DASH_RPM_MAX_PLAUSIBLE, DASH_PULSE_TIMEOUT_MS);
+    }
+    dash_pulse_init(&l_rpm_pulse, &c, now); /* tick_hz 0 in c: conversions refuse it */
+
+    c = (dash_pulse_cfg_t){0};
+    hz = dash_capture_tick_hz(DASH_CAPTURE_SPEED);
+    l_speed_configured =
+        hz != 0 && dash_pulse_cfg_from_speed(&c, hz, DASH_SPEED_PULSES_PER_SHAFT_REV,
+                                             DASH_SPEED_SHAFT_PER_WHEEL_X1000,
+                                             DASH_TYRE_CIRCUMFERENCE_MM,
+                                             DASH_SPEED_MIN_PLAUSIBLE_KMH,
+                                             DASH_SPEED_MAX_PLAUSIBLE_KMH, DASH_PULSE_TIMEOUT_MS);
+    dash_pulse_init(&l_speed_pulse, &c, now);
+}
+
+/* Fills rpm and speed of the snapshot from the captures; a value is marked valid only while its
+ * pulses are arriving and plausible. Never a 0 or an old value for a lost signal. */
+static void measure_step(dash_snapshot_t *snap)
+{
+    dash_capture_sample_t s;
+    uint32_t now = k_uptime_get_32();
+    uint16_t v;
+
+    dash_capture_read(DASH_CAPTURE_RPM, &s);
+    dash_pulse_poll(&l_rpm_pulse, s.count, s.period, s.overflow, now);
+    if (l_rpm_pulse.cfg.tick_hz != 0 && l_rpm_pulse.state == DASH_PULSE_OK &&
+        dash_pulse_to_rpm(l_rpm_pulse.period_ticks, l_rpm_pulse.cfg.tick_hz, DASH_RPM_PULSES_PER_REV,
+                          &v)) {
+        snap->rpm = v;
+        snap->extra_valid |= DASH_EXTRA_ENGINE;
+    }
+
+    dash_capture_read(DASH_CAPTURE_SPEED, &s);
+    dash_pulse_poll(&l_speed_pulse, s.count, s.period, s.overflow, now);
+    if (l_speed_configured && l_speed_pulse.state == DASH_PULSE_OK &&
+        dash_pulse_to_kmh_x100(l_speed_pulse.period_ticks, l_speed_pulse.cfg.tick_hz,
+                               DASH_SPEED_PULSES_PER_SHAFT_REV, DASH_SPEED_SHAFT_PER_WHEEL_X1000,
+                               DASH_TYRE_CIRCUMFERENCE_MM, &v)) {
+        snap->speed_kmh_x100 = v;
+        snap->extra_valid |= DASH_EXTRA_SPEED;
+    }
+    /* The CAN message has no "invalid" value: an invalid input goes out as 0 exactly as before this
+     * change (open question for the owner, see the TCAN-7 journal). */
+    dash_can_set_engine(snap->rpm, snap->speed_kmh_x100);
+}
+#endif
+
 #ifndef DASH_MODE_DEMO
 /* Fills the CAN diagnostics of the snapshot from the controller and the CAN logic. */
 static void fill_can_diagnostics(dash_snapshot_t *snap)
@@ -120,6 +187,9 @@ int main(void)
 #endif
 #ifndef DASH_MODE_DEMO
     can_logic_ok = dash_can_init(dash_port_stm32h7());
+#ifdef DASH_MODE_LIVE
+    measure_init();
+#endif
 #ifdef DASH_MODE_LOOPBACK
     can_logic_ok = can_logic_ok && dash_loopback_source_init(&source, dash_port_stm32h7());
 #endif
@@ -151,7 +221,7 @@ int main(void)
         snap.boost_psi_x10 = drive.boost_psi_x10;
         snap.battery_volts_x10 = drive.battery_volts_x10;
         snap.afr_x10 = drive.afr_x10;
-        snap.extra_valid = DASH_EXTRA_ENGINE | DASH_EXTRA_BOOST | DASH_EXTRA_BATTERY |
+        snap.extra_valid = DASH_EXTRA_ENGINE | DASH_EXTRA_SPEED | DASH_EXTRA_BOOST | DASH_EXTRA_BATTERY |
                            DASH_EXTRA_AFR | DASH_EXTRA_GEAR;
 
         snap.display.analog_state = TCAN_RX_FRESH;
@@ -186,6 +256,9 @@ int main(void)
             dash_loopback_source_step(&source, &drive);
             dash_can_set_engine(drive.rpm, drive.speed_kmh_x100);
 #endif
+#ifdef DASH_MODE_LIVE
+            measure_step(&snap);
+#endif
             dash_can_step();
             dash_can_get_display(&snap.display);
         } else {
@@ -204,7 +277,7 @@ int main(void)
         snap.boost_psi_x10 = drive.boost_psi_x10;
         snap.battery_volts_x10 = drive.battery_volts_x10;
         snap.afr_x10 = drive.afr_x10;
-        snap.extra_valid |= DASH_EXTRA_ENGINE | DASH_EXTRA_BOOST | DASH_EXTRA_BATTERY |
+        snap.extra_valid |= DASH_EXTRA_ENGINE | DASH_EXTRA_SPEED | DASH_EXTRA_BOOST | DASH_EXTRA_BATTERY |
                             DASH_EXTRA_AFR | DASH_EXTRA_GEAR;
 #endif
 #endif
