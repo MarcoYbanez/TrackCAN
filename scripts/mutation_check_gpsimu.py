@@ -15,6 +15,7 @@ import tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 H = "can/common/trackcan_gpsimu.c"
+C = "can/common/trackcan_imucal.c"
 MUTATIONS = [
     ("epoch compare: a late frame is treated as new", H, "        if (d < 0) {\n            a->late++;\n            return GI_FEED_LATE;\n        }\n        if (d == 0 && a->done) {\n            a->duplicate++;\n            return GI_FEED_LATE;\n        }\n        if (d > 0) {\n            if (!a->done) {\n                a->incomplete++; /* the epoch", "        if (d < -1) {\n            a->late++;\n            return GI_FEED_LATE;\n        }\n        if (d == 0 && a->done) {\n            a->duplicate++;\n            return GI_FEED_LATE;\n        }\n        if (d > 0) {\n            if (!a->done) {\n                a->incomplete++; /* the epoch"),
     ("sequence wrap compare uses an unsigned difference", H, "return (int8_t)(uint8_t)(a - b);", "return a > b ? 1 : (a < b ? -1 : 0);"),
@@ -39,6 +40,51 @@ MUTATIONS = [
     ("receiver ignores a new ClockEpoch", H, "if (n->epoch_known && p.clock_epoch != n->epoch) {", "if (false) {"),
     ("receiver treats saturated uncertainty 2540 as exact", H, "p.uncertainty_us < 2540u", "true"),
     ("sync uncertainty truncated on the wire instead of rounded up", H, "(p->uncertainty_us + 9u) / 10u", "p->uncertainty_us / 10u"),
+    ("FIFO timestamp: lost count rounds down", H, "(delta + s->expected / 2u) / s->expected", "delta / s->expected"),
+    # TCAN-48 IMU calibration (killed by test_imucal)
+    ("imucal: tilt rotation sign of r[2]", C, "r[2] = ky;", "r[2] = -ky;"),
+    ("imucal: upside-down special case off", C, "c < -0.999999f", "c < -2.0f"),
+    ("imucal: stats merge weights the wrong half", C, "d * (float)b->n / (float)m->n;\n        m->m2", "d * (float)a->n / (float)m->n;\n        m->m2"),
+    ("imucal: accel scale multiplied instead of divided", C, "(acc_g[i] - c->accel_bias_g[i]) / s;", "(acc_g[i] - c->accel_bias_g[i]) * s;"),
+    ("imucal: gyro bias added instead of subtracted", C, "gyro_dps[i] - c->gyro_bias_dps[i];", "gyro_dps[i] + c->gyro_bias_dps[i];"),
+    ("imucal: gravity tolerance 3x too wide", C, "> p->g_tol", "> 3.0f * p->g_tol"),
+    ("imucal: drift test disabled", C, "> thr) {", "> thr + 1.0f) {"),
+    ("imucal: accel std limit 10x too wide", C, "> p->max_acc_std_g ||", "> 10.0f * p->max_acc_std_g ||"),
+    ("imucal: gyro mean limit not checked on Z", C, "fabsf(o->gyro_mean[2]) > p->max_gyro_mean_dps", "false"),
+    ("imucal: window of exactly min_samples refused", C, "w->n_target < p->min_samples", "w->n_target <= p->min_samples"),
+    ("imucal: braking sign ignored", C, "const float s = sign < 0 ? -1.0f : 1.0f;", "const float s = 1.0f;"),
+    ("imucal: event of exactly min samples refused", C, "ev->n < p->min_event_samples", "ev->n <= p->min_event_samples"),
+    ("imucal: weak event accepted", C, "h < p->min_event_g", "h < 0.0f"),
+    ("imucal: turning event accepted", C, "fabsf(gt[2]) > p->max_event_turn_dps", "false"),
+    ("imucal: yaw rotation direction reversed", C, "{cs, sn, 0, -sn, cs, 0, 0, 0, 1}", "{cs, -sn, 0, sn, cs, 0, 0, 0, 1}"),
+    ("imucal: gravity not subtracted from the event", C, "ev->mean[i] - lv->acc_mean[i];", "ev->mean[i];"),
+    ("imucal: six-position bias uses the difference", C, "b[i] = (p[2 * i][i] + p[2 * i + 1][i]) / 2.0f;", "b[i] = (p[2 * i][i] - p[2 * i + 1][i]) / 2.0f;"),
+    ("imucal: combine sums instead of averaging", C, "(a->acc_mean[i] + b->acc_mean[i]) / 2.0f", "(a->acc_mean[i] + b->acc_mean[i])"),
+    ("imucal: roll sign flipped", C, "*roll = atan2f(a[1], a[2])", "*roll = atan2f(-a[1], a[2])"),
+    ("imucal: CRC polynomial off by one bit", C, "0xEDB88320u", "0xEDB88321u"),
+    ("imucal: applied without the yaw", C, "(c->flags & (IC_F_TILT | IC_F_YAW)) == (IC_F_TILT | IC_F_YAW)", "(c->flags & IC_F_TILT)"),
+    ("imucal: reflection accepted as a rotation", C, "fabsf(det - 1.0f) <= 1e-4f", "true"),
+    ("imucal: seal skips part of the record", C, "c->crc = ic_crc32(c, offsetof(imucal_t, crc));", "c->crc = ic_crc32(c, offsetof(imucal_t, crc) - 4u);"),
+    ("imucal: calibration version 256 accepted", C, "cal_version > 255u ||", "cal_version > 256u ||"),
+    ("imucal: gyro temperature coefficient 10x", C, "return 0.015f *", "return 0.15f *"),
+    ("imucal: accel temperature coefficient 10x", C, "return 0.0005f *", "return 0.005f *"),
+    ("imucal: gyro mean limit back at 1 dps (would reject good ST units)", C, ".max_gyro_mean_dps = 4.0f", ".max_gyro_mean_dps = 1.0f"),
+    ("imucal: gravity tolerance back at 0.05 g (would reject good ST units)", C, ".g_tol = 0.18f", ".g_tol = 0.05f"),
+    ("imucal: re-zero step allowance 0.5", C, ".rz_step_dps = 0.3f", ".rz_step_dps = 0.5f"),
+    ("rezero: step check removed", C, "> lim) {", "> lim + 100.0f) {"),
+    ("rezero: step limit ignores temperature", C, "(isnan(rz->stored_temp_c) ? 0.0f : ic_gyro_bias_tempco_bound_dps(rz->stored_temp_c, lv.temp_c))", "0.0f"),
+    ("rezero: step rejects not counted", C, "rz->step_rejects++;", ""),
+    ("rezero: speed limit >= instead of >", C, "speed_kmh > p->rz_speed_kmh", "speed_kmh >= p->rz_speed_kmh"),
+    ("rezero: gyro spike gate removed on X", C, "fabsf(gyro_dps[0]) > p->rz_gate_gyro_dps ||", "false ||"),
+    ("rezero: gravity gate removed", C, "fabsf(am - 1.0f) > p->rz_gate_acc_g", "false"),
+    ("rezero: sensor settling flag ignored", C, "if (settling ||", "if ("),
+    ("rezero: quality always speed-confirmed", C, "rz->speed_known == rz->n_target ? IC_Q_REZERO_SPEED : IC_Q_REZERO_IMU", "IC_Q_REZERO_SPEED"),
+    ("rezero: any known speed counts as confirmed", C, "rz->speed_known == rz->n_target ?", "rz->speed_known > 0u ?"),
+    ("rezero: NaN or negative speed counts as known", C, "speed_valid = speed_valid && speed_kmh >= 0.0f;", "speed_valid = speed_valid;"),
+    ("rezero: bias still updated after done", C, "if (rz->done) {\n        return IC_OK;\n    }\n    const ic_params_t", "const ic_params_t"),
+    ("rezero: stored record CRC not checked", C, "if (stored && ic_crc_ok(stored) &&", "if (stored &&"),
+    ("rezero: commit does not reseal", C, "ic_seal(work);\n    return rz->q;", "return rz->q;"),
+
     ("ST FIFO: tag taken from the wrong bits", H, "uint8_t tag = (uint8_t)(w[0] >> 3);", "uint8_t tag = (uint8_t)(w[0] >> 2);"),
     ("ST FIFO: timestamp not unwrapped", H, "s->ts_ext += (uint32_t)(raw - s->last_raw);", "s->ts_ext = raw;"),
     ("ST FIFO: missing-word count rounds down", H, "(uint32_t)((extra + period / 2u) / period)", "(uint32_t)(extra / period)"),
@@ -80,7 +126,7 @@ def main():
                     continue
             b = os.path.join(tmp, "b")
             built = run(["cmake", "-S", work, "-B", b], tmp).returncode == 0 and run(["cmake", "--build", b], tmp).returncode == 0
-            killed = (not built) or any(run([os.path.join(b, t)], tmp).returncode != 0 for t in ("test_gpsimu", "test_timesync"))
+            killed = (not built) or any(run([os.path.join(b, t)], tmp).returncode != 0 for t in ("test_gpsimu", "test_timesync", "test_imucal"))
             if not killed and path.endswith(".dbc"):  # the C tests work on raw values: scales are checked by the independent decoder
                 os.makedirs(os.path.join(tmp, "docs"))
                 shutil.copy(os.path.join(ROOT, "docs/can-id-registry.md"), os.path.join(tmp, "docs"))
