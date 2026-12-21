@@ -270,7 +270,7 @@ buffer format is Kconfig), and `de-active` must be 0 (RM0399 Rev 5 33.7.5: DEPOL
 
 | # | Item | Why it matters | Status / minimum action |
 |---|---|---|---|
-| O1 | U33 is 40 bare pads with the 4.3" panel's flex soldered on (owner photos; board MB1381-H745XI-B03, panel RK043FN88H-CT661C). | No plug: the adapter cannot attach without rework. | **Decided (owner): option A.** One-time rework: desolder the 4.3" flex, solder the JLC flex (section 11) to U33. Removable at J1. Pin 1 check: U33 pad 3 beeps to GND. **Open (TCAN-59): the rework is hand-soldering 40 SMD pads at 0.5 mm pitch, which conflicts with the owner's no-hot-air / no-microscope / through-hole-only rule; see O14. U33 pad pitch, width and length are not in UM2488 [verified absent, audit]; the flex assumes 0.5 mm pitch, 0.30 x 3.0 mm fingers, pin 1 at x = 0.5 mm: measure first (to-do section 0).** |
+| O1 | U33 is 40 bare pads with the 4.3" panel's flex soldered on (owner photos; board MB1381-H745XI-B03, panel RK043FN88H-CT661C). | No plug: the adapter cannot attach without rework. | **Decided (owner): option A.** One-time rework: desolder the 4.3" flex, solder the JLC flex (section 11) to U33. Removable at J1. Pin 1 check: U33 pad 3 beeps to GND. **Open (TCAN-59): the rework is hand-soldering 40 SMD pads at 0.5 mm pitch, which conflicts with the owner's no-hot-air / no-microscope / through-hole-only rule; see O14. U33 pad pitch, width and length are not in UM2488 [verified absent, audit]; the owner measured the row at about 1.25 in = 0.8 mm pitch (TCAN-62) and the flex (rev B) now has 40 fingers at 0.8 mm; finger width/length (placeholder 0.45 x 3.0) and the pin-1 end are still to be measured (to-do section 0).** |
 | O2 | Panel FPC contact side | J2 is single-sided: contacts on the wrong face would make the order mirror (pin 1 <-> 60). | **Resolved from S1 [doc-inferred, strong]:** front view p12 draws the fingers dashed (hidden) and carries the pull-tab stiffener; rear view p13 draws them solid and dimensions them (0.30 / 0.50 / 29.50). Contacts are on the **rear** face. With contacts toward the adapter, J2 pin k = panel pin k (derived in the journal). Bench check before power: TP14-TP15 reads the panel thermistor (kOhm). Owner: glance at the ribbon to confirm. |
 | O3 | Backlight 300 mA vs 4 x 90 mA conflict | Overdriving cuts LED life. | Designed at 74.8 mA/string (safe for both). Ask Youritech; raise RISET only if they confirm 90 mA. |
 | O4 | Panel LVDS termination | If the panel has no internal 100 Ohm, pairs are unterminated. | DNP 100 R footprints R15-R19 near J2. Most LVDS panels terminate internally [unverified for this panel]. If the panel has no internal 100 Ohm the pairs are unterminated; if it has one and R15-R19 were fitted the load is 50 Ohm and VOD (about 125-225 mV) is near the 100 mV receiver threshold. No 0603 can be added later without JLC. Owner check: to-do section 0. Bench: VOD about 350 mV p-p differential when terminated. |
@@ -283,7 +283,7 @@ buffer format is Kconfig), and `de-active` must be 0 (RM0399 Rev 5 33.7.5: DEPOL
 | O11 | LTDC sampling edge (PCPOL vs CLKSEL high) | Wrong edge = data sampled while changing. | Same setting as the working 4.3" panel (rising-edge latch); scope check at bring-up; flip PCPOL in firmware if needed, no hardware change. |
 | O12 | JLC part rotations in the CPL | JLC's library zero angle differs for some packages. | CPL carries the community rotation corrections (tools/fab.py). Check every IC, diode, the electrolytic and both FPC connectors against fab/ASSEMBLY_CHECK.md in JLC's preview before paying. |
 | O13 | RGB link over the flex (unterminated, 40 MHz) | Ringing can make a false clock edge or leave data unsettled. | Simulated (section 13): OK up to 100 mm worst case; flex is 80 mm and LCD_CLK has an RC termination. Scope TP8 at bring-up; if ringing, populate nothing else: shorten the flex. |
-| O14 | U33 hand-soldering vs owner rule (TCAN-59) | 40 pads at 0.5 mm pitch by hand, no hot air, no microscope. | Owner decision, options in `docs/user-todo/lcd-adapter-todo.md` section 2. Not decided here. |
+| O14 | U33 hand-soldering vs owner rule (TCAN-59) | 40 pads at 0.8 mm pitch by hand, no hot air, no microscope (0.5 mm assumed before TCAN-62). | Owner decision, options in `docs/user-todo/lcd-adapter-todo.md` section 2. Not decided here. |
 | O15 | Unexplained 138 +-5 mm wire with a 2-pin connector on the panel rear (S1 p13) [doc, audit] | Not in the CN1 table or these notes; the adapter has no mating connector. | Owner: inspect the panel (to-do section 0). |
 | O16 | RL and TB default | Unknown; the adapter pulls both to 3.3 V through 10k with a shunt to GND (JP2/JP3); the panel's internal pulls are unknown. | Set by shunts at first power-up. |
 
@@ -304,12 +304,36 @@ buffer format is Kconfig), and `de-active` must be 0 (RM0399 Rev 5 33.7.5: DEPOL
   (loosely coupled pair about 135 Ohm diff); **w = 0.3 mm -> 55 Ohm (about 110 Ohm diff, less where the pair runs
   close)**, so the LVDS class is 0.3 mm. SN65LVDS93A is specified into 90-132 Ohm [S5 7.3]. Lines are about 2 cm
   (about 130 ps), shorter than the 225-500 ps edges, so residual mismatch is small. No impedance control ordered.
-- **Flex (`flex/LCD_Flex.kicad_pcb`):** 1-layer 25 um PI, **0.5 oz Cu (finished 0.07 mm)**, ENIG, 20.5 x 80 mm (see section 13: 80 mm,
-  not 150 mm), 40 conductors 0.25 mm on 0.5 mm. Discovery end: 0.30 x 3.0 mm fingers soldered face-down to U33. J1 end:
-  0.35 x 3.0 mm fingers (JUSHUO recommended FPC), **0.25 mm PI stiffener** on the back. Copper side faces down at both ends;
-  laid flat, conductor k = U33 pin k = J1 pin k. Pin 1 and "THIS SIDE DOWN" printed at both ends. The stiffener is one filled
-  polygon alone on User.1 (x 0-20.5, y 74-80, no text); material, thickness and side are in `fab/LCD_Flex_ORDER_NOTES.md`,
-  preview checks in `fab/LCD_Flex_JLC_CHECKLIST.md`.
+- **Flex (`flex/LCD_Flex.kicad_pcb`, rev B, TCAN-62):** 1-layer 25 um PI, **0.5 oz Cu (finished 0.07 mm)**, ENIG, 80 mm long
+  (section 13: 80 mm, not 150 mm), 40 conductors 0.25 mm. **Discovery end: 40 fingers on 0.8 mm pitch, 31.2 mm span**
+  (owner measured the U33 row at about 1.25 in = 31.75 mm end to end [verified, Jira TCAN-62]; Rocktech RK043FN48H-CT672B
+  spec p.16: 40 fingers, "P 0.8*39 = 31.20", FPC width 38.40 +-0.2 [verified, drawing read at 600 dpi]); finger
+  **0.45 x 3.0 mm is a placeholder** (`FD_W`, `FD_L` in `tools/gen_flex.py`): the spec drawing does not dimension the finger
+  width, and its finger length reads about 1.0 mm on a low-resolution raster [inferred]; the real U33 pad width, length
+  and pin-1 end are not measured yet. 34 mm wide at that end (`WD`, parametric: check the free space around U33 on the
+  real board). J1 end: 0.35 x 3.0 mm fingers on 0.5 mm (JUSHUO recommended FPC), 20.5 mm wide, **0.25 mm PI stiffener**
+  on the back, unchanged. Between them a 45-degree fan-in (6.0 mm straight behind the fingers, then jogs of 0.15-5.85 mm
+  at 45 degrees, parallel on each side, all finishing by y = 11.9 mm) and the outline tapers 34 -> 20.5 mm at 45 degrees.
+  Copper side faces down at both ends; laid flat, conductor k = U33 pin k = J1 pin k. Pin 1 and "THIS SIDE DOWN" printed
+  at both ends. The stiffener is one filled polygon alone on User.1 (x 6.75-27.25, y 74-80, no text); material,
+  thickness and side are in `fab/LCD_Flex_ORDER_NOTES.md`, preview checks in `fab/LCD_Flex_JLC_CHECKLIST.md`.
+- **Flex 0.8 mm rules and numbers (TCAN-62).** JLC flex capabilities (jlcpcb.com/capabilities/flex-pcb-capabilities, fetched
+  2026-12-21 with a plain request [verified]): 1 layer 0.5 oz: **3.5/3.5 mil (0.089 mm) trace/space**, 1 oz 4/4 mil; coverlay
+  opening to trace >= 0.15 mm; gold finger pad to board edge 0.2 mm; laser outline copper to edge >= 0.3 mm; coverlay bridge
+  minimum not stated on that page (the older checklist assumption was 0.5 mm). Used here: trace 0.25 mm (2.8 x the limit),
+  trace gap 0.25 mm at J1, 0.37 mm in the 45-degree jogs, 0.35 mm between Discovery fingers; widest-finger-to-edge 1.2 mm,
+  outer copper to outline 0.325 mm at the J1 end (>= 0.3, asserted in the generator). **Length spread [derived]:** a
+  45-degree jog of dx adds 0.414 dx to the straight length; dx runs 0.15 to 5.85 mm, so the longest conductor is **2.4 mm longer**
+  than the shortest (about 13 ps at 5.5 ps/mm), far below the 25 ns clock period and the 225-500 ps edges; no length matching
+  is needed. **Coverlay [derived]:** at 0.45 mm fingers the gap is 0.35 mm; JLC's page states a minimum solder bridge of
+  0.5 mm, so I expect JLC to drop the bridges and open ONE window per end (fingers plus the gaps between them). For hand
+  soldering one window is fine and even helpful (flux and solder do not need to climb a 0.35 mm coverlay wall); the risk is only
+  solder bridges between fingers, which the 0.35 mm gap and the pad on U33 limit. The window ends 0.0 mm behind the finger roots
+  (mask opening = pad outline), the trace beyond stays covered. **Discovery-end stiffener [derived]: none.** The iron heats the
+  fingers through the 25 um PI from the top; a stiffener there would insulate and shield them. Strain relief comes from Kapton
+  tape across the cable close to the fingers (to-do section 2). A JLC PI stiffener 0.1 mm could be added behind the fan if the
+  cable proves floppy to handle, away from the fingers [unverified, not ordered]. **Impedance and J1-end claims are unchanged**
+  (0.07 + 0.25 gold-finger area 0.2925 mm below).
 - **Flex thickness at the J1 end (TCAN-59) [doc/derived].** Connector: JUSHUO AFC01-S40FCA-00 takes 0.30 +-0.03 mm FFC
   (0.3 mm [verified, datasheet text]; the +-0.03 [doc, from the pre-order audit's reading of the drawing]). JLC
   (jlcpcb.com/capabilities/flex-pcb-capabilities and /gold-fingers-pi-thickness-calculator, read 2026-12-19 [verified]):
@@ -371,7 +395,7 @@ assembly PDFs.
 | PCBA setup + stencil | about $10-15 |
 | Extended-part loading fees (23 types x about $3) | about $70 (owner hand-soldering J3/JP1-JP3 saves 2 types + THT fee) |
 | 4-layer PCB, 5 pcs, 80 x 56 mm | about $10-25 |
-| Flex, 5 pcs, 20.5 x 80 mm, PI stiffener | about $20-40 |
+| Flex, 5 pcs, 34 / 20.5 x 80 mm, PI stiffener | about $20-40 |
 | Shipping | about $20-30 |
 | **Total** | **about $160-230** for 2 assembled adapters + 5 flex cables |
 
@@ -396,6 +420,7 @@ input (4 pF); lossless transmission lines, validated against four analytic cases
 |---|---|---|---|---|
 | 50 mm | 2.17 V | 0 | 5.8 ns | OK |
 | 80 mm | 2.34 V | 0 | 7.0 ns | OK |
+| 83 mm (80 + the 2.4 mm longest-conductor excess of the 0.8 mm fan-in, TCAN-62) | 2.36 V | 0 | 7.2 ns | OK |
 | 100 mm | 2.44 V | 0 | 7.9 ns | OK |
 | 150 mm (the original design) | 2.72 V | **2** | 9.6 ns | **FAIL** |
 
