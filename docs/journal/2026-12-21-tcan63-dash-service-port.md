@@ -10,7 +10,7 @@ Sources read this session: ST UM2488 Rev 10 (local copy, pp. 9-15, 18-22, tables
 
 ## One-page summary
 
-**Recommendation.** Make the service port **USB CDC (virtual serial) on CN13, the H745's own USB OTG FS, served by the M7, always behind a USB isolator module, with the cable's VBUS wire cut.** The laptop never powers the dash and never shares its ground. CN14 (ST-LINK) stays a bench-only programming/debug port that is never connected in the car. Ethernet is a possible later second route, not v1. The USB-to-CAN gateway is **not in v1**; if built later it is read-only by default, transmits only into the reserved 0x600-0x6FF block, rate-limited, behind a deliberate arming step.
+**Recommendation.** Make the service port **USB CDC (virtual serial) on CN13, the H745's own USB OTG FS, served by the M7, always behind a USB isolator module, with the cable's VBUS wire cut.** The laptop never powers the dash and never shares its ground. CN14 (ST-LINK) stays a bench-only programming/debug port that is never connected in the car. Ethernet is a possible later second route, not v1. **Scope after the owner decisions of 2026-12-21 (section 9):** phase 1 settings and logs, phase 2 a CAN gateway (monitor-only first), phase 3 flashing any node through a CAN bootloader (Dash, then Datalogger, then Ethanol last and read-only until its own safety design). The system is switched 12 V, plug and play, **no physical arming switch**: safety comes from CAN-data interlocks (RPM = 0, speed = 0, key on) plus software confirmation. Gateway transmit is limited to the reserved 0x600-0x6FF block and rate-limited.
 
 **Why this route.**
 1. CN13 is firmware-mediated: the engine-on interlock, read-only Ethanol and the validation rules can be enforced in code. CN14 cannot: SWD goes around the firmware and UM2488 6.6 lists the ST-LINK as a reset source [verified, p. 14]. [derived]
@@ -70,15 +70,15 @@ Settings that decide whether a safety alert fires (oil critical, ethanol) are th
 - DataLogger SD logs stay on the DataLogger (TCAN-21 USB copy); the dash port does not carry them in v1.
 
 ### 1.3 Firmware update
-- **Dash itself.** Two images (M7 at 0x08000000, M4 at 0x08100000, flashed separately, both required [verified, README]). Today: ST-LINK with the dash on the bench. The ST system bootloader's USB DFU needs BOOT0 high, which on this board is a resistor move (R143/R144, UM2488 p. 12 [verified]) and the bootloader details are in AN2606 [unverified, not read]; so it is not an in-car method. An in-application update (MCUboot-style with a swap slot, two cores) is a project of its own and a failed update bricks the safety display. **Recommendation: v1 has no firmware update over the service port. Dash updates stay on the bench via CN14/ST-LINK. Revisit after settings and logs work.** That also keeps the engine-on update interlock trivially satisfied for the dash.
-- **Other nodes via the CAN bootloader (TCAN-29).** Not started (To Do) [verified, TCAN-32 journal section 0]. When it exists the dash can be the host (laptop -> dash CDC -> ISO-TP on the reserved 0x600-0x6FF block, [verified, `can-id-registry.md`]). Wire time on classic CAN: 7 s DataLogger, 30 s Dash M7 image at 500 kbit/s [derived, TCAN-32 journal]. Interlock rules in 4.4. This depends on the gateway design in 1.4 and is out of scope until TCAN-29 exists.
+- **Dash itself.** Two images (M7 at 0x08000000, M4 at 0x08100000, flashed separately, both required [verified, README]). Today: ST-LINK with the dash on the bench. The ST system bootloader's USB DFU needs BOOT0 high, which on this board is a resistor move (R143/R144, UM2488 p. 12 [verified]) and the bootloader details are in AN2606 [unverified, not read]; so it is not an in-car method. An in-application update (MCUboot-style with a swap slot, two cores) is a project of its own and a failed update bricks the safety display. **Owner decision 2026-12-21: update of any node over the port IS wanted, in the car (phase 3).** The ST-LINK/CN14 bench route stays as the recovery path. The dash update needs an in-application scheme: two slots with rollback and image CRC/signature check (a failed update must never brick the safety display), one design ticket and one ticket per node (TCAN-67, 69, 70, 71).
+- **Other nodes via the CAN bootloader (TCAN-29).** Not started (To Do) [verified, TCAN-32 journal section 0]. The dash is the host (laptop -> dash CDC -> ISO-TP on the reserved 0x600-0x6FF block, [verified, `can-id-registry.md`]); order Dash, Datalogger, Ethanol last. Wire time on classic CAN: 7 s DataLogger, 30 s Dash M7 image at 500 kbit/s [derived, TCAN-32 journal]. Interlock rules in 4.4. The Ethanol node stays read-only (no flashing) until a separate safety design exists (section 4.5).
 
 ### 1.4 USB-to-CAN gateway: yes or no
-**No in v1.** A laptop that can transmit on the car's bus can impersonate the Ethanol node (ID 0x300) or spam the bus. Bus facts: classic CAN 500 kbit/s, worst frame about 135 bits with stuffing, so at most 3704 frames/s; the existing top-rate logging load is about 23 % (900 frames/s worst length) [derived, TCAN-32 journal section 1].
+**Yes, phase 2, monitor-only first (owner decision 2026-12-21).** A laptop that can transmit on the car's bus can impersonate the Ethanol node (ID 0x300) or spam the bus. Bus facts: classic CAN 500 kbit/s, worst frame about 135 bits with stuffing, so at most 3704 frames/s; the existing top-rate logging load is about 23 % (900 frames/s worst length) [derived, TCAN-32 journal section 1].
 
 If built (ticket D), the rules are:
 1. **Monitor mode is the default and survives reset.** Received frames are forwarded to the laptop through a bounded ring; the oldest are dropped, with a drop counter. Receiving never affects the bus.
-2. **Transmit is disabled until armed**: a deliberate action at the dash (a button press, because B1 is a user input [verified, UM2488 table 7]; a physical key switch needs a PCB or wiring change, so it is OPEN) plus a host command, valid for a limited time (e.g. 60 s) and cancelled by unplug, engine running, or any fault.
+2. **Transmit is disabled until the interlock allows it and the host confirms**: no physical arming switch (owner decision). The CAN-data interlock of 4.4 must hold, then a software confirmation (host command plus a confirm on the dash screen), valid for a limited time (e.g. 60 s) and cancelled by unplug, engine running, or any fault.
 3. **ID whitelist, enforced on the M4** (which owns the CAN controller), not in the host: transmit only IDs in the reserved 0x600-0x6FF block [verified reserved, registry]. Never 0x100-0x5FF, 0x700-0x7EF (heartbeats) or any Ethanol ID (0x300, 0x703). The Ethanol node also validates its own input (TCAN-57 acceptance filter) as a second line.
 4. **Rate limit**: at most 50 frames/s average (50 x 135 / 500000 = 1.35 % of the bus [derived]), burst 8.
 5. **Engine-on interlock** from the same signal as 4.4 and fail closed.
@@ -194,7 +194,7 @@ Why the Olimex over the Adafruit: it is the one with a manual that states isolat
 ## 4. Hot-plug, brown-out, settings storage, interlocks
 
 ### 4.1 The dash must not care about the port
-**Mitigation for the back-drive and the render core:** the USB device is enabled only on a deliberate service-mode action (the B1 button or a menu) and switches itself off after an idle timeout, so in normal driving the USB stack is off, the D+ pull-up is not driven and the render core carries no USB load. The isolator's device-side VBUS is already isolated from the laptop; once bench step 0 shows where CN13 VBUS goes, wiring it (with the 1N5819G fallback) could be reconsidered, but it is not needed.
+**Mitigation for the back-drive and the render core (revised for plug and play):** the owner wants plug and play with no button, and with VBUS cut the dash cannot sense a plug, so the USB stack cannot be gated by a service-mode button. It is OPEN (ticket TCAN-65) whether the device runs always (then the bench back-drive measurement decides if the D+ pull-up into an unpowered isolator is acceptable) or is gated by something else, for example not enabled while RPM > 0. The isolator's device-side VBUS is already isolated from the laptop; once bench step 0 shows where CN13 VBUS goes, wiring it (with the 1N5819G fallback) could be reconsidered, but it is not needed.
 
 The display and alerts must run regardless of USB: the USB thread is outside the health supervision set; the render loop and the M4 publish loop are unchanged; a hot-plug storm must not extend the render loop (step 9). A port fault (short, noise, host crash) results in the USB device being stopped and, after a hold time, restarted; it never resets the chip. The M7 watchdog (300 ms) keeps supervising the render loop only.
 
@@ -211,10 +211,10 @@ The display and alerts must run regardless of USB: the USB thread is outside the
 The dash's 5 V comes from a regulator behind F1/Q1/TVS; during cranking the 12 V can dip, and the settings store must not corrupt: guaranteed by the two-slot commit, not by timing. The firmware should also refuse a commit while the reset-cause record shows a brown-out in the last 5 s [derived suggestion]. No battery voltage is measured on the dash today (battery/boost/AFR show `--`, README), so a voltage-based gate is not available.
 
 ### 4.4 Firmware-update and gateway interlock (fail closed)
-Block any update or CAN transmit unless **all** hold: RPM is a real measurement (`DASH_FLAG` rpm-valid bit, `dash_shared.h`) **and** equals 0 for a hold time, **and** the M4 heartbeat is alive, **and** the arming step was done. "RPM unknown/`--`" counts as engine-on. There is no ignition-on bit on the bus today; ticket A should ask for one (OPEN: it needs a car signal, possibly ignition into the DataLogger). A physical enable switch would be more robust than any software interlock (OPEN, hardware change).
+Block any update or CAN transmit unless **all** hold: RPM is a real measurement (`DASH_FLAG` rpm-valid bit, `dash_shared.h`) **and** equals 0 for a hold time, **and** speed = 0 (a real measurement), **and** key-on (the system is off with the key off, so key-on is true whenever the dash runs; a distinct ignition-on bit on the bus is still wanted so a stale bench supply is not mistaken for the car), **and** the M4 heartbeat is alive, **and** the software confirmation was given. "RPM or speed unknown/`--`" counts as running. **No physical arming switch (owner decision 2026-12-21).** Design ticket: TCAN-68 (OPEN: speed source, key-on signal, behaviour if conditions drop mid-flash).
 
 ### 4.5 Ethanol node read-only
-Reading is allowed (the dash already receives 0x300). **No write path to the Ethanol node exists in v1.** A later unlock requires: the Ethanol node's own acceptance filter (TCAN-57), a deliberate multi-step unlock at the dash (arming button + typed confirm string + time limit), engine off, and logging of the event. Reason: a wrong ethanol value to the ECU can damage the engine in both directions (TCAN-2 journal "Why this matters", [verified, read]); the fail-safe design is the Ethanol node's, not the dash's, so the dash must never be a way around it. No new research was done here (settled in the TCAN-2 journal).
+Reading is allowed (the dash already receives 0x300). **No write path to the Ethanol node exists in v1.** A later unlock requires: the Ethanol node's own acceptance filter (TCAN-57), a deliberate multi-step unlock (typed confirm string at the host and on the dash + time limit), engine off, and logging of the event. Reason: a wrong ethanol value to the ECU can damage the engine in both directions (TCAN-2 journal "Why this matters", [verified, read]); the fail-safe design is the Ethanol node's, not the dash's, so the dash must never be a way around it. No new research was done here (settled in the TCAN-2 journal).
 
 ---
 
@@ -222,7 +222,7 @@ Reading is allowed (the dash already receives 0x300). **No write path to the Eth
 
 - **Transport:** USB CDC ACM, one logical stream. Binary frames, COBS-delimited (0x00 terminator) so resynchronisation after any garbage or a half-sent frame is trivial.
 - **Frame:** `ver(1) | type(1) | seq(1) | len(1) | payload(0-60) | crc16(2)` with CRC-16/CCITT-FALSE over everything before it; max 66 bytes. The device ignores frames with bad CRC, bad length or unknown version.
-- **Commands:** `HELLO` (fw version, build id, protocol version, active settings slot and sequence, interlock state); `GET_SET(id)`; `SET(id, value)` (staged, validated); `COMMIT`; `REVERT`; `FACTORY_RESET` (needs a two-step token returned by the device); `READ_FAULTS(index)`; `STATUS` (CAN state, link, freshness bits, reset cause); `CAN_MON(on/off)`, `CAN_TX(id, dlc, data)` (rejected unless armed, whitelisted, within the rate); `ARM` (needs a physical action on the dash); `UNLOCK_CRITICAL` (token, time limited). Responses echo `seq` with an error code (`OK`, `RANGE`, `LOCKED`, `ENGINE_ON`, `BUSY`, `CRC`).
+- **Commands:** `HELLO` (fw version, build id, protocol version, active settings slot and sequence, interlock state); `GET_SET(id)`; `SET(id, value)` (staged, validated); `COMMIT`; `REVERT`; `FACTORY_RESET` (needs a two-step token returned by the device); `READ_FAULTS(index)`; `STATUS` (CAN state, link, freshness bits, reset cause); `CAN_MON(on/off)`, `CAN_TX(id, dlc, data)` (rejected unless armed, whitelisted, within the rate); `ARM` (a software confirmation; needs the interlock of 4.4 and a confirm on the dash screen, no physical switch); `UNLOCK_CRITICAL` (token, time limited). Responses echo `seq` with an error code (`OK`, `RANGE`, `LOCKED`, `ENGINE_ON`, `BUSY`, `CRC`).
 - **Rate limits:** one request in flight, at most 20 requests/s, payload at most 60 bytes; excess is dropped with a counter, never queued without bound; the device never pushes unsolicited data faster than 10 frames/s except in CAN monitor mode (bounded ring, drop-oldest).
 - **Never trusted:** every host field is range-checked; no pointers/lengths from the host are used without a bound; no command blocks the USB thread for more than a few ms.
 - **Host tools:** a small Python script is enough for v1 (the repo already has scripts); no driver needed.
@@ -301,11 +301,13 @@ Added in `docs/user-todo/dash-service-port-todo.md` (same steps, tickable).
 Static checks and this document are not hardware tests.
 
 ### Follow-up tickets (recommended)
+**Created 2026-12-21 (Jira):** TCAN-65 phase 1 (A + B + C below), TCAN-66 phase 2 CAN gateway (D), TCAN-67 phase 3 flashing design, TCAN-68 interlock design, TCAN-69 flash Dash, TCAN-70 flash Datalogger, TCAN-71 flash Ethanol (last, read-only until a safety design); TCAN-64 (JP8) blocks TCAN-65. All linked to TCAN-63 and under TCAN-14.
+
 - **A. Firmware: USB device on the M7** (overlay, `zephyr_udc0`, clock fix, PA5 forced off, CDC ACM, protocol skeleton, thread priority below render). Depends on the bench steps 0, 3, 8.
 - **B. Settings store**: validation ranges, two-slot QSPI commit, CRC, factory reset, host tests with hand-computed vectors and mutation checks (the ticket asked), cross-core settings block.
 - **C. Isolation hardware**: buy the isolator and cables, make and verify the VBUS-cut cable, bench steps 1-7, 10; panel connector after the bench.
-- **D. CAN gateway** (monitor first, whitelist, rate limit, arming). Needs TCAN-29/57.
-- **E. Dash firmware update path** (optional, later).
+- **D. CAN gateway** (monitor first, whitelist, rate limit, interlock). Needs TCAN-29/57.
+- **E. Flashing over the port**: design ticket and per-node tickets, Ethanol last.
 - **F. Update the shield notes and to-do**: replace "JP8 = USBPWR [verified]" with the result of step 0.
 
 ---
@@ -329,12 +331,15 @@ Verdict is READY TO ORDER / READY AFTER THESE FIXES / NOT READY, each item PASS/
 
 ---
 
-## 9. Open questions for the owner
-1. Is a laptop session in the car mainly engine-off at the garage, or engine-on logging? (decides how much of the engine-on path is v1.)
-2. In the car, is the dash always on a switched 12 V, or is there a constant 12 V so that "car off" settings work? Bench supply otherwise.
-3. Do you want a physical arming switch (a hardware change) or is the Disco's user button B1 enough to arm?
-4. Is in-car update of the dash itself wanted at all, or is the bench ST-LINK fine (my recommendation)?
-5. Is the CAN gateway wanted? (my recommendation: later, after settings and logs.)
-6. Acceptable to buy the Olimex USB-ISO (about 21 USD) and one more Cvilux cable now, to run bench steps 0-3 and 10 before any firmware?
-7. Please read the JP8 silkscreen on your board and tell me the position names, and confirm whether JP6 exists.
-8. Which laptop(s) (ports, charger): the earth/ground-loop scenario depends on it.
+## 9. Owner decisions and open questions (2026-12-21)
+
+Answered by the owner on 2026-12-21 (the design text above was revised to match):
+1. **Power:** the whole system is off with the key off, like a car radio: switched 12 V, no constant feed. The port never powers the dash (VBUS wire cut). "Car off" settings work only on a bench supply.
+2. **Plug and play, no physical arming switch**, like a Cobb Accessport or Haltech: plug the laptop in and it works. Safety comes from CAN-data interlocks (flashing only with RPM = 0 and speed = 0 and key-on) plus software confirmation (4.4, TCAN-68).
+3. **Scope:** settings and logs (phase 1, TCAN-65), CAN gateway (phase 2, TCAN-66, monitor-only first), flashing and updating any node over the port (phase 3, TCAN-67): CAN bootloader per node, messages in the reserved 0x600-0x6FF block, two firmware slots with rollback, image CRC/signature check. Order: Dash (TCAN-69), Datalogger (TCAN-70), Ethanol last (TCAN-71). Ethanol drives an ECU analog input, so it stays read-only until a separate safety design (automotive-safety-research, verified sources, grill before code).
+4. **In-car dash update over the port is wanted**, not only bench ST-LINK.
+5. **Laptop:** Samsung; the charger prong type is unknown (two or three prong decides the ground-loop scenario, see 3.2). Still to check.
+6. **Buy now:** Olimex USB-ISO (1188-1019-ND) and one more Cvilux DH-20M50057 cable (2987-DH-20M50057-ND). Re-checked live 2026-12-21: Olimex $20.83, 440 in stock, manual says USB 2.0 full speed 12 Mbit/s (ADuM4160), which is enough for CDC and a monitor-first CAN gateway (CAN is 500 kbit/s); Cvilux $1.18, 27464 in stock. Both are on `docs/user-todo/to-buy.csv`. Nothing is ordered.
+7. **JP8 silkscreen:** the owner does not yet know what JP8 is. Still open (TCAN-64). Do not guess position names; the to-do now explains how to find it.
+
+Still open: how the dash notices a plug with VBUS cut (4.1), the key-on/speed signals (4.4), the settings region versus memory-mapped QSPI (4.2), the Samsung charger type.
