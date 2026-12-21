@@ -36,8 +36,7 @@ the design notes section 12.
       - 2N3904BU (onsemi, TO-92) x1, reason: PWM stage (your 2N7000 is not used: its gate threshold can reach 3.0 V, the pin gives 3.3 V)
       - 1N5231B 5.1 V zener (onsemi, DO-35) x1, reason: tach pin clamp
       - Schurter 0031.8201 fuse holder x1 + 0034.3112 (0.315 A T, FST 5x20) x3, reason: F3, own fan fuse (+2 spares)
-      - Molex 22-23-2041 x1 (fan connector), 22-27-2021 x2 more (J8, J9); housings 22-01-3047 x1 more, 22-01-3027 x3 more; crimp terminals **16-02-0086 (WM2510CT-ND, 22-24 AWG, cut tape minimum 100 = 6.57 USD; replaces the obsolete 08-50-0114; you confirmed the crimper)**.
-        **Check the fan leads: they are 26 AWG, below the 22-24 AWG range of the 16-02-0086.** Crimp the fan's four leads with a terminal rated for 26 AWG or with 08-50-0114 you already own, or tell me and I pick one.
+      - Molex 22-23-2041 x1 (fan connector), 22-27-2021 x2 more (J8, J9); housings 22-01-3047 x1 more, 22-01-3027 x3 more; crimp terminals **08-50-0032 (WM2623-ND, KK254 series, 22-30 AWG, covers the fan's 26 AWG leads)**.
       - Vishay NTCLE100E3103JB0 x2 (inlet NTC + spare), same fan as in the spec: Same Sky CFM-6025BG68-135-253-22 (DigiKey 2223-CFM-6025BG68-135-253-22-ND)
       - 4 more M3 standoffs + screws for the adapter (height above)
       DigiKey codes for the new parts are not looked up (DigiKey blocks automated lookups): search the MPN.
