@@ -1,4 +1,4 @@
-ERC report (2026-12-19T10:12:17, Encoding UTF8)
+ERC report (2026-12-20T18:03:24, Encoding UTF8)
 Report includes: Errors, Warnings, Exclusions
 
 ***** Sheet /
@@ -10,6 +10,8 @@ Report includes: Errors, Warnings, Exclusions
 ***** Sheet /Sensor inputs 1-8/
 
 ***** Sheet /Dash-lamp inputs 1-12 (optocouplers)/
+
+***** Sheet /GNSS and IMU module headers/
 
  ** ERC messages: 0  Errors 0  Warnings 0
 

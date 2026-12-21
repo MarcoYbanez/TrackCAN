@@ -181,6 +181,48 @@
 			)
 		)
 	)
+	(sheet
+		(at 30 160)
+		(size 80 30)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0)
+		)
+		(uuid "d79ae2f3-020d-5f2e-8cff-7908197d12c8")
+		(property "Sheetname" "GNSS and IMU module headers"
+			(at 30 159.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "modules.kicad_sch"
+			(at 30 190.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "Datalogger_RevB"
+				(path "/de97445e-59b2-5a1f-8745-8db05b95d262"
+					(page "6")
+				)
+			)
+		)
+	)
 	(text "Sheets are connected by global labels (same name = same net). Pin maps, calculations and open items: docs/design-notes.md."
 		(exclude_from_sim no)
 		(at 30 170 0)

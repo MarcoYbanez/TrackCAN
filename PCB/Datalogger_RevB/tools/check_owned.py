@@ -12,7 +12,7 @@ import design
 INV = "/Users/openinvite/Documents/TrackCAN/assets/invoices"
 R = "13-MFR-25FRF52-%sCT-ND"
 CODE = {   # (ref letters, design value) -> (DigiKey code on the invoice, quantity owned per the invoice line)
-    ("R", "120"): (R % "120R", 50), ("R", "4.7k"): (R % "4K7", 25), ("R", "10k"): (R % "10K", 50),
+    ("R", "120"): (R % "120R", 50), ("R", "4.7k"): (R % "4K7", 25), ("R", "10k"): (R % "10K", 50), ("R", "1k"): (R % "1K", 25),
     ("R", "2.2k"): (R % "2K2", 25), ("R", "470"): (R % "470R", 25),
     ("C", "100nF"): ("56-1C10X7R104K050RCT-ND", 50), ("C", "1uF"): ("445-8356-ND", 25),
     ("C", "100uF 50V"): ("1189-50YXJ100MTA8X11.5CT-ND", 10), ("C", "10uF 50V"): ("1189-50YXM10MEFRTA5X11CT-ND", 10),

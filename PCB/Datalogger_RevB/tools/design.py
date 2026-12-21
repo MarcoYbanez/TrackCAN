@@ -30,6 +30,7 @@ SIP7 = "Resistor_THT:R_Array_SIP7"
 SOT23 = "Package_TO_SOT_SMD:SOT-23"
 TEENSY = "Teensy41:Teensy_4.1_Sockets_2x24_P2.54mm_W15.24mm"
 TP = "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
+SOCK = "Connector_PinSocket_2.54mm:PinSocket_1x%02d_P2.54mm_Vertical"          # female headers for the GNSS/IMU modules (TCAN-45)
 
 parts = []
 
@@ -84,6 +85,7 @@ for ref, net in (("TP1", "+12V"), ("TP2", "+5V"), ("TP3", "GND")):
 S = "mcu"
 OPT_PINS = ["28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "40"]     # Teensy pins 2..12 and 24
 teensy = {str(n): None for n in range(1, 49)}
+teensy.update({"5": "GPS_RST", "6": "GPS_TXO", "7": "GPS_TXD", "12": "IMU_INT1", "17": "GPS_PPS", "20": "IMU_CS"})   # TCAN-45: Teensy pins 22, 21, 20, 15, 40, 37
 teensy.update({"1": "+5V", "2": "GND", "3": "+3V3", "15": "GND", "25": "GND", "18": "MISO", "19": "CS_ADC", "42": "MOSI",
                "43": "SCK", "46": "CAN_RX", "47": "CAN_TX", "26": "CON_RX", "27": "CON_TX"})
 for i, pad in enumerate(OPT_PINS):
@@ -150,9 +152,46 @@ add("RN1", "Device:R_Network06", "10k x6 bussed", SIP7, {"1": "+3V3", **{str(i +
 add("RN2", "Device:R_Network06", "10k x6 bussed", SIP7, {"1": "+3V3", **{str(i + 2): f"OPT{i + 7}" for i in range(6)}}, S,
     "Bourns 4607X-101-103LF", "buy", note="pull-ups for OPT7-12")
 
+# ======================================= sheet: modules (TCAN-45: GNSS and IMU plug in on female headers) ======
+S = "modules"
+add("J7", "Connector_Generic:Conn_01x07", "GPS-17285 top row", SOCK % 7,
+    {"1": "GND", "2": "+5V", "3": None, "4": None, "5": "GPS_RXI", "6": "GPS_TXO", "7": None}, S,
+    "Sullins PPPC071LFBN-RC 1x7 female header (DigiKey S7040-ND)", "buy",
+    note="SparkFun GPS-17285 J1, pin 1 = GND ... pin 7 = SCL/SCK [Eagle brd]. 5V feeds the module's own 3.3 V LDO. Pin 3 (3V3, the LDO OUTPUT) and "
+         "pins 4 and 7 (I2C/SPI, unused) stay open: never feed 3V3 and 5V together")
+add("J8", "Connector_Generic:Conn_01x08", "GPS-17285 bottom row", SOCK % 8,
+    {"1": "GPS_PPS", "2": "GPS_RST", "3": None, "4": None, "5": "GND", "6": None, "7": None, "8": None}, S,
+    "Sullins PPPC081LFBN-RC 1x8 female header (DigiKey S7041-ND)", "buy",
+    note="GPS-17285 bottom row by rising x: 1 PPS, 2 !RESET, 3 !SAFE, 4 INT, 5 GND, 6 3V3, 7 SDA/!CS, 8 SCL/SCK [Eagle brd]")
+add("J9", "Connector_Generic:Conn_01x06", "SEN-19764 JP1", SOCK % 6,
+    {"1": "IMU_MISO_M", "2": "IMU_CS_M", "3": "IMU_SCK_M", "4": "IMU_MOSI_M", "5": "IMU_3V3", "6": "GND"}, S,
+    "Sullins PPPC061LFBN-RC 1x6 female header (DigiKey S7039-ND)", "buy",
+    note="SparkFun SEN-19764 JP1 copper order: 1 POCI/SA0, 2 CS, 3 SCL(SCK), 4 SDA/PICO(MOSI), 5 3.3V, 6 GND [Eagle brd]. Silkscreen on the module "
+         "labels pins 1 and 2 the other way round: meter them before the first power-up")
+add("J10", "Connector_Generic:Conn_01x02", "SEN-19764 JP3 pins 1-2", SOCK % 2,
+    {"1": None, "2": "IMU_INT1"}, S, "Sullins PPPC021LFBN-RC 1x2 female header (DigiKey S7035-ND)", "buy",
+    note="SEN-19764 JP3 pin 1 INT2 (open), pin 2 INT1 (push-pull, no pull-up). Only 2 of the 6 JP3 positions have sockets: this is the 180 degree key")
+add("R39", "Device:R", "22", RES, {"1": "+3V3", "2": "IMU_3V3"}, S, "1/4 W metal film 22 ohm (DigiKey 13-MFR-25FRF52-22RCT-ND)", "buy",
+    note="IMU supply filter with C17: fc = 724 Hz; the IMU draws about 3 mA so the drop is about 66 mV")
+add("C17", "Device:C_Polarized", "10uF 50V", CP10, {"1": "IMU_3V3", "2": "GND"}, S, "10 uF 50 V radial 5 mm", "have",
+    note="IMU supply filter, next to R39. Keep it outside the module outline: it is 11 mm tall")
+add("R40", "Device:R", "1k", RES, {"1": "GPS_TXD", "2": "GPS_RXI"}, S, "1/4 W metal film 1k", "have",
+    note="Teensy TX (pin 20) to GNSS RXI. Limits the back-feed current into the unpowered GNSS when only USB powers the Teensy (about 2 mA)")
+add("C18", "Device:C_Polarized", "10uF 50V", CP10, {"1": "+5V", "2": "GND"}, S, "10 uF 50 V radial 5 mm", "have",
+    note="local bulk for the GNSS 5 V (receiver acquisition steps)")
+C("C19", "100nF", "+5V", "GND", S, note="GNSS 5 V bypass, next to J7 pin 2")
+for ref, a, b, nm in (("R41", "SCK", "IMU_SCK_M", "SCK"), ("R42", "MOSI", "IMU_MOSI_M", "MOSI"), ("R43", "MISO", "IMU_MISO_M", "MISO"),
+                      ("R44", "IMU_CS", "IMU_CS_M", "CS")):
+    add(ref, "Device:R", "100", RES, {"1": a, "2": b}, S, "1/4 W metal film 100 ohm (DigiKey 13-MFR-25FRF52-100RCT-ND)", "buy",
+        note=f"series resistor in the IMU {nm} line: limits the fault current if the module is plugged in wrongly or shorted (3.3 V / 100 ohm = 33 mA at most)")
+for ref, net, nm in (("TP4", "+5V", "GNSS 5 V"), ("TP5", "+3V3", "Teensy 3V3"), ("TP6", "IMU_3V3", "IMU 3V3 after the filter"),
+                     ("TP7", "GPS_PPS", "GNSS PPS"), ("TP8", "IMU_INT1", "IMU INT1"), ("TP9", "IMU_CS", "IMU CS")):
+    TPt(ref, net, S)
+
 PWR_FLAGS = {"power": ["+12V", "GND", "+5V"]}   # rails fed through J1/F1/Q1 and D1 (no power-output pin drives them)
 SHEETS = [("power", "12 V input, fuse, protection and 5 V"), ("mcu", "Teensy 4.1, MCP3208 ADC, CAN, console"),
-          ("analog", "Sensor inputs 1-8"), ("lamps", "Dash-lamp inputs 1-12 (optocouplers)")]
+          ("analog", "Sensor inputs 1-8"), ("lamps", "Dash-lamp inputs 1-12 (optocouplers)"),
+          ("modules", "GNSS and IMU module headers")]
 
 if __name__ == "__main__":
     refs = [p["ref"] for p in parts]
