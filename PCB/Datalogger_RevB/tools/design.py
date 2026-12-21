@@ -176,14 +176,14 @@ add("R39", "Device:R", "22", RES, {"1": "+3V3", "2": "IMU_3V3"}, S, "1/4 W metal
 add("C17", "Device:C_Polarized", "10uF 50V", CP10, {"1": "IMU_3V3", "2": "GND"}, S, "10 uF 50 V radial 5 mm", "have",
     note="IMU supply filter, next to R39. Keep it outside the module outline: it is 11 mm tall")
 add("R40", "Device:R", "1k", RES, {"1": "GPS_TXD", "2": "GPS_RXI"}, S, "1/4 W metal film 1k", "have",
-    note="Teensy TX (pin 20) to GNSS RXI. Limits the back-feed current into the unpowered GNSS when only USB powers the Teensy (about 2 mA)")
+    note="Teensy TX (pin 20) to GNSS RXI. Series protection; also limits the back-feed into an unpowered GNSS (about 2 mA) if the Teensy VIN/VUSB pads are cut and the GNSS has no 5 V")
 add("C18", "Device:C_Polarized", "10uF 50V", CP10, {"1": "+5V", "2": "GND"}, S, "10 uF 50 V radial 5 mm", "have",
     note="local bulk for the GNSS 5 V (receiver acquisition steps)")
 C("C19", "100nF", "+5V", "GND", S, note="GNSS 5 V bypass, next to J7 pin 2")
 for ref, a, b, nm in (("R41", "SCK", "IMU_SCK_M", "SCK"), ("R42", "MOSI", "IMU_MOSI_M", "MOSI"), ("R43", "MISO", "IMU_MISO_M", "MISO"),
                       ("R44", "IMU_CS", "IMU_CS_M", "CS")):
     R(ref, "120", a, b, S, note=f"series resistor in the IMU {nm} line (owned 120 ohm): limits the fault current if the module is plugged in wrongly or shorted "
-      f"(3.3 V / 120 ohm = 28 mA at most) and the contention current while the ISM330DHCX still has I2C enabled (firmware has not yet written I2C_disable)")
+      f"(3.3 V / 120 ohm = 27.5 mA at most) and the contention current while the ISM330DHCX still has I2C enabled (firmware has not yet written I2C_disable)")
 for ref, net, nm in (("TP4", "+5V", "GNSS 5 V"), ("TP5", "+3V3", "Teensy 3V3"), ("TP6", "IMU_3V3", "IMU 3V3 after the filter"),
                      ("TP7", "GPS_PPS", "GNSS PPS"), ("TP8", "IMU_INT1", "IMU INT1"), ("TP9", "IMU_CS", "IMU CS")):
     TPt(ref, net, S)
