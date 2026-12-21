@@ -8,6 +8,8 @@ Nothing here is built. Full reasoning and go/no-go table: `docs/journal/2026-12-
 - [ ] Make the data cable: cut the VBUS (red) wire of the second Cvilux cable, insulate both ends, meter that A-plug VBUS to micro-B VBUS is open and D+/D-/GND are continuous. Label it.
 - [ ] Isolator alone: barrier open (megohms) between laptop side and device side; DC jack not reachable.
 - [ ] Laptop unplugged, dongle plugged into CN13: measure CN13 D+ voltage and current (back-drive into the isolator).
+- [ ] Laptop unplugged, dongle plugged into CN13: measure CN13 D+ voltage and current (back-drive into the isolator).
+- [ ] Also meter shell-to-shell across the isolator (device-side to laptop-side): must be open.
 - [ ] Dash on its own 12 V: record baseline current and rails; plug the dongle into CN13: supply current and 5 V rail must not change; CN13 VBUS about 0 V.
 - [ ] Hot-plug 50 times, a 13.8 V to 6 V dip while plugged, short D+/D- for 10 s: no reset, no flicker.
 - [ ] Ground current in the cable with the laptop on its charger (about 0 expected).

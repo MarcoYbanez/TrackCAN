@@ -31,6 +31,20 @@ Sources read this session: ST UM2488 Rev 10 (local copy, pp. 9-15, 18-22, tables
 
 ---
 
+## Traceability to the ticket
+
+| Ticket item | Where |
+|---|---|
+| Safeguard 1 power, no back-feed, JP8 settings | 3.1-3.3, 3.2 table, bench 0, 3, 5 |
+| Safeguard 2 ground loop, isolator | 3.2, 3.3, bench 2, 10 |
+| Safeguard 3 hot plug, brown-out, NVM | 3.4, 4.1-4.3, bench 6, 7 |
+| Safeguard 4 surge/ESD, no 12 V, port failure | 3.4, 4.1, bench 9 |
+| Safeguard 5 validation, factory reset, Ethanol read-only, interlock | 1.1, 4.2, 4.4, 4.5 |
+| Safeguard 6 cable and mounting | 3.5 |
+| Safeguard 7 Teensy VIN/VUSB analysis for the dash | the dash's equivalent of the 1N5819 OR is the **VBUS cut** (3.3); a 1N5819 OR is only the fallback if VBUS is ever wired (3.4) |
+| Scope: design doc, protocol/NVM, firmware, bench plan, audit | sections 1-5, 6, 7-8; follow-up tickets A-F |
+| Acceptance (runs unchanged, no back-feed measured, settings survive power cuts, Ethanol protected, no flash while running) | bench 5-9, 12; 4.2, 4.4, 4.5 |
+
 ## 1. Use cases
 
 ### 1.1 Settings (what is changed, where)
@@ -100,7 +114,7 @@ If built (ticket D), the rules are:
   - The Zephyr H7 clock driver has **no CRS** (recovery from SOF) code: `grep -i crs drivers/clock_control/clock_stm32_ll_h7.c` finds nothing; CRS appears only in the C0/G0/U0 drivers [verified]. The HAL LL header `stm32h7xx_ll_crs.h` exists in the Zephyr HAL [verified], so application code could enable CRS; whether CRS on the H745 can lock to the OTG FS SOF is RM0399 [unverified].
   - The M7 PLLs from the dts [derived]: HSE 25 MHz / M5 x N192 = 960 MHz VCO; **PLL1** P2 = 480 MHz, **Q15 = 64 MHz**, R4 = 240 MHz; **PLL2** Q12 = 80 MHz (FDCAN) ; **PLL3** (M8, N60, VCO 187.5 MHz) Q2 = 93.75 MHz, R20 = 9.375 MHz (LTDC pixel clock). None is 48 MHz. **Option: set `&pll { div-q = <20>; }` -> 960/20 = 48.000 MHz exactly** and select it for USB (`USB_SEL(1)` in the macro; that code 1 means PLL1Q is **[unverified]**, RM0399 D2CCIP2R not read). That is an M7 clock-tree change, so it needs the display re-verified (PLL1Q's current consumers, if any, are unknown). **PLL3 must not be touched** (it carries the LTDC clock).
   - The firmware ticket must pick CRS or PLL1Q, prove 48 MHz on a scope/with a USB analyser, and test over temperature (OPEN, bench).
-- **VBUS sensing.** `udc_stm32.c` never sets `Init.vbus_sensing_enable` (grep finds no "vbus_sensing"), so the HAL's zero default applies: sensing disabled [derived; HAL struct not opened]. With sensing disabled the controller does not need VBUS on PA9. This is what makes the VBUS-cut cable (section 3) workable. Bench step 8 confirms the dash enumerates with CN13 VBUS open.
+- **VBUS sensing.** `udc_stm32.c` never sets `Init.vbus_sensing_enable` (grep finds no "vbus_sensing"), so the HAL's zero default applies: sensing disabled [derived; HAL struct not opened]. With sensing disabled the controller does not need VBUS on PA9. This is what makes the VBUS-cut cable (section 3) workable. Bench step 8 confirms the dash enumerates with CN13 VBUS open. **Firmware consequence of the cut:** the STM32 UDC driver sets no `can_detect_vbus` capability (grep of `udc_stm32.c`: no occurrence; the field is only declared in `udc.h`) [derived], so Zephyr's usbd-next flow should not wait for a VBUS-ready event; ticket A must still call `usbd_enable()` unconditionally and check `usbd_can_detect_vbus()` (`subsys/usb/device_next/usbd_device.c` line 409 [verified, exists]). The driver's `UDC_EVT_VBUS_READY`/`REMOVED` events come from the HAL connect/disconnect callbacks (`udc_stm32.c` 379/386 [verified]); what triggers those callbacks with sensing off was not traced. [unverified]
 - **USB power domain.** The driver enables the USB voltage detector and waits in a 100 ms loop **with no timeout** until `LL_PWR_IsActiveFlag_USB()` (`stm32_usb_pwr.c`) [verified]; SB15 default connects VDD_USB to VDD_MCU [verified, UM2488 table 4], so it passes; the init must still run in its own thread so it can never block rendering.
 
 ---
@@ -180,6 +194,8 @@ Why the Olimex over the Adafruit: it is the one with a manual that states isolat
 ## 4. Hot-plug, brown-out, settings storage, interlocks
 
 ### 4.1 The dash must not care about the port
+**Mitigation for the back-drive and the render core:** the USB device is enabled only on a deliberate service-mode action (the B1 button or a menu) and switches itself off after an idle timeout, so in normal driving the USB stack is off, the D+ pull-up is not driven and the render core carries no USB load. The isolator's device-side VBUS is already isolated from the laptop; once bench step 0 shows where CN13 VBUS goes, wiring it (with the 1N5819G fallback) could be reconsidered, but it is not needed.
+
 The display and alerts must run regardless of USB: the USB thread is outside the health supervision set; the render loop and the M4 publish loop are unchanged; a hot-plug storm must not extend the render loop (step 9). A port fault (short, noise, host crash) results in the USB device being stopped and, after a hold time, restarted; it never resets the chip. The M7 watchdog (300 ms) keeps supervising the render loop only.
 
 ### 4.2 Settings store
@@ -232,9 +248,9 @@ Owner already has: Rigol DHO804 scope, KA3005DE current-limited bench supply, mu
 ### 6.2 Bench test plan (owner; go/no-go table follows)
 Order matters: lowest risk first, the car last. Use the KA3005DE current limit at about 1.5 A on the shield's J1 for every dash power-up (the shield draws about 1.3 A at 12 V with the LCD [estimate, shield notes 2]).
 
-0. **JP8 and CN15, unpowered.** Dash unpowered, nothing plugged. For each JP8 position, meter continuity from CN15 pin 1 (VBUS), CN14 pin 1, CN13 pin 1 to the +5 V net (LD4 side; pick a +5V test point or a pin of the Arduino power header on CN3 pin 4 side). Record which position connects which connector. Resolves the UM2488 contradiction. **Stop if CN13 VBUS reads connected to +5 V at the position used for CN15.**
+0. **JP8 and CN15, unpowered.** Dash unpowered, nothing plugged. For each JP8 position, meter continuity from CN15 pin 1 (VBUS), CN14 pin 1, CN13 pin 1 to the +5 V net (LD4 side; use the Arduino power connector CN3 pin 5, "5V", a 5 V output [verified, UM2488 table 8], or a +5 V point you identify from the silkscreen). Record which position connects which connector. Resolves the UM2488 contradiction. **Stop if CN13 VBUS reads connected to +5 V at the position used for CN15.**
 1. **Cable.** Meter: A plug VBUS to micro-B plug VBUS must be open after cutting; D+/D-/GND continuous; GND to shield per intention; no pin shorted to another.
-2. **Isolator alone, laptop connected, device side unconnected.** Meter the device-side connector: VBUS about 5 V, **resistance GND_dev to laptop GND (power off, unplugged)** open (megohms; note value); no continuity from the DC jack to anything you can reach. USB meter on the laptop side: idle current.
+2. **Isolator alone, laptop connected, device side unconnected.** Also meter the **shield**: from the device-side A-receptacle shell to the laptop-side B-receptacle shell and to the laptop's GND: must be open (go). A shell bonded across the module would bypass the isolation entirely; the module's shell wiring is [unverified]. Meter the device-side connector: VBUS about 5 V, **resistance GND_dev to laptop GND (power off, unplugged)** open (megohms; note value); no continuity from the DC jack to anything you can reach. USB meter on the laptop side: idle current.
 3. **PA5 / OTG power switch**, dash on its own 12 V, nothing in CN13: meter CN13 VBUS to GND (with the USB firmware running and with the board idle): must be about 0 V. If it shows 5 V the switch is enabled: stop and fix the firmware.
 4. **Dash on 12 V alone** (no USB): baseline: 12 V current, 5 V rail, LD4, 3V3. Record.
 5. **Isolated dongle plugged into CN13 (VBUS cut), laptop connected, car ON equivalent** (bench supply 13.8 V): current-limited supply current must not change by more than noise (record both ways), no change of the 5 V rail on the scope (AC coupled, 20 mV/div), CN13 VBUS about 0, no LD1/LD5.
@@ -279,6 +295,7 @@ Added in `docs/user-todo/dash-service-port-todo.md` (same steps, tickable).
 | Dash CN13 ESD and shell grounding | schematic missing | 6 |
 | ST-LINK high-speed through a full-speed isolator | not read | not needed for v1 (CN14 stays bench-only) |
 | Interlock signal (no ignition bit; RPM unknown counts as engine-on) | design gap | 12; ticket A |
+| **Back-drive with VBUS cut:** the dash cannot tell whether the isolator is powered; with the isolator fixed in the enclosure and no laptop attached, the dash's D+ pull-up (RPUI 900-1600 ohm, DS12923 table 113 [verified]) would drive roughly 2-3.6 mA (3.3 V / 1.6 k to 3.3 V / 0.9 k) into an unpowered ADuM4160 side [derived, assumes a 3.3 V D+ and a clamped input] | ADuM4160 datasheet not read; module circuit unknown | new: laptop unplugged, measure CN13 D+ voltage and current with the dongle plugged into CN13 |
 | No firmware yet | this task is design only | all firmware steps |
 
 Static checks and this document are not hardware tests.
