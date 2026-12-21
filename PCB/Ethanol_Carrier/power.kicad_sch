@@ -3628,7 +3628,7 @@
 		)
 		(uuid "f23d09b4-b92a-5889-858e-759d1fd834f5")
 	)
-	(text "D2 15 V gate-source clamp, D3 1.5KE24A TVS (OKI-78SR abs max input is 36 V, Murata datasheet), C1 bulk."
+	(text "D2 15 V gate-source clamp, D3 1.5KE24A TVS (clamp 33.2 V at 45.2 A; OKI-78SR abs max input is 36 V, Murata datasheet), C1 bulk."
 		(exclude_from_sim no)
 		(at 15 19.7 0)
 		(effects
@@ -3639,7 +3639,7 @@
 		)
 		(uuid "d8e376e2-0501-57d7-9f6f-dc909e174ced")
 	)
-	(text "U1 OKI-78SR-5: pin 1 in, 2 GND, 3 out; no reverse protection of its own (Q1 provides it). Starts at 6.5-7.5 V."
+	(text "U1 OKI-78SR-5: pin 1 in, 2 GND, 3 out; no reverse protection of its own (Q1 provides it). Operating input 7-36 V (Murata datasheet p.7)."
 		(exclude_from_sim no)
 		(at 15 22.9 0)
 		(effects

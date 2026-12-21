@@ -28,21 +28,21 @@ PLACE = {
     # Feather sockets: 12-pin row on top (pad 1 at the left), 16-pin row at the bottom (pad 1 at the right)
     "J8": (FX + 16.51, FY + 1.27, 90), "J7": (FX + 44.45, FY + 21.59, 270),
     # DAC side: I2C header next to the module's socket, output cable header bottom right, CAN jumper below the Feather's right end
-    "J4": (61.5, 14.0, 0), "J5": (88.0, 47.0, 0), "J6": (57.0, 24.0, 0),
+    "J4": (61.5, 14.0, 0), "J5": (90.0, 66.5, 0), "J6": (57.0, 26.0, 0),
     # external connectors along the bottom edge
-    "J1": (12.0, 69.0, 0), "J2": (48.0, 69.0, 0), "J3": (72.0, 69.0, 0),
+    "J1": (12.0, 66.5, 0), "J2": (48.0, 66.5, 0), "J3": (72.0, 66.5, 0),
     # power chain (left / bottom-left)
-    "F1": (11.0, 58.0, 0), "Q1": (46.0, 58.0, 0), "D3": (8.0, 49.0, 0), "D2": (30.0, 49.0, 0), "R1": (46.0, 49.0, 0),
+    "F1": (11.0, 55.5, 0), "Q1": (46.0, 58.0, 0), "D3": (8.0, 46.5, 0), "D2": (30.0, 49.0, 0), "R1": (46.0, 49.0, 0),
     "C1": (56.0, 49.0, 0), "C2": (62.0, 49.0, 0), "U1": (72.0, 54.0, 0), "C3": (72.0, 47.0, 0), "C4": (80.0, 47.0, 0),
     "D1": (84.0, 54.0, 0), "LED1": (8.0, 38.0, 0), "R2": (14.0, 38.0, 0),
-    "F2": (36.0, 66.0, 0), "D9": (30.0, 62.0, 0),
+    "F2": (36.0, 66.0, 0), "R12": (28.0, 60.0, 0),
     # sensor input (under the Feather's A0), ECU line and readback (right of it)
     "R3": (20.0, 36.0, 0), "R4": (20.0, 40.0, 0), "D4": (34.0, 36.0, 0), "D5": (34.0, 40.0, 0), "C5": (44.0, 38.0, 0),
     "R5": (20.0, 44.0, 0), "D6": (44.0, 42.0, 0), "D7": (44.0, 46.0, 0),
     "R6": (71.0, 37.0, 0), "R7": (71.0, 41.0, 0), "R8": (85.0, 37.0, 0), "R9": (85.0, 41.0, 0), "C6": (97.0, 41.0, 0),
     "D8": (96.0, 54.0, 0), "ZD1": (96.0, 60.0, 0), "R10": (96.0, 47.0, 0), "R11": (96.0, 51.0, 0),
     # test points
-    "TP1": (4.0, 56.0, 0), "TP2": (4.0, 60.0, 0), "TP3": (4.0, 64.0, 0), "TP4": (60.0, 31.0, 0), "TP5": (40.0, 33.0, 0),
+    "TP1": (4.0, 56.0, 0), "TP2": (4.0, 60.0, 0), "TP3": (4.0, 64.0, 0), "TP4": (60.0, 35.0, 0), "TP5": (40.0, 33.0, 0),
     "TP6": (26.0, 33.0, 0), "TP7": (96.0, 60.0, 0), "TP8": (100.0, 60.0, 0), "TP9": (92.0, 60.0, 0),
 }
 # mounting: four corners + the DFR0971's two holes (hole centres, rotated 180: 3.5 mm in from its left edge, 20 mm apart)
@@ -108,6 +108,42 @@ def rect(board, layer, x1, y1, x2, y2, w=0.15):
         board.Add(s)
 
 
+# B4: per-pin silkscreen (pin number + name; pin 1 is also the square pad). mode: down = vertical text under the pad, left/right = beside it
+PIN_LABELS = {
+    "J1": ("down", ["+12V", "GND", "CANH", "CANL"]),
+    "J2": ("down", ["+12V", "GND", "SIG"]),
+    "J3": ("down", ["ECU", "GND", "SP", "5VREF"]),
+    "J5": ("down", ["VOUT1", "GND", "VOUT0"]),
+    "J4": ("left", ["+3V3", "GND", "SCL", "SDA"]),
+    "J6": ("right", ["CANL", "GND", "CANH"]),
+}
+
+
+def pin_labels(board):
+    for ref, (mode, names) in PIN_LABELS.items():
+        fp = board.FindFootprintByReference(ref)
+        for pad in fp.Pads():
+            txt = f"{pad.GetNumber()} {names[int(pad.GetNumber()) - 1]}"
+            x, y = pcbnew.ToMM(pad.GetX()), pcbnew.ToMM(pad.GetY())
+            t = pcbnew.PCB_TEXT(board)
+            t.SetText(txt)
+            t.SetLayer(pcbnew.F_SilkS)
+            t.SetTextSize(pcbnew.VECTOR2I(MM(1.0), MM(1.0)))
+            t.SetTextThickness(MM(0.15))
+            t.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_CENTER)
+            if mode == "down":
+                t.SetTextAngle(pcbnew.EDA_ANGLE(270, pcbnew.DEGREES_T))
+                t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)
+                t.SetPosition(pcbnew.VECTOR2I(MM(x), MM(y + 2.4)))
+            elif mode == "left":
+                t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_RIGHT)
+                t.SetPosition(pcbnew.VECTOR2I(MM(x - 1.6), MM(y)))
+            else:
+                t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)
+                t.SetPosition(pcbnew.VECTOR2I(MM(x + 1.6), MM(y)))
+            board.Add(t)
+
+
 def label(board, text, x, y, size=1.0):
     t = pcbnew.PCB_TEXT(board)
     t.SetText(text)
@@ -124,12 +160,10 @@ def outline_drawings(board):
     label(board, "FEATHER USB-C", FX + 2.0, FY + 11.4, 0.9)
     label(board, "CAN", FX + 47.5, FY + 11.4, 0.9)
     rect(board, pcbnew.F_SilkS, DX, DY, DX + 35, DY + 27)
-    label(board, "DFR0971 (M3 standoffs)", DX + 3.0, DY + 13.5, 0.9)
+    label(board, "DFR0971 (M3 standoffs)", DX + 17.5, DY + 13.5, 0.9)
     label(board, "I2C", DX + 1.0, DY - 1.6, 0.8)
     label(board, "OUT", DX + 28.0, DY - 1.6, 0.8)
-    label(board, "12V CAN", 14.0, H - 3.0, 0.8)
-    label(board, "SENSOR", 42.0, H - 3.0, 0.8)
-    label(board, "ECU", 67.0, H - 3.0, 0.8)
+    pin_labels(board)
 
 
 def main():

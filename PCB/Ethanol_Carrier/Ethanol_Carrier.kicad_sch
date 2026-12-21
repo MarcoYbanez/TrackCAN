@@ -113,7 +113,7 @@
 			(color 0 0 0 0.0)
 		)
 		(uuid "8a7c219b-1c7e-50ad-b5ed-4fac81f6681f")
-		(property "Sheetname" "CAN protection and Feather link"
+		(property "Sheetname" "CAN link to the Feather"
 			(at 30 99.3 0)
 			(effects
 				(font

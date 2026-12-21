@@ -23,7 +23,7 @@ TO220 = "Package_TO_SOT_THT:TO-220-3_Vertical"
 FUSEH = "Fuse:Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open"
 PTC = "Fuse:Fuse_Bourns_MF-RHT050"
 OKI = "Converter_DCDC:Converter_DCDC_Murata_OKI-78SR_Vertical"
-SOT23 = "Package_TO_SOT_SMD:SOT-23"
+RES2W = "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P12.70mm_Horizontal"      # R12, 2 W class, 12.7 mm pitch (audit B2)
 LED = "LED_THT:LED_D3.0mm"
 TP = "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 
@@ -61,11 +61,11 @@ add("Q1", "Transistor_FET:Q_PMOS_GDS", "FQP47P06", TO220, {"1": "Q1_G", "2": "VI
 R("R1", "10k", "Q1_G", "GND", S)
 D("D2", "1N5245B 15 V", "VIN_P", "Q1_G", S, mpn="1N5245B", sym="Device:D_Zener", note="gate-source clamp, cathode at the source")
 D("D3", "1.5KE24A", "VIN_P", "GND", S, mpn="Littelfuse 1.5KE24A", own="buy", fp=TVS, sym="Device:D_Zener",
-  note="clamp 38.9 V at 38.6 A (BORN/Littelfuse 1500 W family); OKI-78SR abs max is 36 V")
+  note="breakdown 22.8-25.2 V, clamp 33.2 V at 45.2 A [verified: Vishay 15KE and Comchip 1.5KE tables, same JEDEC type]; OKI-78SR abs max is 36 V")
 add("C1", "Device:C_Polarized", "100uF 50V", CP100, {"1": "VIN_P", "2": "GND"}, S, "100 uF 50 V radial 8 mm", "buy")
 C("C2", "100nF", "VIN_P", "GND", S, mpn="100 nF 50 V disc/ceramic")
 add("U1", "ethanol_carrier:OKI78SR", "OKI-78SR-5/1.5-W36-C", OKI, {"1": "VIN_P", "2": "GND", "3": "V5"}, S,
-    "Murata OKI-78SR-5/1.5-W36-C", "have", note="pins 1 in, 2 GND, 3 out (Murata datasheet p3); abs max in 36 V; starts at 6.5-7.5 V")
+    "Murata OKI-78SR-5/1.5-W36-C", "have", note="pins 1 in, 2 GND, 3 out (Murata datasheet p3); abs max in 36 V; operating input 7-36 V (datasheet p.7); below 7 V the 5 V rail is not guaranteed")
 add("C3", "Device:C_Polarized", "10uF 25V", CP10, {"1": "V5", "2": "GND"}, S, "10 uF 25 V radial 5 mm", "buy")
 C("C4", "100nF", "V5", "GND", S, mpn="100 nF 50 V disc/ceramic")
 D("D1", "1N5819", "FEATHER_USB", "V5", S, note="5 V -> Feather USB pin: keeps a plugged-in laptop and this board from feeding each other")
@@ -86,9 +86,13 @@ add("J8", "ethanol_carrier:Feather_12", "Feather 12-pin socket", SOCK12,
      "10": "SENSE_D5", "11": "I2C_SCL", "12": "I2C_SDA"}, S, "Sullins PPPC121LFBN-RC", "buy",
     note="pad n = Adafruit JP3 pad n: 1 VBAT, 2 EN, 3 USB, 4 D13, 5 D12, 6 D11, 7 D10, 8 D9, 9 D6, 10 D5, 11 SCL, 12 SDA")
 # Continental flex-fuel sensor: VCC, GND, open-collector output; pull-up 1.2-3 kohm to 3.3-18 V (sensor sheet, assets/FFS01 (3).jpg)
+# R12 (audit B2): series resistor in the sensor 12 V lead. Fitted as a WIRE LINK by default = identical to the audited design.
+# Fit 100 ohm / 2 W only if the bench short test (design-notes 5.2) shows F1 opening before F2 on a shorted sensor lead.
+add("R12", "Device:R", "wire link (100R 2W if needed)", RES2W, {"1": "SENSOR_12V_F", "2": "SENSOR_12V"}, S, "wire link (tinned wire, 0.8 mm)", "",
+    note="B2: default = wire link. Bench short test decides about 100 ohm 2 W: hard short then 14.8 V/100 = 0.15 A [derived], but that is 2.2 W in the resistor [derived]: use a 3 W+ part")
 add("J2", "Connector_Generic:Conn_01x03", "Continental sensor (KK254)", KK3, {"1": "SENSOR_12V", "2": "GND", "3": "SENSE_NODE"}, S,
     "Molex 22-27-2031", "buy", note="pin 1 12 V supply, 2 GND, 3 signal (open collector). Check your sensor connector's own pinout.")
-add("F2", "Device:Polyfuse", "0.5 A hold PTC", PTC, {"1": "VIN_P", "2": "SENSOR_12V"}, S, "Bourns MF-RHT050", "buy",
+add("F2", "Device:Polyfuse", "0.5 A hold PTC", PTC, {"1": "VIN_P", "2": "SENSOR_12V_F"}, S, "Bourns MF-RHT050", "buy",
     note="sensor supply: a shorted sensor wire opens this, not the main fuse (a dead node would send E0 to the ECU)")
 R("R3", "2.2k", "V3V3", "SENSE_NODE", S, note="pull-up to 3.3 V (sensor sheet: 1.2-3 kohm, 3.3-18 V)")
 R("R4", "1k", "SENSE_NODE", "SENSE_A0", S, note="series resistor: limits clamp current when the line is shorted to 12 V")
@@ -114,21 +118,19 @@ C("C6", "100nF", "DAC_RB", "GND", S, mpn="100 nF 50 V disc/ceramic")
 D("D8", "1N5819 clamp to 5 V", "V5", "ECU_OUT", S, dnp=True, note="option R3a: Schottky clamp to the 5 V rail")
 D("ZD1", "5.1 V zener", "ECU_OUT", "GND", S, dnp=True, mpn="1N5231B", own="buy", sym="Device:D_Zener", note="option R3b: 5.1 V zener to GND")
 R("R10", "bias to GND", "ECU_OUT", "GND", S, dnp=True, own="", note="option R4: value after the ECU pin is measured (hardware-todo C1/D1)")
-R("R11", "bias to 5 V", "V5", "ECU_OUT", S, dnp=True, own="", note="option R4: value after the ECU pin is measured")
-add("J3", "Connector_Generic:Conn_01x03", "ECU out (KK254)", KK3, {"1": "ECU_OUT", "2": "GND", "3": "ECU_OUT1"}, S,
-    "Molex 22-27-2031", "buy", note="1 ethanol signal, 2 ground (tie to the ECU's sensor ground), 3 spare channel")
+R("R11", "bias to ECU 5 V ref", "ECU_5V_REF", "ECU_OUT", S, dnp=True, own="", note="option R4: NOT fitted. Top end is the ECU 5 V reference on J3 pin 4 (not the dead-when-off V5 rail). Value after bench D1/C1. D8 must stay DNP whenever R11 is fitted")
+add("J3", "Connector_Generic:Conn_01x04", "ECU out (KK254 4-pin)", KK4, {"1": "ECU_OUT", "2": "GND", "3": "ECU_OUT1", "4": "ECU_5V_REF"}, S,
+    "Molex 22-27-2041", "buy", note="1 ethanol signal, 2 ground (do NOT connect to the car until measured), 3 spare channel (leave unconnected), 4 ECU 5 V reference (footprint for R11 only: do NOT connect to the car until bench D1/C1)")
 for ref, net in (("TP4", "V3V3"), ("TP5", "SENSE_NODE"), ("TP6", "SENSE_A0"), ("TP7", "ECU_OUT"), ("TP8", "DAC_RB"), ("TP9", "DAC_VOUT0")):
     TPt(ref, net, S)
 
 # ======================================= sheet: can ===========================================================
 S = "can"
-add("D9", "ethanol_carrier:PESD1CAN", "PESD1CAN", SOT23, {"1": "CAN_H_BUS", "2": "CAN_L_BUS", "3": "GND"}, S, "Nexperia PESD1CAN", "have",
-    note="pin 1 / 2 = the two lines, pin 3 = common (NXP datasheet Rev. 04 table 2). Nexperia lists it 'not for design in': you own 10")
 add("J6", "Connector_Generic:Conn_01x03", "CAN to Feather (L GND H)", HDR3, {"1": "CAN_L_BUS", "2": "GND", "3": "CAN_H_BUS"}, S,
     "2.54 mm 1x3 header", "have", note="3 short wires to the Feather's CANBUS terminal block, same order L, GND, H")
 
 PWR_FLAGS = {}
-SHEETS = [("power", "12 V input, protection and 5 V"), ("io", "Feather, sensor, DAC and ECU output"), ("can", "CAN protection and Feather link")]
+SHEETS = [("power", "12 V input, protection and 5 V"), ("io", "Feather, sensor, DAC and ECU output"), ("can", "CAN link to the Feather")]
 
 if __name__ == "__main__":
     refs = [p["ref"] for p in parts]

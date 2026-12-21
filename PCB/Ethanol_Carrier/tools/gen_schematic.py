@@ -50,10 +50,6 @@ CUSTOM = {
         ref="U", desc="Murata OKI-78SR-5/1.5-W36-C, 5 V 1.5 A switching regulator, 3-pin SIP (7-36 V in, abs max 36 V)",
         ds="https://power.murata.com/data/power/oki-78sr.pdf",
         left=[("1", "VIN", "passive"), ("2", "GND", "passive")], right=[("3", "VOUT", "passive")], half_w=5.08),
-    "PESD1CAN": dict(
-        ref="D", desc="Nexperia/NXP PESD1CAN CAN bus ESD protection, SOT23: 1 and 2 = lines, 3 = common (datasheet Rev. 04)",
-        ds="https://www.nexperia.com/product/PESD1CAN",
-        left=[("1", "LINE1", "passive"), ("2", "LINE2", "passive")], right=[("3", "COMMON", "passive")], half_w=5.08),
     "Feather_16": dict(
         ref="J", desc="Adafruit RP2040 CAN Bus Feather, 16-pin header side (JP1): pad n as in Adafruit's board file",
         ds="https://github.com/adafruit/Adafruit-RP2040-CAN-Bus-Feather-PCB",
@@ -252,17 +248,18 @@ def place_symbol(sheet, p, sym, pins, X, Y, root_uuid, sheet_uuid, global_nets):
 NOTES = {
     "power": ["12 V INPUT, PROTECTION AND 5 V",
               "J1 has the Data Logger's pin order (12 V, GND, CAN H, CAN L). F1 1 A, then Q1 reverse-polarity P-FET (drain at the input, source at the load),",
-              "D2 15 V gate-source clamp, D3 1.5KE24A TVS (OKI-78SR abs max input is 36 V, Murata datasheet), C1 bulk.",
-              "U1 OKI-78SR-5: pin 1 in, 2 GND, 3 out; no reverse protection of its own (Q1 provides it). Starts at 6.5-7.5 V.",
+              "D2 15 V gate-source clamp, D3 1.5KE24A TVS (clamp 33.2 V at 45.2 A; OKI-78SR abs max input is 36 V, Murata datasheet), C1 bulk.",
+              "U1 OKI-78SR-5: pin 1 in, 2 GND, 3 out; no reverse protection of its own (Q1 provides it). Operating input 7-36 V (Murata datasheet p.7).",
               "D1 isolates 5 V from the Feather USB pin (USB-C VBUS joins that net inside the Feather)."],
     "io": ["FEATHER, SENSOR, DAC AND ECU OUTPUT",
            "Sensor (J2): 12 V through PTC F2, signal pulled up to 3.3 V by R3 (sensor sheet: 1.2-3 kohm, 3.3-18 V), R4 + D4/D5 protect GPIO26 (A0).",
            "DAC module (DFR0971) on J4/J5: power it from 3.3 V ONLY, its SDA/SCL pull-ups go to its own supply (DFRobot schematic).",
-           "ECU line: R6 series, R8/R9 readback divider to A1 (GPIO27), options D8/ZD1 clamp and R10/R11 bias (not populated until measured).",
+           "ECU line: R6 series, R8/R9 readback divider to A1 (GPIO27), options D8/ZD1 clamp and R10/R11 bias (not populated until measured). R11 ties to J3 pin 4 (ECU 5 V ref), never to V5; D8 DNP whenever R11 is fitted.",
+           "R12: sensor 12 V series resistor footprint, fitted as a WIRE LINK (100 ohm 2 W only if the bench short test needs it).",
            "R5/D6/D7: optional second sensor tap on D5 (not populated). Feather pads: see the pin notes in tools/design.py."],
-    "can": ["CAN PROTECTION AND FEATHER LINK",
+    "can": ["CAN LINK TO THE FEATHER",
             "The Feather's CAN H/L are only on its 3.5 mm CANBUS terminal block (L, GND, H), not on the header pins.",
-            "D9 PESD1CAN (pin 1 H, pin 2 L, pin 3 GND) protects the bus entry; J6 -> 3 short wires -> the Feather's terminal block.",
+            "No ESD part here: the Feather has its own PESD1CAN on CAN_H/CAN_L (Adafruit board file). J1 -> J6 -> 3 short wires -> the Feather's terminal block.",
             "The Feather has a 120 ohm terminator (cut the TERM jumper if this node is not at an end of the bus)."],
 }
 

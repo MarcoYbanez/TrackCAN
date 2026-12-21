@@ -1,4 +1,4 @@
-ERC report (2026-12-06T22:53:30, Encoding UTF8)
+ERC report (2026-12-20T18:05:34, Encoding UTF8)
 Report includes: Errors, Warnings, Exclusions
 
 ***** Sheet /
@@ -7,7 +7,7 @@ Report includes: Errors, Warnings, Exclusions
 
 ***** Sheet /Feather, sensor, DAC and ECU output/
 
-***** Sheet /CAN protection and Feather link/
+***** Sheet /CAN link to the Feather/
 
  ** ERC messages: 0  Errors 0  Warnings 0
 

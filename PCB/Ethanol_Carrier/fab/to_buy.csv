@@ -8,7 +8,7 @@ Qty,What,Value,Used for,Verified on DigiKey?
 1,Bourns MF-RHT050,0.5 A hold PTC,F2,No: search the MPN (DigiKey blocks automated lookups)
 1,Molex 22-27-2041,12V + CAN (KK254),J1,No: search the MPN (DigiKey blocks automated lookups)
 1,Molex 22-27-2031,Continental sensor (KK254),J2,No: search the MPN (DigiKey blocks automated lookups)
-1,Molex 22-27-2031,ECU out (KK254),J3,No: search the MPN (DigiKey blocks automated lookups)
+1,Molex 22-27-2041,ECU out (KK254 4-pin),J3,No: search the MPN (DigiKey blocks automated lookups)
 1,Molex 22-27-2031,DAC out (KK254),J5,No: search the MPN (DigiKey blocks automated lookups)
 1,Sullins PPPC161LFBN-RC,Feather 16-pin socket,J7,No: search the MPN (DigiKey blocks automated lookups)
 1,Sullins PPPC121LFBN-RC,Feather 12-pin socket,J8,No: search the MPN (DigiKey blocks automated lookups)
