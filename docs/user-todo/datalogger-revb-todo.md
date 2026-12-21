@@ -5,7 +5,7 @@ Design record: `PCB/Datalogger_RevB/docs/design-notes.md`. Nothing has been orde
 
 ## Before ordering
 - [ ] Print `Datalogger_RevB_1to1_print.pdf` at 100 % (no "fit to page") and lay your Teensy 4.1 on the socket rows: pins
-      must line up (row spacing 15.24 mm). The board is 100 x 125 mm now (v1 was 100 x 72): check your enclosure plan.
+      must line up (row spacing 15.24 mm). The board is 100 x 163 mm now (v1 was 100 x 72; TCAN-45 added a 38 mm GNSS/IMU band): check your enclosure plan. With the Teensy, also lay your two modules (male pins fitted) on the print: spacer and header clearances.
 - [ ] Upload `Datalogger_RevB_gerbers.zip` to JLCPCB: 2 layers, 1.6 mm, qty 5, any colour, HASL (lead-free) or ENIG,
       **PCB + assembly for ONE part (D8)**: assembly side top, upload the gerbers zip + `Datalogger_RevB_JLC_BOM.csv` + `Datalogger_RevB_JLC_CPL.csv`; extra cost about $13 (estimate, confirm in JLC's live quote). Check their Gerber viewer shows the outline, 4 corner holes and the silkscreen; then approve.
 - [ ] Buy `fab/to_buy.csv`. Optocouplers: 12 x LTV-814 (DigiKey) or EL814 (LCSC C71046); either fits.
@@ -14,7 +14,7 @@ Design record: `PCB/Datalogger_RevB/docs/design-notes.md`. Nothing has been orde
 - [ ] **D8 PESD1CAN (decided: JLC assembles it, LCSC C15771, extended part, stock 7634 on 2026-12-19):** before paying, (1) diode-test your own PESD1CAN parts (EVVO brand, not Nexperia):
       the common pin reads about 0.5-0.9 V to each of the other two pins in one polarity, open in the other, and pins 1-2 read open to each other; stop if another pin is the common one.
       (2) In JLC's 3D preview pin 3 (GND) must be on the single-pad side, CAN H/CAN L on the two-pad side; fix a 180 degree turn in JLC's CPL screen. See design notes 4a.
-- [ ] **GNSS/IMU headers (owner decision pending, none added):** add to Rev B now (pins 15, 20, 21, 22, 37, 40) or accept flying wires / a Rev C. See design notes 4a.
+- [x] **GNSS/IMU headers:** added (TCAN-45): GNSS = SparkFun GPS-17285 on J7/J8, IMU = SparkFun SEN-19764 on J9/J10. **Not yet re-audited; not ready to order**: design notes section 6.9 lists the checks.
 - [ ] **CAN termination:** default is JP1 shunt NOT fitted; fit it only if this node is at a bus end.
 - [ ] Buy list: 2 x MCP2562FD-E/P (DIP-8; the SOIC ones you own do not fit) and the 2 Sullins 1x24 female sockets (not on any invoice; skip only if you really hold them).
 
@@ -32,3 +32,15 @@ Design record: `PCB/Datalogger_RevB/docs/design-notes.md`. Nothing has been orde
 - [ ] Each Teensy input should read LOW only while its lamp is on. If the cluster is LED-based and a lamp glows faintly
       when it should be off, tell me (the 2.4-4 mA tap may be too much for that circuit).
 - [ ] Wire the trunk from the same ignition-switched feed as the cluster (see the back-feed note in the design notes).
+
+## GNSS and IMU modules (TCAN-45; design notes section 6)
+- [ ] Buy (rows in `PCB/Datalogger_RevB/fab/to_buy_gpsimu_rows.csv`): 1x7, 1x8, 1x6, 1x2 female headers (Sullins PPPC...LFBN-RC, S7040/S7041/S7039/S7035-ND), 2 x 22 ohm, 8 nylon spacers 952-1532-ND (M3, 11.0 mm), 8 x M3 x 20 screws and nuts. Male pins come from your S1011EC-40-ND strips.
+- [ ] **Male pins ONLY where listed (this is the key: a module turned 180 degrees would otherwise connect +5 V to a GNSS I/O pin or short the IMU supply):**
+      GNSS top row pads 1, 2, 5, 6 (GND, 5V, RXI, TXO) and bottom row pads 1, 2 (PPS, RESET); nothing else. IMU: JP1 pads 1-6 and JP3 pads 1-2.
+      Put the male pieces in the carrier sockets and solder the module onto them (the carrier is the jig).
+- [ ] **IMU module jumpers:** cut the I2C pull-up jumper, leave the ADDR (SA0) jumper open, optional: cut the LED jumper.
+- [ ] **IMU pad check (open conflict):** with a meter, find which JP1 pad (top view with the JP1 row at the bottom edge: pad 1 is the right-most pad, pad 6 = GND the left-most; copper order) is CS and which is POCI/SDO. The copper says pad 1 = POCI/SA0, pad 2 = CS; the silk text says the opposite. Report the result before powering.
+- [ ] Spacers: the 5.0 mm spacers clear the header bodies by only 0.04 mm. Test-fit on the 1:1 print. The IMU holes are 3.048 mm: try an M3 screw, else M2.5.
+- [ ] Assembly order: plug the modules in UNPOWERED, fit all 4 screws and nuts per module, then check TP4 (+5V), TP5 (+3V3) and TP6 (IMU 3V3, about 3.2 V) before and after plugging in. GNSS does not run on USB power alone.
+- [ ] Enclosure: USB-C cut-out at the GNSS top edge, SMA at the right edge (SMA reaches x = 98.4 mm), Qwiic cables left and right; the IMU arrows show X = front, Y = left, Z = up when the carrier's left (Teensy USB) edge points at the car's front. At bring-up: 1 g on +Z at rest.
+- [ ] Firmware follow-ups (not in this PR): SPI mode 3 for both ISM330DHCX and MCP3208 (main.c uses mode 0), write I2C_disable first, GNSS UART 460800 on pins 21/20, PPS pin 40 and INT1 pin 15 capture, reset pin 22 drive-low only.

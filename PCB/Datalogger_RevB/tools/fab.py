@@ -50,14 +50,24 @@ EXTRAS = [   # not board parts: what you need to connect and mount it (quantitie
     (30, "Molex KK crimp terminals 08-50-0114 (or the ones you already use)", "28 for the housings + spares", "all KK housings"),
     (13, "2.54 mm jumper shunts", "JP1 + JP2-JP13", "CAN termination and lamp HI/LO selection"),
     (2, "Sullins 1x24 female headers 2.54 mm (as v1)", "Teensy sockets", "confirm: not on invoices (Rev A buy list only); skip if you already hold them"),
-    (4, "M3 standoffs + screws", "4 corner holes", "mounting in the enclosure"),
+    (4, "M3 standoffs + screws", "4 corner holes (H1-H4); the top corners H5, H6 are spare", "mounting in the enclosure"),
+    (8, "Harwin R30-6701194 nylon round spacer M3, 11.0 mm long, 5.0 mm OD (DigiKey 952-1532-ND)", "module posts H7-H14", "4 under the GNSS, 4 under the IMU",
+     "Yes: DigiKey MCP 2026-12-20, $0.75 each, 5110 in stock. 5.0 mm OD leaves only 0.04 mm to the header bodies (design notes section 6)"),
+    (8, "M3 x 20 mm screws (nylon or steel)", "module posts", "one per spacer, from the module side; the IMU holes are 3.048 mm: test the fit, or use M2.5", "Not looked up: check your stock"),
+    (8, "M3 nuts", "module posts", "under the carrier", "Not looked up: check your stock"),
 ]
 
 
 SPARE = {"Microchip MCP2562FD-E/P": 1}        # extra pieces on top of one per reference
 
 
-VERIFIED = {"Microchip MCP2562FD-E/P": "Listing exists (digikey.com product 4842807, seen in a web search 2026-12-19); the -ND code was not read: search the MPN"}
+DK = "Yes: DigiKey MCP 2026-12-20"
+VERIFIED = {"Microchip MCP2562FD-E/P": "Listing exists (digikey.com product 4842807, seen in a web search 2026-12-19); the -ND code was not read: search the MPN",
+            "Sullins PPPC071LFBN-RC 1x7 female header (DigiKey S7040-ND)": DK + ", $0.55, 39732 in stock",
+            "Sullins PPPC081LFBN-RC 1x8 female header (DigiKey S7041-ND)": DK + ", $0.60, 16181 in stock",
+            "Sullins PPPC061LFBN-RC 1x6 female header (DigiKey S7039-ND)": DK + ", $0.48, 33189 in stock",
+            "Sullins PPPC021LFBN-RC 1x2 female header (DigiKey S7035-ND)": DK + ", $0.28, 61699 in stock",
+            "1/4 W metal film 22 ohm (DigiKey 13-MFR-25FRF52-22RCT-ND)": DK + ", $0.10, 2562 in stock"}
 
 
 def boms():
@@ -77,10 +87,33 @@ def boms():
         w.writerow(["Qty", "What", "Value", "Used for", "Verified on DigiKey?"])
         for (mpn, value), refs in sorted(groups.items(), key=lambda kv: refkey(sorted(kv[1], key=refkey)[0])):
             w.writerow([len(refs) + SPARE.get(mpn, 0), mpn, value, ", ".join(sorted(refs, key=refkey)), VERIFIED.get(mpn, "No: search the MPN (DigiKey blocks automated lookups)")])
-        for qty, what, value, used in EXTRAS:
-            w.writerow([qty, what, value, used, "No: check against your existing stock first"])
+        for qty, what, value, used, *ver in EXTRAS:
+            w.writerow([qty, what, value, used, ver[0] if ver else "No: check against your existing stock first"])
+    gpsimu_rows()
     jlc_files()
     return len(ps), len(groups)
+
+
+GPSIMU_ROWS = [   # TCAN-45: rows for the running list docs/user-todo/to-buy.csv (PR #40); DigiKey MCP 2026-12-20, US site
+    ("J7", "GNSS module top-row socket 1x7 (SparkFun GPS-17285 J1)", "Sullins PPPC071LFBN-RC 1x7 female header", "S7040-ND", 1, 0, 0.55, 39732, "8.51 mm insulation, 3.20 mm post"),
+    ("J8", "GNSS module bottom-row socket 1x8", "Sullins PPPC081LFBN-RC 1x8 female header", "S7041-ND", 1, 0, 0.60, 16181, "8.51 mm insulation"),
+    ("J9", "IMU module JP1 row socket 1x6 (SparkFun SEN-19764)", "Sullins PPPC061LFBN-RC 1x6 female header", "S7039-ND", 1, 0, 0.48, 33189, "8.51 mm insulation"),
+    ("J10", "IMU module JP3 pins 1-2 socket 1x2", "Sullins PPPC021LFBN-RC 1x2 female header", "S7035-ND", 1, 0, 0.28, 61699, "8.51 mm insulation"),
+    ("R39", "IMU 3.3 V supply filter (22 ohm + 10 uF)", "YAGEO MFR-25FRF52-22R 22 ohm 1% 1/4 W", "13-MFR-25FRF52-22RCT-ND", 2, 0, 0.10, 2562, "1 needed + 1 spare; $0.042 each at 10"),
+    ("H7-H14", "Module posts: 4 under the GNSS, 4 under the IMU", "Harwin R30-6701194 nylon round spacer M3 11.0 mm, 5.0 mm OD", "952-1532-ND", 8, 0, 0.75, 5110, "11.0 mm = female 8.51 + male insulator 2.50; 5.0 mm OD leaves 0.04 mm to the header bodies"),
+    ("H7-H14", "Screws for the module posts", "M3 x 20 mm screw", "not looked up", 8, "check stock", "", "", "IMU holes are 3.048 mm: test the fit or use M2.5"),
+    ("H7-H14", "Nuts for the module posts", "M3 nut", "not looked up", 8, "check stock", "", "", ""),
+    ("J7-J10 (modules)", "Male pins for the modules, cut from the strips you own", "Sullins PRPC040SAAN-RC 1x40 male header (owned)", "S1011EC-40-ND", 0, 10, 1.23, 57008,
+     "need 6 pins for the GNSS and 8 for the IMU, from 1 strip; DigiKey data: insulator 2.50 mm, mating pin 5.84 mm, post 3.05 mm"),
+]
+
+
+def gpsimu_rows():
+    with open(os.path.join(FAB, "to_buy_gpsimu_rows.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["Node", "Refdes", "Purpose", "Item", "DigiKey Part Number", "Qty to buy", "Qty owned", "Unit price USD", "Stock", "Notes"])
+        for ref, purpose, item, dk, buy, owned, price, stock, note in GPSIMU_ROWS:
+            w.writerow(["Datalogger Rev B", ref, purpose, item, dk, buy, owned, price, stock, note])
 
 
 def jlc_files():

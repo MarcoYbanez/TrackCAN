@@ -33,7 +33,7 @@ for n, i in need.items():
     flag = "" if w is None or cap >= i else "   <-- below need"
     out.append(f"{n:14} {w if w else '-':>8} mm   {cap:6.2f} A         {i:5.2f} A  {length[n]:6.1f} mm  {vias[n]:3d}{flag}" if w else f"{n:14} (no track: plane/pour or direct pad)")
 out.append("")
-out.append("Fuse F1 1 A slow-blow. Supply estimate 0.1-0.3 A at 12 V: Teensy 4.1 ~100 mA at 5 V (PJRC), SD writes, MCP3208/MCP2562 a few mA, 12 lamp LEDs <= 48 mA from +12V.")
+out.append("Fuse F1 1 A slow-blow. Supply estimate 0.1-0.3 A at 12 V: Teensy 4.1 ~100 mA at 5 V (PJRC), SD writes, MCP3208/MCP2562 a few mA, 12 lamp LEDs <= 48 mA from +12V. TCAN-45 adds on +5V (behind D1) the GNSS about 125 mA [derived, module current not published] and on +3V3 the IMU about 3 mA; not in the 12 V estimate above.")
 os.makedirs("reports", exist_ok=True)
 open("reports/audit.txt", "w").write("\n".join(out) + "\n")
 print("\n".join(out))

@@ -170,7 +170,7 @@ add("J9", "Connector_Generic:Conn_01x06", "SEN-19764 JP1", SOCK % 6,
          "labels pins 1 and 2 the other way round: meter them before the first power-up")
 add("J10", "Connector_Generic:Conn_01x02", "SEN-19764 JP3 pins 1-2", SOCK % 2,
     {"1": None, "2": "IMU_INT1"}, S, "Sullins PPPC021LFBN-RC 1x2 female header (DigiKey S7035-ND)", "buy",
-    note="SEN-19764 JP3 pin 1 INT2 (open), pin 2 INT1 (push-pull, no pull-up). Only 2 of the 6 JP3 positions have sockets: this is the 180 degree key")
+    note="SEN-19764 JP3 pin 1 INT2 (open), pin 2 INT1 (push-pull, no pull-up). Only JP3 pins 1-2 have sockets: fit male pins on JP3 pads 1-2 only (keying, see design notes)")
 add("R39", "Device:R", "22", RES, {"1": "+3V3", "2": "IMU_3V3"}, S, "1/4 W metal film 22 ohm (DigiKey 13-MFR-25FRF52-22RCT-ND)", "buy",
     note="IMU supply filter with C17: fc = 724 Hz; the IMU draws about 3 mA so the drop is about 66 mV")
 add("C17", "Device:C_Polarized", "10uF 50V", CP10, {"1": "IMU_3V3", "2": "GND"}, S, "10 uF 50 V radial 5 mm", "have",
@@ -182,8 +182,8 @@ add("C18", "Device:C_Polarized", "10uF 50V", CP10, {"1": "+5V", "2": "GND"}, S, 
 C("C19", "100nF", "+5V", "GND", S, note="GNSS 5 V bypass, next to J7 pin 2")
 for ref, a, b, nm in (("R41", "SCK", "IMU_SCK_M", "SCK"), ("R42", "MOSI", "IMU_MOSI_M", "MOSI"), ("R43", "MISO", "IMU_MISO_M", "MISO"),
                       ("R44", "IMU_CS", "IMU_CS_M", "CS")):
-    add(ref, "Device:R", "100", RES, {"1": a, "2": b}, S, "1/4 W metal film 100 ohm (DigiKey 13-MFR-25FRF52-100RCT-ND)", "buy",
-        note=f"series resistor in the IMU {nm} line: limits the fault current if the module is plugged in wrongly or shorted (3.3 V / 100 ohm = 33 mA at most)")
+    R(ref, "120", a, b, S, note=f"series resistor in the IMU {nm} line (owned 120 ohm): limits the fault current if the module is plugged in wrongly or shorted "
+      f"(3.3 V / 120 ohm = 28 mA at most) and the contention current while the ISM330DHCX still has I2C enabled (firmware has not yet written I2C_disable)")
 for ref, net, nm in (("TP4", "+5V", "GNSS 5 V"), ("TP5", "+3V3", "Teensy 3V3"), ("TP6", "IMU_3V3", "IMU 3V3 after the filter"),
                      ("TP7", "GPS_PPS", "GNSS PPS"), ("TP8", "IMU_INT1", "IMU INT1"), ("TP9", "IMU_CS", "IMU CS")):
     TPt(ref, net, S)

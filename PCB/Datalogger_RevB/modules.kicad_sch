@@ -2704,7 +2704,7 @@
 				)
 			)
 		)
-		(property "Value" "100"
+		(property "Value" "120"
 			(at 218.44 53.34 0)
 			(effects
 				(font
@@ -2793,7 +2793,7 @@
 				)
 			)
 		)
-		(property "Value" "100"
+		(property "Value" "120"
 			(at 231.14 53.34 0)
 			(effects
 				(font
@@ -2882,7 +2882,7 @@
 				)
 			)
 		)
-		(property "Value" "100"
+		(property "Value" "120"
 			(at 246.38 53.34 0)
 			(effects
 				(font
@@ -2971,7 +2971,7 @@
 				)
 			)
 		)
-		(property "Value" "100"
+		(property "Value" "120"
 			(at 261.62 55.88 0)
 			(effects
 				(font
@@ -3521,7 +3521,7 @@
 		)
 		(uuid "7a38443b-344c-558d-863c-3f3ef5d57485")
 	)
-	(text "IMU: 3.3 V ONLY (no regulator on the module, absolute maximum 4.8 V): Teensy 3V3 through 22 ohm + 10 uF. Shared SPI (26/27/39) through 100 ohm; CS pin 37, INT1 pin 15."
+	(text "IMU: 3.3 V ONLY (no regulator on the module, absolute maximum 4.8 V): Teensy 3V3 through 22 ohm + 10 uF. Shared SPI (26/27/39) through 120 ohm; CS pin 37, INT1 pin 15."
 		(exclude_from_sim no)
 		(at 15 22.9 0)
 		(effects
@@ -3532,7 +3532,7 @@
 		)
 		(uuid "fbaf43c3-fac4-5274-b812-0dfa28f53d7b")
 	)
-	(text "Keying: J10 has sockets at JP3 positions 1-2 only; fit male pins on the IMU JP3 pads 1-2 only. Module pin 1 = copper order; check JP1 pins 1/2 against the silkscreen with a meter first."
+	(text "Keying (rotated plug-in must meet only unconnected sockets): fit male pins only as listed in docs/design-notes.md section 6. Module pin 1 = copper order; check JP1 pins 1/2 against the silkscreen with a meter first."
 		(exclude_from_sim no)
 		(at 15 26.1 0)
 		(effects
@@ -3541,7 +3541,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "79e535d5-3260-53a8-9310-b41a9edbe845")
+		(uuid "f17364aa-6f20-5dfb-b649-90cae2799b14")
 	)
 	(embedded_fonts no)
 )

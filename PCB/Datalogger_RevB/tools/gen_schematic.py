@@ -258,8 +258,8 @@ NOTES = {
     "modules": ["GNSS AND IMU MODULE HEADERS (TCAN-45)",
                 "SparkFun GPS-17285 (NEO-M9N) plugs into J7 (1x7) and J8 (1x8); SparkFun SEN-19764 (ISM330DHCX) plugs into J9 (1x6) and J10 (1x2). Female headers on the carrier, male strips on the modules.",
                 "GNSS: 5V pin from +5V (module LDO). Its 3V3 pin stays OPEN. UART: Teensy pin 21 (RX) <- module TXO, pin 20 (TX) -> 1k -> module RXI. PPS to pin 40, !RESET to pin 22.",
-                "IMU: 3.3 V ONLY (no regulator on the module, absolute maximum 4.8 V): Teensy 3V3 through 22 ohm + 10 uF. Shared SPI (26/27/39) through 100 ohm; CS pin 37, INT1 pin 15.",
-                "Keying: J10 has sockets at JP3 positions 1-2 only; fit male pins on the IMU JP3 pads 1-2 only. Module pin 1 = copper order; check JP1 pins 1/2 against the silkscreen with a meter first."],
+                "IMU: 3.3 V ONLY (no regulator on the module, absolute maximum 4.8 V): Teensy 3V3 through 22 ohm + 10 uF. Shared SPI (26/27/39) through 120 ohm; CS pin 37, INT1 pin 15.",
+                "Keying (rotated plug-in must meet only unconnected sockets): fit male pins only as listed in docs/design-notes.md section 6. Module pin 1 = copper order; check JP1 pins 1/2 against the silkscreen with a meter first."],
 }
 
 

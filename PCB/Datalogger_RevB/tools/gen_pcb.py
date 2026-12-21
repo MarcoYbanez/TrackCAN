@@ -181,7 +181,7 @@ def module_silk(board):
     gx, gy = M.gps_xy(20.3, 20.0)
     label(board, "GNSS: SparkFun GPS-17285 (NEO-M9N)", gx, gy, 1.0)
     label(board, "USB-C up, SMA right. Its 3V3 pin: NOT used", gx, gy + 1.8, 1.0)
-    label(board, "Fit male pins on ALL 7 + 8 pads", gx, gy + 3.6, 1.0)
+    label(board, "MALE PINS: top 1,2,5,6 + bottom 1,2 ONLY", gx, gy + 3.6, 1.0)
     for pads, names, below in ((M.gps_row_a_pads(), ["GND", "5V", "3V3 NC", "NC", "RXI", "TXO", "NC"], True),
                                (M.gps_row_b_pads(), ["PPS", "RST", "NC", "NC", "GND", "3V3 NC", "NC", "NC"], False)):
         for (x, y), t in zip(pads, names):
@@ -281,7 +281,7 @@ def main():
         h.SetReference(f"H{HOLES.index((hx, hy)) + 1}")
         h.SetBoardOnly(True)                          # mechanical only, intentionally not in the schematic
         if HOLES.index((hx, hy)) >= 6:
-            # module posts: 5.0 mm OD round spacers sit 2.54 mm from the header bodies; check_modules.py checks that physically,
+            # module posts: 5.0 mm OD round spacers sit 2.54 mm from the header bodies (check_modules.py section 4 computes the gap);
             # the stock 3.45 mm courtyard would flag a false overlap
             for g in list(h.GraphicalItems()):
                 if g.GetLayer() in (pcbnew.F_CrtYd, pcbnew.B_CrtYd):
