@@ -165,6 +165,8 @@ Counters are free-running since the node started (`ResetCount` since power-up) a
 
 ## 8. Logger records and export mapping
 
+**Superseded by TCAN-51: `docs/log-format-gpsimu.md` (log format 2).** Locally acquired GNSS and IMU data are written as record lines (`t_ms,REC,type,len,hex`) in the same file as the CAN lines, with their own measurement time and the TCAN-47 sync fields; this node's own 0x5xx frames are not logged as CAN lines. The paragraphs below describe the raw-frame logging that TCAN-50 assumed, which still applies to frames of these IDs received from another producer.
+
 The SD logger stores **raw frames** `t_ms,dir,id,dlc,data` (`DataLogger_Node/src/logger/logger_core.h`) and the signals are decoded offline with the DBC [repo]. So the log needs no new format: each GPS/IMU frame is one line, exactly as every existing message. `t_ms` is the logger's receive/transmit time (uptime ms, no RTC); **measurement time is inside the payload** (`NavTimeUs`, `SampleTimeUs`, `UnixSec`) and must be used for analysis, not `t_ms`.
 
 Export mapping for the later analysis tool (GPSIMU-09, not built here):
@@ -176,4 +178,4 @@ Export mapping for the later analysis tool (GPSIMU-09, not built here):
 | Time model | 0x500 + 0x501 | `SyncSeq` + `ClockEpoch` |
 | Health and gaps | 0x5E0, 0x5E1, `ImuSeq` gaps, incomplete epochs | counters and sequence gaps |
 
-**Known limitation, a follow-up:** the daily log mode thins each ID independently to 1 Hz (the default of `seg_daily_interval_ms`, because these IDs are not in its table), so a daily file can hold frames of different epochs. The decoder reports such an epoch as incomplete and never merges it (`test_logger_gpsimu`). The fix is a logger change (keep or drop a whole epoch, decided by `NavSeq`), which this ticket does not make. High-res logging stores every frame and is not affected.
+**Known limitation, fixed by TCAN-51 (`seg_daily_keep_frame`, `docs/log-format-gpsimu.md` section 6; not yet called by `sd_logger.c`):** the daily log mode thins each ID independently to 1 Hz (the default of `seg_daily_interval_ms`, because these IDs are not in its table), so a daily file can hold frames of different epochs. The decoder reports such an epoch as incomplete and never merges it (`test_logger_gpsimu`). The fix is a logger change (keep or drop a whole epoch, decided by `NavSeq`), which this ticket does not make. High-res logging stores every frame and is not affected.
