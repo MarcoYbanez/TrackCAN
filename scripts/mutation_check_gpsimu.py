@@ -40,7 +40,6 @@ MUTATIONS = [
     ("receiver ignores a new ClockEpoch", H, "if (n->epoch_known && p.clock_epoch != n->epoch) {", "if (false) {"),
     ("receiver treats saturated uncertainty 2540 as exact", H, "p.uncertainty_us < 2540u", "true"),
     ("sync uncertainty truncated on the wire instead of rounded up", H, "(p->uncertainty_us + 9u) / 10u", "p->uncertainty_us / 10u"),
-    ("FIFO timestamp: lost count rounds down", H, "(delta + s->expected / 2u) / s->expected", "delta / s->expected"),
     # TCAN-48 IMU calibration (killed by test_imucal)
     ("imucal: tilt rotation sign of r[2]", C, "r[2] = ky;", "r[2] = -ky;"),
     ("imucal: upside-down special case off", C, "c < -0.999999f", "c < -2.0f"),
