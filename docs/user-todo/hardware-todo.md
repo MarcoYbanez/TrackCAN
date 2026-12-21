@@ -55,7 +55,7 @@ Load the DAC output with a 10 kΩ resistor to ground, so there is no ECU on the 
 
 - [ ] **B1. DAC readback divider (this replaces my earlier "one wire to an ADC pin" advice,
       which was wrong).** The DAC can output up to 5 V (10 V in its other range) but an RP2040
-      pin allows at most 3.6 V (IOVDD + 0.3 V, RP2040 datasheet p.616). *Proposed:* 22 kΩ from
+      pin allows at most 3.6 V (IOVDD + 0.5 V = 3.8 V absolute maximum, RP2040 datasheet Table 643 p.590-591; corrected 2026-12-20, +0.3 V is only the VIH maximum). *Proposed:* 22 kΩ from
       the DAC output to the ADC pin and 10 kΩ from the pin to ground (ratio 0.3125: 5 V reads
       1.56 V, 10 V reads 3.13 V). Use a free ADC pin (GPIO27, 28 or 29; GPIO26 is the PWM
       input). Confirm on the bench with the scope.
