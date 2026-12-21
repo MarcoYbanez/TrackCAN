@@ -260,7 +260,7 @@ NOTES = {
     "io": ["DISCOVERY ARDUINO HEADERS, CAN PASS-THROUGH, RPM AND SPEED INPUTS",
            "A1 = the Discovery's Arduino Uno V3 connectors (on its bottom side). Used: 3V3 (CN3 pin 4), GND, D5 = PA8 (TIM1_CH1), D6 = PE6 (TIM15_CH2).",
            "CAN H/L go to J5, wired to the Discovery's own CAN connector (it has its own transceivers). JP1 + R3 = optional 120 ohm terminator.",
-           "RPM/SPEED: 1.8k into an H11L1 Schmitt optocoupler LED (1N5819 across it for reverse input), output pulled up to 3.3 V: LOW = input high."],
+           "RPM/SPEED: 1.82k into an H11L1 Schmitt optocoupler LED (1N5819 across it for reverse input), output pulled up to 3.3 V: LOW = input high."],
 }
 
 
