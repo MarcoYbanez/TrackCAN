@@ -31,11 +31,13 @@ the design notes section 12.
 - [ ] Buy the through-hole parts in `fab/to_buy.csv` (parts you already own are not listed). New for TCAN-38 (check the owned list first):
       - LM2940T-12.0/NOPB (TI, TO-220) x2 (one spare; a TI end-of-life flag was reported and not confirmed; fallback LM2940CT-12/NOPB), reason: 12 V fan rail
       - Aavid/Boyd 576802B00000G clip-on TO-220 heat sink x1 (27.3 C/W), reason: U4 would be about 126 C at 70 C ambient without it
-      - **1/4 W 1 % metal film 1.8k resistors x5 (Stackpole/Yageo MFR-25FRF52-1K8), reason: R4 and R6 (RPM/speed opto LEDs): not on any of your invoices (audit B1)**
+      - **1/4 W 1 % metal film 1.82k resistors x5 (Yageo MFR-25FRF52-1K82, DigiKey 13-MFR-25FRF52-1K82CT-ND, 1805 in stock on 2026-12-20, 0.10 USD each at 1, 0.042 at 10 so ten costs less than five), reason: R4 and R6 (RPM/speed opto LEDs): not on any of your invoices (audit B1); TCAN-61: replaces the out-of-stock 1.8k (worst-case LED current at 5 V 1.90 mA vs the 1.6 mA turn-on limit, margin 19 %)**
+      - **Molex 22-23-2031 x1 (WM4201-ND, 79873 in stock, 0.23 USD), reason: J6 (RPM/speed); TCAN-61: replaces 22-27-2031 (0 stock); same footprint, 8.18 mm tall, mates housing 22-01-3037**
       - 2N3904BU (onsemi, TO-92) x1, reason: PWM stage (your 2N7000 is not used: its gate threshold can reach 3.0 V, the pin gives 3.3 V)
       - 1N5231B 5.1 V zener (onsemi, DO-35) x1, reason: tach pin clamp
       - Schurter 0031.8201 fuse holder x1 + 0034.3112 (0.315 A T, FST 5x20) x3, reason: F3, own fan fuse (+2 spares)
-      - Molex 22-23-2041 x1 (fan connector), 22-27-2021 x2 more (J8, J9); housings 22-01-3047 x1 more, 22-01-3027 x3 more; crimps
+      - Molex 22-23-2041 x1 (fan connector), 22-27-2021 x2 more (J8, J9); housings 22-01-3047 x1 more, 22-01-3027 x3 more; crimp terminals **16-02-0086 (WM2510CT-ND, 22-24 AWG, cut tape minimum 100 = 6.57 USD; replaces the obsolete 08-50-0114; you confirmed the crimper)**.
+        **Check the fan leads: they are 26 AWG, below the 22-24 AWG range of the 16-02-0086.** Crimp the fan's four leads with a terminal rated for 26 AWG or with 08-50-0114 you already own, or tell me and I pick one.
       - Vishay NTCLE100E3103JB0 x2 (inlet NTC + spare), same fan as in the spec: Same Sky CFM-6025BG68-135-253-22 (DigiKey 2223-CFM-6025BG68-135-253-22-ND)
       - 4 more M3 standoffs + screws for the adapter (height above)
       DigiKey codes for the new parts are not looked up (DigiKey blocks automated lookups): search the MPN.

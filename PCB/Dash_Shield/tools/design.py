@@ -97,11 +97,11 @@ add("JP1", "Connector_Generic:Conn_01x02", "CAN_TERM", HDR2, {"1": "CANH", "2": 
 R("R3", "120", "CAN_TERM", "CANL", S)
 add("D4", "trackcan:PESD1CAN", "PESD1CAN", SOT23, {"1": "CANH", "2": "CANL", "3": "GND"}, S, "Nexperia PESD1CAN,215 (SOT-23)", "jlc",
     note="the only SMD part: placed by JLCPCB assembly, LCSC C15771 (extended library, 2249 in stock, JLC API 2026-12-17); no hand soldering", lcsc="C15771")
-add("J6", "Connector_Generic:Conn_01x03", "RPM SPEED GND", KK3, {"1": "RPM_IN", "2": "SPEED_IN", "3": "GND"}, S, "Molex 22-27-2031", "buy",
-    note="tach and vehicle-speed signals from the car, referenced to car ground")
+add("J6", "Connector_Generic:Conn_01x03", "RPM SPEED GND", KK3, {"1": "RPM_IN", "2": "SPEED_IN", "3": "GND"}, S, "Molex 22-23-2031 (DigiKey WM4201-ND)", "buy",
+    note="tach and vehicle-speed signals from the car, referenced to car ground. TCAN-61: 22-23-2031 (friction lock, body 8.18 mm) replaces 22-27-2031 (0 DigiKey stock, body 11.70 mm); same 2.54 mm pitch, 1.02 mm hole, mates the same 22-01-3037 housing")
 for ref, rin, dz, rpu, cap, sig in (("U2", "R4", "D5", "R5", "C5", "RPM"), ("U3", "R6", "D6", "R7", "C6", "SPEED")):
-    R(rin, "1.8k", f"{sig}_IN", f"{sig}_A", S, own="buy", mpn="Stackpole/Yageo MFR-25FRF52-1K8 (1/4 W 1 % metal film 1.8k, same family as your owned 13-MFR-25FRF52-xxx codes)",
-      note="LED current 2.1 mA at 5 V, 6 mA at 12 V, 7.4 mA at 14.5 V (H11L1M: turn-on 1.6 mA max at VCC 5 V, continuous IF max 30 mA, VCC 3-15 V: onsemi datasheet). 1.8k is NOT on any of your DigiKey invoices (audit B1): buy it")
+    R(rin, "1.82k", f"{sig}_IN", f"{sig}_A", S, own="buy", mpn="Yageo MFR-25FRF52-1K82 (1/4 W 1 % metal film 1.82k, DigiKey 13-MFR-25FRF52-1K82CT-ND)",
+      note="LED current 2.09 mA at 5 V, 5.9 mA at 12 V, 7.3 mA at 14.5 V (VF 1.2 V; worst case 1.90 mA at 5 V, 7.5 mA at 14.5 V) vs H11L1M turn-on 1.6 mA max at VCC 5 V, continuous IF max 30 mA (onsemi datasheet; see verify_independent.py). 1.82k is NOT on any of your DigiKey invoices (audit B1): buy it. TCAN-61: 1.8k (out of stock) replaced by 1.82k")
     D(dz, "1N5819", f"{sig}_A", "GND", S, note="reverse protection across the LED (H11L1 LED reverse voltage max 6 V)")
     add(ref, "Isolator:H11L1", "H11L1", DIP6, {"1": f"{sig}_A", "2": "GND", "3": None, "4": f"{sig}_OUT", "5": "GND", "6": "+3V3"}, S,
         "onsemi H11L1M (you have 4)", "have", note="Schmitt-trigger output, open collector, LOW while the input LED is on")

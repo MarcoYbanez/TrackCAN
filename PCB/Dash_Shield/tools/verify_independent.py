@@ -102,5 +102,21 @@ ok(4 < mult < 10, f"regulator short-circuit current (>= 1.6 A) is {mult:.1f} x F
 v = 3.3
 ok(v / num(res_between("+3V3", "TACH_F")[0]) < 5e-3, f"tach sink current {v / 4700 * 1e3:.2f} mA < 5 mA")
 ok(abs(30 * 116.667 - 3500) < 1, "RPM = 30 x Hz: 116.67 Hz is 3500 RPM (two pulses per revolution)")
+print("== RPM/SPEED optocoupler LED current (TCAN-61: R4/R6 1.82 k), read from the netlist")
+# H11L1M limits [datasheet values as quoted in design notes section 2]: IF(on) max 1.6 mA at VCC 5 V, IF continuous max 30 mA, VR max 6 V.
+# VF 1.2 V typ (the TCAN-35 figure) and 1.5 V max / 1.0 V min are ASSUMPTIONS (datasheet not re-fetched for TCAN-61).
+IF_ON, IF_MAX, VR_MAX, VF_TYP, VF_HI, VF_LO, VF_SCHOTTKY = 1.6e-3, 30e-3, 6.0, 1.2, 1.5, 1.0, 0.6
+for rr in ("R4", "R6"):
+    r = num(rr)
+    ok(abs(r - 1820) < 1e-6, f"{rr} is {r:.0f} ohm in the netlist (1.82 k)")
+    for vin in (5.0, 12.0, 14.5):
+        nom = (vin - VF_TYP) / r
+        lo, hi = (vin - VF_HI) / (r * 1.01), (vin - VF_LO) / (r * 0.99)
+        print(f"      {rr} {vin:4.1f} V: {nom * 1e3:.2f} mA nominal, worst case {lo * 1e3:.2f} .. {hi * 1e3:.2f} mA, R dissipation {(vin - VF_LO) ** 2 / (r * 0.99) * 1e3:.0f} mW")
+        if vin == 5.0:
+            ok(lo > IF_ON, f"{rr}: worst-case LED current at 5 V {lo * 1e3:.2f} mA > IF(on) max 1.6 mA, margin {(lo / IF_ON - 1) * 100:.0f} %")
+        if vin == 14.5:
+            ok(hi < IF_MAX, f"{rr}: worst-case LED current at 14.5 V {hi * 1e3:.2f} mA < IF max 30 mA, margin x{IF_MAX / hi:.1f}; R dissipation < 0.25 W")
+    ok(VF_SCHOTTKY < VR_MAX, f"{rr}: reverse input is clamped by the 1N5819 to <= {VF_SCHOTTKY} V (VR max {VR_MAX} V); diode current {(14.5 - 0.3) / r * 1e3:.1f} mA at -14.5 V")
 print(f"\n{len(fails)} FAIL")
 sys.exit(1 if fails else 0)

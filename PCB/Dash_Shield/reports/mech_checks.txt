@@ -26,7 +26,7 @@ PASS  fan-rail bypass C9 is 6.1 mm from the nearest J7 pad (local bypassing, spe
 PASS  sampled 1033 fan-side and 1369 opto/CAN copper points
 PASS  fan-side copper (12 V rail, PWM, tach) is at least 6.9 mm from the RPM/SPEED opto and CAN copper (3 mm required)
 INFO  fan-side copper reaches up to y = 58.3 mm (the tail starts at y = 53.34 mm)
-INFO  heights above the shield board [library 3D models or datasheet body size, NOT measured]: TO-220 Q1/U4 about 15-19 mm, J4 USB-A socket + mated plug and cable: owner to measure, Rubycon 50YXJ100 8 x 11.5 mm = 11.5 mm (invoice description), fuse holders and KK housings about 12 mm
+INFO  heights above the shield board [library 3D models or datasheet body size, NOT measured]: TO-220 Q1/U4 about 15-19 mm, J4 USB-A socket + mated plug and cable: owner to measure, Rubycon 50YXJ100 8 x 11.5 mm = 11.5 mm (invoice description), fuse holders and KK housings about 12 mm (J6 22-23-2031 body 8.18 mm, pins about 10.7 mm; its 3D model is the taller 22-27 style, 11.9 mm)
 PASS  clip-on heat sink footprint 23.3..37.8 x 53.6..66.3 mm clear of every other part (touching: []); Q1, whose tab is live, is 50 mm away
 INFO  the sink is at U4's tab potential = GND (TI pin table: tab = GND); keep it off Q1 (drain tab = live battery) and off the adapter standoffs
 INFO  adapter J3 in the shield frame (-2.5, 44.0) mm, shield J3 (4.0, 26.5) mm: straight-line 19 mm (plus the standoff height): the existing 2-pin KK lead only needs to be about 60-80 mm

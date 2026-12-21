@@ -148,7 +148,7 @@ print(f"INFO  fan-side copper reaches up to y = {ymin_noisy:.1f} mm (the tail st
 
 # ---------------------------------------------------------------- 4c: stack-up under the adapter (heights are estimates, see design notes section 9)
 print("INFO  heights above the shield board [library 3D models or datasheet body size, NOT measured]: TO-220 Q1/U4 about 15-19 mm, "
-      "J4 USB-A socket + mated plug and cable: owner to measure, Rubycon 50YXJ100 8 x 11.5 mm = 11.5 mm (invoice description), fuse holders and KK housings about 12 mm")
+      "J4 USB-A socket + mated plug and cable: owner to measure, Rubycon 50YXJ100 8 x 11.5 mm = 11.5 mm (invoice description), fuse holders and KK housings about 12 mm (J6 22-23-2031 body 8.18 mm, pins about 10.7 mm; its 3D model is the taller 22-27 style, 11.9 mm)")
 
 # ---------------------------------------------------------------- 4d: room for the clip-on heat sink of U4 (Aavid 576802B00000G)
 u4 = [f for f in shield.GetFootprints() if f.GetReference() == "U4"][0]

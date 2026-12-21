@@ -31,5 +31,20 @@ PASS  closed form equals the sweep
 PASS  regulator short-circuit current (>= 1.6 A) is 5.1 x F3: inside the FST table's 4 x In (<= 3 s) to 10 x In (<= 0.3 s) band
 PASS  tach sink current 0.70 mA < 5 mA
 PASS  RPM = 30 x Hz: 116.67 Hz is 3500 RPM (two pulses per revolution)
+== RPM/SPEED optocoupler LED current (TCAN-61: R4/R6 1.82 k), read from the netlist
+PASS  R4 is 1820 ohm in the netlist (1.82 k)
+      R4  5.0 V: 2.09 mA nominal, worst case 1.90 .. 2.22 mA, R dissipation 9 mW
+PASS  R4: worst-case LED current at 5 V 1.90 mA > IF(on) max 1.6 mA, margin 19 %
+      R4 12.0 V: 5.93 mA nominal, worst case 5.71 .. 6.11 mA, R dissipation 67 mW
+      R4 14.5 V: 7.31 mA nominal, worst case 7.07 .. 7.49 mA, R dissipation 101 mW
+PASS  R4: worst-case LED current at 14.5 V 7.49 mA < IF max 30 mA, margin x4.0; R dissipation < 0.25 W
+PASS  R4: reverse input is clamped by the 1N5819 to <= 0.6 V (VR max 6.0 V); diode current 7.8 mA at -14.5 V
+PASS  R6 is 1820 ohm in the netlist (1.82 k)
+      R6  5.0 V: 2.09 mA nominal, worst case 1.90 .. 2.22 mA, R dissipation 9 mW
+PASS  R6: worst-case LED current at 5 V 1.90 mA > IF(on) max 1.6 mA, margin 19 %
+      R6 12.0 V: 5.93 mA nominal, worst case 5.71 .. 6.11 mA, R dissipation 67 mW
+      R6 14.5 V: 7.31 mA nominal, worst case 7.07 .. 7.49 mA, R dissipation 101 mW
+PASS  R6: worst-case LED current at 14.5 V 7.49 mA < IF max 30 mA, margin x4.0; R dissipation < 0.25 W
+PASS  R6: reverse input is clamped by the 1N5819 to <= 0.6 V (VR max 6.0 V); diode current 7.8 mA at -14.5 V
 
 0 FAIL

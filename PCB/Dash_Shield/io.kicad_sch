@@ -3261,7 +3261,7 @@
 				)
 			)
 		)
-		(property "Value" "1.8k"
+		(property "Value" "1.82k"
 			(at 332.74 55.88 0)
 			(effects
 				(font
@@ -3617,7 +3617,7 @@
 				)
 			)
 		)
-		(property "Value" "1.8k"
+		(property "Value" "1.82k"
 			(at 33.02 134.62 0)
 			(effects
 				(font
@@ -3989,7 +3989,7 @@
 		)
 		(uuid "96aa693c-1a92-55ba-8f23-1df6da6b6e5e")
 	)
-	(text "RPM/SPEED: 1.8k into an H11L1 Schmitt optocoupler LED (1N5819 across it for reverse input), output pulled up to 3.3 V: LOW = input high."
+	(text "RPM/SPEED: 1.82k into an H11L1 Schmitt optocoupler LED (1N5819 across it for reverse input), output pulled up to 3.3 V: LOW = input high."
 		(exclude_from_sim no)
 		(at 15 22.9 0)
 		(effects
@@ -3998,7 +3998,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "285c36af-d3c5-535e-a233-be155f3c2f7e")
+		(uuid "7a0b52d6-e4e9-5736-bd09-6f71ed407ee8")
 	)
 	(embedded_fonts no)
 )
