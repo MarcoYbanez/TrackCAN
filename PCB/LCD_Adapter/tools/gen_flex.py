@@ -5,7 +5,8 @@ Run with KiCad's bundled Python from PCB/LCD_Adapter:
 Output: flex/LCD_Flex.kicad_pcb (+ .kicad_pro).
 
 Construction (JLC flex capabilities, read 2026-12-02): 1-layer, 25 um PI, 1 oz Cu, ENIG, yellow coverlay;
-finished 0.11 mm. J1 end: 0.225 mm PI stiffener on the back -> 0.30 mm total (JLC's own example for ZIF).
+finished 0.07 mm (= 0.5 oz Cu, the only 0.07 stack in JLC's calculator). J1 end: 0.25 mm PI stiffener on the back.
+Gold-finger area (no coverlay) = 0.07 - 0.0275 + 0.25 = 0.2925 mm vs the connector's 0.30 +-0.03 (design-notes section 11).
 Finger geometry at the J1 end per JUSHUO AFC01 "recommended FPC/FFC dimension": contact 0.35 +-0.03 wide on
 0.50 pitch, width (N+1) x 0.5 = 20.5 mm, contact length >= 3.0 mm, 0.30 +-0.03 mm thick.
 Discovery end: 40 bare fingers 0.30 x 3.0 mm on 0.50 pitch, no stiffener, soldered face-down onto U33.
@@ -103,11 +104,16 @@ def main():
         t.SetLayer(pcbnew.F_Cu)
         t.SetNet(ni)
         b.Add(t)
-    # stiffener outline on User.1 (JLC flex orders take the stiffener from a drawing layer) and fab notes
-    for (x1, y1), (x2, y2) in zip([(0, L - STIFF), (WIDTH, L - STIFF), (WIDTH, L), (0, L)],
-                                  [(WIDTH, L - STIFF), (WIDTH, L), (0, L), (0, L - STIFF)]):
-        seg(b, pcbnew.User_1, x1, y1, x2, y2)
-    text(b, pcbnew.User_1, "PI STIFFENER 0.225 mm ON BACK (total 0.30 mm)", WIDTH / 2, L - STIFF - 1.5, 0.8)
+    # stiffener = ONE filled polygon alone on User.1, no text on the board (JLC capabilities page); material,
+    # thickness and side go in fab/LCD_Flex_ORDER_NOTES.md
+    poly = pcbnew.PCB_SHAPE(b)
+    poly.SetShape(pcbnew.SHAPE_T_POLY)
+    poly.SetLayer(pcbnew.User_1)
+    poly.SetFilled(True)
+    poly.SetWidth(0)
+    poly.SetPolyPoints([pcbnew.VECTOR2I(MM(x), MM(y)) for x, y in
+                        [(0, L - STIFF), (WIDTH, L - STIFF), (WIDTH, L), (0, L)]])
+    b.Add(poly)
     text(b, pcbnew.F_SilkS, "1", P, EDGE_GAP + FINGER + 1.2, 1.0)
     text(b, pcbnew.F_SilkS, "1", P, L - EDGE_GAP - FINGER - 1.2, 1.0)
     text(b, pcbnew.F_SilkS, "(1,2 NOT FITTED)", 7.0, EDGE_GAP + FINGER + 1.2, 0.8)

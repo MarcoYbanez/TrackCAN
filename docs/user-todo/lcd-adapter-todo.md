@@ -3,6 +3,14 @@
 Things only you can do: ordering, rework, measuring and looking at the hardware. Each step says why and what
 "good" looks like. Engineering record: `PCB/LCD_Adapter/docs/design-notes.md`. Nothing has been ordered.
 
+> **DECISION NEEDED BEFORE ORDERING THE FLEX (TCAN-59): the Discovery rework is hand-soldering 40 SMD pads at 0.5 mm
+> pitch onto U33.** That conflicts with your rule (no hot air, no microscope, hand-solder only through-hole parts).
+> The design notes recorded "option A, rework" as your decision; please confirm it knowingly or pick another route.
+> Options are listed in section 2. I have not chosen one.
+
+Tags: [verified] read in a source this session, [doc] stated in a document I did not re-read fully, [derived] my
+arithmetic, [unverified] not checked.
+
 ## 0. Before ordering (no hardware needed)
 
 - [ ] **Speed test on the current board (most important).** Flash the test build from the firmware ticket (see
@@ -13,7 +21,28 @@ Things only you can do: ordering, rework, measuring and looking at the hardware.
       drawing says the gold contacts are on the **back** of the panel side (same side as the metal back cover).
       Confirm that, or send a photo. If they are on the screen side, tell me: J2 would need a different footprint.
       (The connector is single-sided: a ribbon the wrong way up simply makes no contact, nothing gets damaged.)
-- [ ] Re-check JLCPCB stock of the TPS61194PWPR (C2678565): only 47 were in stock on 2026-12-02.
+- [ ] Re-check JLCPCB stock of the TPS61194PWPR (C2678565): **25** in stock on 2026-12-19 (47 on 2026-12-02), falling.
+      Enough for 2 boards. Fallback C485994 (PWPRQ1, same footprint per the notes [unverified]).
+- [ ] **Measure U33 on the Discovery before ordering the flex** (the pad size is not in UM2488, so the flex assumes it).
+      With calipers or a ruler under good light (a macro photo next to a ruler also works), or use the old 4.3" ribbon:
+      (a) pad **pitch**, first pad to last pad / 39: must be 0.50 mm (flex: 19.50 mm first to last);
+      (b) pad **width** (flex fingers are 0.30 mm; the old ribbon's finger width is a good guide);
+      (c) pad **length** along the ribbon direction (flex fingers are 3.0 mm);
+      (d) distance from the board edge or the nearest component to the pad ends (the flex's finger tips are 0.2 mm
+      from its end, so the flex must be able to lie flat on the pads);
+      (e) which pad is pin 1 (beep test in section 2) and that it is the left end when pad 3's side faces you as Fig. 9.
+      Send me the numbers or a photo. If the pitch is not 0.50 mm the flex must be redone.
+- [ ] **Panel LVDS termination (R15-R19 are not fitted).** Not stated in the panel datasheet [unverified]. If the panel has
+      no internal 100 ohm and nothing is fitted, the pairs are unterminated; if it has one and the resistors were
+      fitted, the load would be 50 ohm. DNP is the safer default, but 0603 parts cannot be added later without JLC.
+      Check, panel unpowered, multimeter on ohms across a pair of the panel's LVDS pins on the ribbon fingers (for
+      example pins of one clock or data pair per the CN1 table in the design notes): about 100 ohm = internal
+      termination present; open (megohms) = none. Or ask Youritech. Tell me the result before ordering.
+- [ ] **Unexplained wire on the panel.** The panel's rear drawing (datasheet p13) shows a separate 138 +-5 mm wire with a
+      small 2-pin connector leaving the panel; nothing in my notes explains it (thermistor? something else?). Look at the
+      panel: if it exists, photograph it and its connector. The adapter has no mating connector for it.
+- [ ] RL and TB (flip/mirror pins) have no stated default. The adapter pulls both to 3.3 V (10k) with a shunt to GND
+      (JP2/JP3); the panel's own pulls are unknown. Nothing to do now; you set them at first power-up (section 5).
 
 ## 1. Ordering (all files are in `PCB/LCD_Adapter/fab/`)
 
@@ -34,16 +63,33 @@ from LCSC with the rest, or use your own stock. You also need the mating KK hous
 (you already use KK crimps; check the housing number for 2 positions), three jumper shunts, and a 2 A inline fuse.
 
 **Flex cable, JLCPCB "Flex PCB" (separate order):**
-- [ ] Upload `LCD_Flex_gerbers.zip`. 1 layer, 25 um polyimide, 1 oz copper, ENIG, finished thickness 0.11 mm, 5 pcs.
-- [ ] **Stiffener:** 0.225 mm PI on the back of the **J1 end** (the 6 mm tab; its outline is on the User.1 layer of
-      the zip). I could not confirm how JLC reads that drawing: check their preview shows it, and write it in the
-      order notes. If it is missing or wrong, ask their support before paying.
+- [ ] Upload `LCD_Flex_gerbers.zip`. 1 layer, 25 um polyimide, **0.5 oz copper, finished thickness 0.07 mm**, ENIG,
+      5 pcs. (Changed in TCAN-59: the old 1 oz / 0.11 mm choice left the finger area at 0.285 mm; 0.07 mm + 0.25 mm
+      stiffener gives 0.2925 mm against the connector's 0.30 +-0.03. Arithmetic: design-notes section 11. The 0.07 mm
+      stack is the 0.5 oz one [doc: JLC calculator]. **You must confirm in JLC's form that 0.07 mm and a 0.25 mm PI
+      stiffener can be chosen together**; fallback 0.11 mm + 0.25 mm = 0.310 mm.)
+- [ ] **Stiffener:** PI, **0.25 mm**, on the back of the **J1 end** (the 6 mm tab). It is one filled polygon alone on
+      the User.1 layer of the zip. JLC does not read stiffener options from Gerbers for non-EasyEDA files [doc]: set
+      them by hand in the form and paste the remarks from `fab/LCD_Flex_ORDER_NOTES.md`.
+- [ ] Go through `fab/LCD_Flex_JLC_CHECKLIST.md` in JLC's preview before paying.
 - [ ] The flex is **80 mm** long (not 150): a simulation showed the video clock can double-edge on a 150 mm flex.
       Longer than 100 mm is not recommended; if your mounting needs it, ask me first.
 
 ## 2. The Discovery rework (one time)
 
-You need: the flex cable, flux, a fine iron tip or hot air, solder wick, magnifier. A phone repair shop can do this.
+You need: the flex cable, flux, a fine iron tip or hot air, solder wick, magnifier. **This is hand-soldering 40 SMD
+pads at 0.5 mm pitch, which breaks your no-hot-air / no-microscope / through-hole-only rule. Decide the route first.**
+None of these options is chosen; the pros and cons are my assessment, not tested, [unverified] unless marked:
+
+| Option | Pros | Cons |
+|---|---|---|
+| A. Phone/electronics repair shop does the U33 rework | Has the tools (hot bar, hot air, microscope) [derived]; you keep your rule | Cost and trust: your Discovery is the thing at risk; ask first whether they have done 0.5 mm FPC pads; Discovery warranty irrelevant but a lifted pad is hard to repair |
+| B. A board-to-flex pad adapter: a small PCB (JLC order, same as the adapter) with 40 pads soldered to U33 by a shop, plus a normal connector | Moves the risk to a spare part | Still needs the same 0.5 mm soldering on U33 once; extra part and height; does not remove the problem, only changes who solders |
+| C. JLC or another party does it | None for the Discovery: JLC assembles only boards in its own order; it cannot rework your Discovery [derived] | Would mean sending them the Discovery, not offered as far as I know |
+| D. ZIF/FFC connector soldered onto U33 and the flex plugged in | The adapter's J1 end already uses a connector | U33 has no connector, only bare pads (owner photos); soldering a 40-pin 0.5 mm connector there is the same hand-soldering job, so it does not remove the problem; nothing on U33 can be re-used |
+| E. Accept the risk and hand-solder it yourself with fine tip, flux and wick (drag soldering is the usual method [unverified]) | No outside party; the flex fingers are long (3.0 mm) and bare so there is room to see and wick | Breaks your rule; bridges between 0.5 mm pads are likely for a first attempt [unverified]; a lifted U33 pad could ruin the Discovery's display connection |
+
+I am not recommending one. If you pick A, ask the shop to do the pad measurement and continuity test below too.
 
 - [ ] Before touching it: with the Discovery unpowered, beep U33 **pad 3** to ground (USB shield): it must beep
       (GND). Pad 38 must not. This confirms which end is pin 1 before anything is removed.
