@@ -1,4 +1,4 @@
-VERSION "1"
+VERSION "2"
 
 NS_ :
 	BA_DEF_
@@ -61,6 +61,115 @@ BO_ 514 DataLogger_Status: 1 DataLogger
 BO_ 1024 Logger_Control: 1 Controller
  SG_ LogButton : 0|1@1+ (1,0) [0|1] "" DataLogger
 
+BO_ 1280 DataLogger_TimeSync: 8 DataLogger
+ SG_ SyncSeq : 0|8@1+ (1,0) [0|255] "" Dash
+ SG_ ClockEpoch : 8|8@1+ (1,0) [0|255] "" Dash
+ SG_ SyncState : 16|3@1+ (1,0) [0|3] "" Dash
+ SG_ PpsValid : 19|1@1+ (1,0) [0|1] "" Dash
+ SG_ TimeValid : 20|1@1+ (1,0) [0|1] "" Dash
+ SG_ TimeUncertainty : 24|8@1+ (10,0) [0|2540] "us" Dash
+ SG_ UnixSec : 32|32@1+ (1,0) [0|4294967294] "s" Dash
+
+BO_ 1281 DataLogger_TimeSyncFollowUp: 8 DataLogger
+ SG_ SyncSeq : 0|8@1+ (1,0) [0|255] "" Dash
+ SG_ ClockEpoch : 8|8@1+ (1,0) [0|255] "" Dash
+ SG_ SyncTxUs : 16|32@1+ (1,0) [0|4294967295] "us" Dash
+ SG_ PpsLagUs : 48|16@1+ (1,0) [0|65534] "us" Dash
+
+BO_ 1296 DataLogger_GnssFix: 8 DataLogger
+ SG_ Lat : 0|32@1- (0.0000001,0) [-90|90] "deg" Dash
+ SG_ Alt : 32|16@1- (0.25,0) [-8191.75|8191.75] "m" Dash
+ SG_ NavSeq : 48|8@1+ (1,0) [0|255] "" Dash
+ SG_ FixType : 56|3@1+ (1,0) [0|5] "" Dash
+ SG_ PosValid : 59|1@1+ (1,0) [0|1] "" Dash
+ SG_ AltValid : 60|1@1+ (1,0) [0|1] "" Dash
+ SG_ TimeAnchored : 61|1@1+ (1,0) [0|1] "" Dash
+ SG_ NavTimeValid : 62|1@1+ (1,0) [0|1] "" Dash
+
+BO_ 1297 DataLogger_GnssLon: 8 DataLogger
+ SG_ Lon : 0|32@1- (0.0000001,0) [-180|180] "deg" Dash
+ SG_ HAcc : 32|16@1+ (0.01,0) [0|655.34] "m" Dash
+ SG_ NavSeq : 48|8@1+ (1,0) [0|255] "" Dash
+ SG_ NumSv : 56|8@1+ (1,0) [0|254] "" Dash
+
+BO_ 1298 DataLogger_GnssMotion: 8 DataLogger
+ SG_ GnssSpeed : 0|16@1+ (0.01,0) [0|655.34] "km/h" Dash
+ SG_ Course : 16|16@1+ (0.01,0) [0|359.99] "deg" Dash
+ SG_ SpeedAcc : 32|16@1+ (0.01,0) [0|655.34] "km/h" Dash
+ SG_ CourseAcc : 48|8@1+ (1,0) [0|254] "deg" Dash
+ SG_ NavSeq : 56|8@1+ (1,0) [0|255] "" Dash
+
+BO_ 1299 DataLogger_GnssTime: 8 DataLogger
+ SG_ UnixSec : 0|32@1+ (1,0) [0|4294967294] "s" Dash
+ SG_ UtcMs : 32|16@1+ (1,0) [0|999] "ms" Dash
+ SG_ NavSeq : 48|8@1+ (1,0) [0|255] "" Dash
+ SG_ DateValid : 56|1@1+ (1,0) [0|1] "" Dash
+ SG_ UtcTimeValid : 57|1@1+ (1,0) [0|1] "" Dash
+ SG_ FullyResolved : 58|1@1+ (1,0) [0|1] "" Dash
+
+BO_ 1300 DataLogger_GnssTiming: 8 DataLogger
+ SG_ NavTimeUs : 0|32@1+ (1,0) [0|4294967295] "us" Dash
+ SG_ VAcc : 32|16@1+ (0.01,0) [0|655.34] "m" Dash
+ SG_ NavSeq : 48|8@1+ (1,0) [0|255] "" Dash
+ SG_ ClockEpoch : 56|8@1+ (1,0) [0|255] "" Dash
+
+BO_ 1312 DataLogger_ImuAccel: 8 DataLogger
+ SG_ AccelX : 0|16@1- (0.001,0) [-32.767|32.767] "g" Dash
+ SG_ AccelY : 16|16@1- (0.001,0) [-32.767|32.767] "g" Dash
+ SG_ AccelZ : 32|16@1- (0.001,0) [-32.767|32.767] "g" Dash
+ SG_ ImuSeq : 48|8@1+ (1,0) [0|255] "" Dash
+ SG_ SampleValid : 56|1@1+ (1,0) [0|1] "" Dash
+ SG_ Saturated : 57|1@1+ (1,0) [0|1] "" Dash
+ SG_ CalApplied : 58|1@1+ (1,0) [0|1] "" Dash
+ SG_ Repeated : 59|1@1+ (1,0) [0|1] "" Dash
+
+BO_ 1313 DataLogger_ImuGyro: 8 DataLogger
+ SG_ GyroX : 0|16@1- (0.1,0) [-3276.7|3276.7] "deg/s" Dash
+ SG_ GyroY : 16|16@1- (0.1,0) [-3276.7|3276.7] "deg/s" Dash
+ SG_ GyroZ : 32|16@1- (0.1,0) [-3276.7|3276.7] "deg/s" Dash
+ SG_ ImuSeq : 48|8@1+ (1,0) [0|255] "" Dash
+ SG_ SampleValid : 56|1@1+ (1,0) [0|1] "" Dash
+ SG_ Saturated : 57|1@1+ (1,0) [0|1] "" Dash
+ SG_ CalApplied : 58|1@1+ (1,0) [0|1] "" Dash
+ SG_ Repeated : 59|1@1+ (1,0) [0|1] "" Dash
+
+BO_ 1314 DataLogger_ImuAttitude: 8 DataLogger
+ SG_ Roll : 0|16@1- (0.01,0) [-180|180] "deg" Dash
+ SG_ Pitch : 16|16@1- (0.01,0) [-90|90] "deg" Dash
+ SG_ ImuSeq : 32|8@1+ (1,0) [0|255] "" Dash
+ SG_ RollPitchValid : 40|1@1+ (1,0) [0|1] "" Dash
+ SG_ Converging : 41|1@1+ (1,0) [0|1] "" Dash
+ SG_ AttUncertainty : 48|16@1+ (0.01,0) [0|655.34] "deg" Dash
+
+BO_ 1315 DataLogger_ImuTime: 8 DataLogger
+ SG_ ImuSeq : 0|8@1+ (1,0) [0|255] "" Dash
+ SG_ ClockEpoch : 8|8@1+ (1,0) [0|255] "" Dash
+ SG_ SampleTimeUs : 16|32@1+ (1,0) [0|4294967295] "us" Dash
+ SG_ SamplePeriodUs : 48|16@1+ (1,0) [0|65534] "us" Dash
+
+BO_ 1504 DataLogger_GpsImuStatus: 8 DataLogger
+ SG_ SchemaMajor : 0|4@1+ (1,0) [0|15] "" Dash
+ SG_ SchemaMinor : 4|4@1+ (1,0) [0|15] "" Dash
+ SG_ GnssState : 8|4@1+ (1,0) [0|6] "" Dash
+ SG_ ImuState : 12|4@1+ (1,0) [0|5] "" Dash
+ SG_ ResetRecent : 16|1@1+ (1,0) [0|1] "" Dash
+ SG_ CalValid : 17|1@1+ (1,0) [0|1] "" Dash
+ SG_ GnssStale : 18|1@1+ (1,0) [0|1] "" Dash
+ SG_ ImuStale : 19|1@1+ (1,0) [0|1] "" Dash
+ SG_ CalVersion : 24|8@1+ (1,0) [0|255] "" Dash
+ SG_ MountId : 32|8@1+ (1,0) [0|255] "" Dash
+ SG_ HoldoverAgeS : 40|8@1+ (1,0) [0|254] "s" Dash
+ SG_ PpsJitterUs : 48|8@1+ (1,0) [0|254] "us" Dash
+
+BO_ 1505 DataLogger_GpsImuCounters: 8 DataLogger
+ SG_ ImuDropped : 0|16@1+ (1,0) [0|65535] "" Dash
+ SG_ FifoOverflow : 16|8@1+ (1,0) [0|255] "" Dash
+ SG_ QueueOverflow : 24|8@1+ (1,0) [0|255] "" Dash
+ SG_ GnssCommErr : 32|8@1+ (1,0) [0|255] "" Dash
+ SG_ ImuCommErr : 40|8@1+ (1,0) [0|255] "" Dash
+ SG_ CanTxDropped : 48|8@1+ (1,0) [0|255] "" Dash
+ SG_ ResetCount : 56|8@1+ (1,0) [0|255] "" Dash
+
 BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
 BA_DEF_DEF_ "GenMsgCycleTime" 0;
 BA_ "GenMsgCycleTime" BO_ 256 20;
@@ -73,6 +182,19 @@ BA_ "GenMsgCycleTime" BO_ 1793 1000;
 BA_ "GenMsgCycleTime" BO_ 1794 1000;
 BA_ "GenMsgCycleTime" BO_ 1795 1000;
 BA_ "GenMsgCycleTime" BO_ 1024 100;
+BA_ "GenMsgCycleTime" BO_ 1280 1000;
+BA_ "GenMsgCycleTime" BO_ 1281 1000;
+BA_ "GenMsgCycleTime" BO_ 1296 100;
+BA_ "GenMsgCycleTime" BO_ 1297 100;
+BA_ "GenMsgCycleTime" BO_ 1298 100;
+BA_ "GenMsgCycleTime" BO_ 1299 100;
+BA_ "GenMsgCycleTime" BO_ 1300 100;
+BA_ "GenMsgCycleTime" BO_ 1312 10;
+BA_ "GenMsgCycleTime" BO_ 1313 10;
+BA_ "GenMsgCycleTime" BO_ 1314 50;
+BA_ "GenMsgCycleTime" BO_ 1315 100;
+BA_ "GenMsgCycleTime" BO_ 1504 1000;
+BA_ "GenMsgCycleTime" BO_ 1505 1000;
 
 CM_ BO_ 515 "Oil pressure alone, at 50 Hz (the logging-rate spec, docs/logging-rates.md), so the slow temperatures and fuel level do not ride at the fast rate and the oil-pressure alarm does not depend on them. Split from DataLogger_Analog (TCAN-28): older logs have the old 8-byte 0x200 layout with oil pressure first.";
 CM_ BO_ 512 "Oil temperature, coolant temperature and fuel level, at 10 Hz. Oil pressure moved to DataLogger_OilPressure (0x203) in TCAN-28; this message was 8 bytes with oil pressure first.";
@@ -93,3 +215,84 @@ VAL_ 514 LogMode 0 "Daily" 1 "HighRes";
 VAL_ 514 CardState 0 "Starting" 1 "NoCard" 2 "Error" 3 "Logging";
 VAL_ 768 State 0 "Boot" 1 "Qualifying" 2 "Ok" 3 "Holding" 4 "Critical";
 VAL_ 1795 Status 0 "None" 1 "SensorLost" 2 "NeverQualified" 3 "DacMismatch" 4 "DacOvervoltage" 5 "WatchdogReset" 6 "DacI2cFailure";
+
+CM_ BO_ 1280 "GPS/IMU schema v1.0 (TCAN-50), classic CAN 8 bytes, little-endian. Time sync step 1: the UTC second (UnixSec) that the PPS edge identified by the following follow-up frame stamps. PROVISIONAL: the protocol and algorithm belong to TCAN-47, only this layout is fixed here. Sent about 1 Hz, right after each PPS capture, or at 1 Hz from the local clock in holdover. Invalid codes: UnixSec 0xFFFFFFFF and TimeUncertainty 255.";
+CM_ BO_ 1281 "Time sync step 2 (PROVISIONAL, TCAN-47). SyncTxUs is the producer's own 32-bit microsecond counter at the start of frame of the TimeSync frame with the same SyncSeq and ClockEpoch (the controller's transmit timestamp, not the time the frame was queued). The PPS edge was captured PpsLagUs earlier: PpsCaptureUs = SyncTxUs - PpsLagUs (mod 2^32). PpsLagUs 65535 = no PPS capture for this pair (PpsValid is 0 in the TimeSync frame). Receivers pair the two frames only when SyncSeq and ClockEpoch both match.";
+CM_ BO_ 1296 "GNSS navigation epoch, frame 1 of 5 (0x510 Fix, 0x511 Lon, 0x512 Motion, 0x513 Time, 0x514 Timing). All five carry the same NavSeq for one navigation epoch; 0x514 is sent last and is the commit marker. A receiver must not combine frames with different NavSeq. Nominal 10 Hz, up to 20 Hz.";
+CM_ SG_ 1296 Lat "Latitude, WGS84, 1e-7 deg per bit. Raw -2147483648 (0x80000000) = invalid. PosValid is also 0 then.";
+CM_ SG_ 1296 Alt "Altitude above mean sea level, 0.25 m per bit. Raw -32768 = invalid (also when the true altitude is outside +-8191.75 m). AltValid is also 0 then.";
+CM_ SG_ 1296 NavSeq "Navigation epoch counter, +1 per navigation solution, wraps 255 to 0. Same value in all five GNSS frames of one epoch.";
+CM_ SG_ 1296 FixType "0 NoFix, 1 DeadReckoning, 2 Fix2D, 3 Fix3D, 4 GnssPlusDeadReckoning, 5 TimeOnly (the u-blox fixType numbering, [doc]). 6 and 7 reserved. A position is only usable when PosValid is 1.";
+CM_ SG_ 1296 PosValid "1 = Lat and Lon (0x511) are a real fix. 0 = they are invalid, whatever the numbers say.";
+CM_ SG_ 1296 AltValid "1 = Alt is a real value.";
+CM_ SG_ 1296 TimeAnchored "1 = NavTimeUs (0x514) was derived from a captured PPS edge. 0 = estimated from the serial message arrival, so the timing is poorer.";
+CM_ SG_ 1296 NavTimeValid "1 = NavTimeUs (0x514) can be used as the measurement time of this epoch.";
+CM_ BO_ 1297 "GNSS navigation epoch, frame 2 of 5: longitude, horizontal accuracy, satellites. See DataLogger_GnssFix.";
+CM_ SG_ 1297 Lon "Longitude, WGS84, 1e-7 deg per bit. Raw -2147483648 = invalid.";
+CM_ SG_ 1297 HAcc "Horizontal accuracy estimate, 0.01 m per bit, saturates at 654.34 m. Raw 65535 = unknown.";
+CM_ SG_ 1297 NumSv "Satellites used in the solution. 255 = unknown.";
+CM_ BO_ 1298 "GNSS speed and course. GnssSpeed is a SEPARATE, SUPPLEMENTAL source. It is not VSS and must not replace Dash_Engine.Speed (0x100) or be shown as the car's speed without owner agreement. Course over ground is not vehicle heading.";
+CM_ SG_ 1298 GnssSpeed "GNSS ground speed, 0.01 km/h per bit (same unit and scale as Dash_Engine.Speed, a different source). Raw 65535 = invalid.";
+CM_ SG_ 1298 Course "Course over ground, 0.01 deg per bit, 0 = north, clockwise. Raw 65535 = invalid, which the producer must send whenever speed is too low or the fix is too poor for the course to mean anything. A real course of 0.00 deg is north, not an invalid value.";
+CM_ SG_ 1298 SpeedAcc "Speed accuracy estimate, 0.01 km/h per bit, saturates at 654.34. Raw 65535 = unknown.";
+CM_ SG_ 1298 CourseAcc "Course accuracy estimate, 1 deg per bit, saturates at 254. Raw 255 = unknown.";
+CM_ BO_ 1299 "GNSS UTC time of the navigation epoch: Unix time (UTC seconds since 1970-01-01, leap seconds not counted) plus milliseconds. Raw UnixSec 0xFFFFFFFF = invalid. Valid until 2106.";
+CM_ SG_ 1299 UtcMs "Milliseconds within the second, 0 to 999. Raw 65535 = invalid.";
+CM_ SG_ 1299 DateValid "GNSS reports the date as valid ([doc] u-blox validDate).";
+CM_ SG_ 1299 UtcTimeValid "GNSS reports the time of day as valid ([doc] u-blox validTime).";
+CM_ SG_ 1299 FullyResolved "GNSS reports UTC time fully resolved ([doc] u-blox fullyResolved). UnixSec is only trustworthy when all three flags are 1.";
+CM_ BO_ 1300 "GNSS epoch commit and timing, sent last in an epoch. NavTimeUs is the producer's 32-bit microsecond counter at the measurement instant of this epoch (NOT the time the message was sent or received). It wraps every 4294.967296 s (71.58 min); unwrap it with a signed 32-bit difference. NavTimeValid in 0x510 says whether it can be used. Provisional until TCAN-47 / GPSIMU-05 fix how it is derived.";
+CM_ SG_ 1300 VAcc "Vertical accuracy estimate, 0.01 m per bit, saturates at 654.34 m. Raw 65535 = unknown.";
+CM_ SG_ 1300 ClockEpoch "Time base epoch tag. Changes on every boot and every discontinuity of the producer's microsecond clock. Compare for equality only.";
+CM_ SG_ 1280 SyncSeq "Sync pair counter, +1 per pair, wraps 255 to 0. Equal in the TimeSync and TimeSyncFollowUp frame of one pair.";
+CM_ SG_ 1280 ClockEpoch "Time base epoch tag, the same meaning in every message that carries it. Changes on every boot and on every step of the producer's clock. A receiver drops its offset model when it changes.";
+CM_ SG_ 1280 SyncState "0 NoTime (no GNSS time since boot, UnixSec invalid), 1 Locked (PPS and GNSS time valid), 2 Holdover (PPS lost, time estimated from the free-running local clock), 3 HoldoverExpired (holdover too long, UnixSec invalid). Limits are TCAN-47's.";
+CM_ SG_ 1280 PpsValid "1 = UnixSec is tied to a PPS edge captured by the producer (PpsLagUs in the follow-up is meaningful).";
+CM_ SG_ 1280 TimeValid "1 = UnixSec is a usable UTC second (measured when Locked, estimated when Holdover).";
+CM_ SG_ 1280 TimeUncertainty "Producer's estimate of its UTC time error, 10 us per bit. 254 = 2540 us or more. 255 = unknown. An estimate, not a measurement, until the bench test in TCAN-47.";
+CM_ SG_ 1280 UnixSec "UTC second of the PPS edge, Unix time. Raw 0xFFFFFFFF = invalid.";
+CM_ BO_ 1312 "Processed, calibrated acceleration in the vehicle frame (axes provisional until GPSIMU-06: X forward, Y left, Z up, right-handed; gravity is NOT removed, so a level stationary car reads Z about +1 g). Nominal 100 Hz, up to 200 Hz. One IMU sample = ImuAccel + ImuGyro with the same ImuSeq. Raw -32768 in an axis = invalid. Sensor full scale and the sensor data sheet are [unverified] (not archived yet).";
+CM_ BO_ 1313 "Processed, calibrated angular rate in the vehicle frame (same axes as ImuAccel; positive about Z = turning left, so GyroZ is the yaw RATE). There is no absolute yaw or heading anywhere in this schema: a six-axis IMU cannot provide it. Raw -32768 in an axis = invalid. ImuGyro is sent after ImuAccel and completes the sample.";
+CM_ SG_ 1312 ImuSeq "IMU sample counter, +1 per processed sample, wraps 255 to 0. Equal in ImuAccel, ImuGyro, ImuAttitude and ImuTime that belong to the same sample. A gap in ImuSeq is a dropped sample.";
+CM_ SG_ 1312 SampleValid "1 = the three axes are a real measurement. 0 = invalid, do not use.";
+CM_ SG_ 1312 Saturated "1 = at least one axis reached the sensor full scale in this sample (the value is clipped).";
+CM_ SG_ 1312 CalApplied "1 = the calibration (CalVersion in GpsImuStatus) was applied. 0 = uncalibrated, only the sensor's own scaling.";
+CM_ SG_ 1312 Repeated "1 = no new sample arrived in time and this is the previous value sent again. Treat it as stale.";
+CM_ SG_ 1313 ImuSeq "Same counter as in ImuAccel.";
+CM_ SG_ 1313 SampleValid "1 = the three axes are a real measurement.";
+CM_ SG_ 1313 Saturated "1 = at least one axis reached the sensor full scale (clipped).";
+CM_ SG_ 1313 CalApplied "1 = calibration applied.";
+CM_ SG_ 1313 Repeated "1 = previous value sent again, stale.";
+CM_ BO_ 1314 "Optional roll and pitch estimate, ROLL AND PITCH ONLY. Sent at 20 Hz when an estimator runs. Use Roll and Pitch only when RollPitchValid is 1. The algorithm is not defined here (GPSIMU-07/14). ImuSeq names the sample the estimate belongs to.";
+CM_ SG_ 1314 Roll "Roll, 0.01 deg per bit, positive right side down. Raw -32768 = invalid. Sign convention provisional until GPSIMU-06.";
+CM_ SG_ 1314 Pitch "Pitch, 0.01 deg per bit, positive nose up. Raw -32768 = invalid. Sign convention provisional until GPSIMU-06.";
+CM_ SG_ 1314 RollPitchValid "1 = Roll and Pitch are a valid estimate.";
+CM_ SG_ 1314 Converging "1 = the estimator has started but is not settled; RollPitchValid is 0 meanwhile.";
+CM_ SG_ 1314 AttUncertainty "Estimated 1-sigma error of roll and pitch, 0.01 deg per bit, saturates at 654.34. Raw 65535 = unknown.";
+CM_ BO_ 1315 "IMU time anchor, sent with every 10th sample (10 Hz at 100 Hz, 20 Hz at 200 Hz). SampleTimeUs is the producer's 32-bit microsecond counter at the acquisition of sample ImuSeq (the data-ready or FIFO timestamp, not the send time). The time of sample n = SampleTimeUs + (signed 8-bit difference n - ImuSeq) * SamplePeriodUs, valid for a difference within +-60 samples. Wraps every 71.58 min.";
+CM_ SG_ 1315 SamplePeriodUs "Sample period in microseconds (10000 at 100 Hz, 5000 at 200 Hz). Raw 65535 = unknown, do not interpolate.";
+CM_ SG_ 1315 ClockEpoch "Time base epoch tag, see DataLogger_TimeSync.";
+CM_ BO_ 1504 "GPS/IMU node status, 1 Hz and immediately on a state change. SchemaMajor.SchemaMinor is the schema version (now 1.0): a minor step only uses reserved bits and bytes (written as 0, ignored by receivers); a layout change is a major step and gets new IDs.";
+CM_ SG_ 1504 GnssState "0 Absent (no module answered), 1 Starting, 2 NoFix (running, no usable fix), 3 Ok, 4 Stale (no new navigation data for 3 cycles), 5 CommError (serial errors), 6 ConfigError (the module did not accept its configuration).";
+CM_ SG_ 1504 ImuState "0 Absent, 1 Starting, 2 Ok, 3 Stale (no new samples for 3 cycles), 4 CommError (bus errors), 5 BadIdentity (the identity register is wrong).";
+CM_ SG_ 1504 ResetRecent "1 = the node restarted since power-up (watchdog or fault).";
+CM_ SG_ 1504 CalValid "1 = a stored calibration was found and loaded.";
+CM_ SG_ 1504 GnssStale "1 = the GNSS frames on the bus are older than their limit. Same meaning as GnssState 4.";
+CM_ SG_ 1504 ImuStale "1 = the IMU frames on the bus are older than their limit.";
+CM_ SG_ 1504 CalVersion "Calibration version number, 0 = none.";
+CM_ SG_ 1504 MountId "Mounting orientation identifier, 0 = unknown. Defined by GPSIMU-06.";
+CM_ SG_ 1504 HoldoverAgeS "Seconds since the last valid PPS. 0 while locked, saturates at 254. Raw 255 = never locked.";
+CM_ SG_ 1504 PpsJitterUs "Measured PPS capture jitter, 1 us per bit, saturates at 254. Raw 255 = unknown.";
+CM_ BO_ 1505 "GPS/IMU node counters, 1 Hz. All are free-running since the node started (ResetCount since power-up) and wrap; a receiver uses the difference modulo the field width between two frames. A counter that goes DOWN means the node restarted.";
+CM_ SG_ 1505 ImuDropped "IMU samples lost (sequence gaps seen by the producer, FIFO or queue losses). Wraps at 65536.";
+CM_ SG_ 1505 FifoOverflow "IMU FIFO overflow events.";
+CM_ SG_ 1505 QueueOverflow "Software queue overflow events in the producer (any queue).";
+CM_ SG_ 1505 GnssCommErr "GNSS serial errors (framing, checksum, overrun).";
+CM_ SG_ 1505 ImuCommErr "IMU bus errors.";
+CM_ SG_ 1505 CanTxDropped "Frames of this schema the CAN controller refused.";
+CM_ SG_ 1505 ResetCount "Node restarts since power-up. Needs retained memory: [unverified] that the firmware can keep it.";
+
+VAL_ 1280 SyncState 0 "NoTime" 1 "Locked" 2 "Holdover" 3 "HoldoverExpired";
+VAL_ 1296 FixType 0 "NoFix" 1 "DeadReckoning" 2 "Fix2D" 3 "Fix3D" 4 "GnssPlusDR" 5 "TimeOnly";
+VAL_ 1504 GnssState 0 "Absent" 1 "Starting" 2 "NoFix" 3 "Ok" 4 "Stale" 5 "CommError" 6 "ConfigError";
+VAL_ 1504 ImuState 0 "Absent" 1 "Starting" 2 "Ok" 3 "Stale" 4 "CommError" 5 "BadIdentity";
