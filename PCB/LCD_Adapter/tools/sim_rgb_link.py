@@ -107,14 +107,14 @@ def metrics(w, vdd=VH):
 
 def main():
     rows = []
-    for L_flex, rs, tr, zf, lb in itertools.product((50, 80, 100, 150), (20, 35, 50), (1e-9, 2e-9), (90, 140), (18, 42)):
+    for L_flex, rs, tr, zf, lb in itertools.product((50, 80, 83, 100, 150), (20, 35, 50), (1e-9, 2e-9), (90, 140), (18, 42)):
         segs = [(60, 40 * 6.1e-12), (zf, L_flex * 5.5e-12), (67, lb * 6.1e-12)]
         w = simulate(rs, tr, segs, 4e-12)
         over, extra, settle = metrics(w)
         rows.append((L_flex, rs, tr * 1e9, zf, lb, over, extra, settle))
     print("Worst case per flex length over: Rs 20-50 ohm, tr 1-2 ns, flex Z0 90-140 ohm, adapter trace 18-42 mm")
     print("  flex   overshoot   false clock edges   data settle time   (budget: 0 false edges; settle + 2 ns setup < 12.3 ns)")
-    for L in (50, 80, 100, 150):
+    for L in (50, 80, 83, 100, 150):
         sub = [r for r in rows if r[0] == L]
         o, e, st = max(r[5] for r in sub), max(r[6] for r in sub), max(r[7] for r in sub)
         ok = e == 0 and st * 1e9 + 2.0 < 12.3
