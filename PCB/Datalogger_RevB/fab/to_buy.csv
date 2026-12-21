@@ -1,0 +1,41 @@
+Qty,What,Value,Used for,Verified on DigiKey?
+1,Littelfuse 1.5KE24A,1.5KE24A TVS,D3,No: search the MPN (DigiKey blocks automated lookups)
+1,Schurter 0031.8201 holder + 1 A T 5x20 fuse (e.g. Schurter 0034.3117),1 A slow-blow 5x20,F1,No: search the MPN (DigiKey blocks automated lookups)
+1,Molex 22-27-2041,12V_CAN,J1,No: search the MPN (DigiKey blocks automated lookups)
+1,Molex 22-27-2061,SENSORS 1-4,J2,No: search the MPN (DigiKey blocks automated lookups)
+1,Molex 22-27-2061,SENSORS 5-8,J4,No: search the MPN (DigiKey blocks automated lookups)
+1,Molex 22-27-2061,LAMPS 1-6,J5,No: search the MPN (DigiKey blocks automated lookups)
+1,Molex 22-27-2061,LAMPS 7-12,J6,No: search the MPN (DigiKey blocks automated lookups)
+1,Sullins PPPC071LFBN-RC 1x7 female header (DigiKey S7040-ND),GPS-17285 top row,J7,"Yes: DigiKey MCP 2026-12-20, $0.55, 39732 in stock"
+1,Sullins PPPC081LFBN-RC 1x8 female header (DigiKey S7041-ND),GPS-17285 bottom row,J8,"Yes: DigiKey MCP 2026-12-20, $0.60, 16181 in stock"
+1,Sullins PPPC061LFBN-RC 1x6 female header (DigiKey S7039-ND),SEN-19764 JP1,J9,"Yes: DigiKey MCP 2026-12-20, $0.48, 33189 in stock"
+1,Sullins PPPC021LFBN-RC 1x2 female header (DigiKey S7035-ND),SEN-19764 JP3 pins 1-2,J10,"Yes: DigiKey MCP 2026-12-20, $0.28, 61699 in stock"
+1,2.54 mm 1x3 header + shunt,L1 HI/LO,JP2,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L2 HI/LO,JP3,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L3 HI/LO,JP4,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L4 HI/LO,JP5,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L5 HI/LO,JP6,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L6 HI/LO,JP7,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L7 HI/LO,JP8,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L8 HI/LO,JP9,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L9 HI/LO,JP10,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L10 HI/LO,JP11,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L11 HI/LO,JP12,No: search the MPN (DigiKey blocks automated lookups)
+1,2.54 mm 1x3 header + shunt,L12 HI/LO,JP13,No: search the MPN (DigiKey blocks automated lookups)
+12,1/4 W metal film 3.3k,3.3k,"R27, R28, R29, R30, R31, R32, R33, R34, R35, R36, R37, R38",No: search the MPN (DigiKey blocks automated lookups)
+1,1/4 W metal film 22 ohm (DigiKey 13-MFR-25FRF52-22RCT-ND),22,R39,"Yes: DigiKey MCP 2026-12-20, $0.10, 2562 in stock"
+2,Bourns 4607X-101-103LF,10k x6 bussed,"RN1, RN2",No: search the MPN (DigiKey blocks automated lookups)
+2,Microchip MCP2562FD-E/P,MCP2562FD-E/P,U3,"Listing exists (digikey.com product 4842807, seen in a web search 2026-12-19); the -ND code was not read: search the MPN"
+12,Lite-On LTV-814 or Everlight EL814 (pin-compatible; EL814 = LCSC C71046),LTV-814,"U5, U6, U7, U8, U9, U10, U11, U12, U13, U14, U15, U16",No: search the MPN (DigiKey blocks automated lookups)
+2,Spare 1 A time-lag 5x20 fuses (e.g. Schurter 0034.3117),F1 spares,keep in the car,No: check against your existing stock first
+1,Molex KK 254 housing 22-01-3047 (4-pos),mates J1,12 V + CAN pigtail,No: check against your existing stock first
+4,Molex KK 254 housing 22-01-3067 (6-pos),"mates J2, J4, J5, J6",sensor and lamp pigtails,No: check against your existing stock first
+30,"Molex KK crimp terminals 08-50-0032 (DigiKey WM2623-ND, KK254 series 4809, 22-30 AWG) or the ones you already use",28 for the housings + spares,all KK housings,"Crimp pairing from DigiKey series data [doc], not Molex's sheet: confirm on the Molex sheet or with a test crimp. DigiKey WM2623-ND $0.109 at 100, 192k in stock (lookup 2026-12-20). NOT Molex 16-02-0086 (series SL 70058, the wrong family for KK254 housings); 08-50-0114 is obsolete"
+13,2.54 mm jumper shunts,JP1 + JP2-JP13,CAN termination and lamp HI/LO selection,No: check against your existing stock first
+2,Sullins 1x24 female headers 2.54 mm (as v1),Teensy sockets,confirm: not on invoices (Rev A buy list only); skip if you already hold them,No: check against your existing stock first
+4,M3 standoffs + screws,"4 corner holes (H1-H4); the top corners H5, H6 are spare",mounting in the enclosure,No: check against your existing stock first
+8,"Harwin R30-6701194 nylon round spacer M3, 11.0 mm long, 5.0 mm OD (DigiKey 952-1532-ND)",module posts H7-H14,"4 under the GNSS, 4 under the IMU","Yes: DigiKey MCP 2026-12-20, $0.75 each, 5110 in stock. 5.0 mm OD leaves only 0.04 mm to the header bodies (design notes section 6)"
+4,M3 x 16 mm screws (stack 14.2 + 2.4 nut = 16.6 mm),GNSS posts H7-H10,from the module side,No DigiKey hit for M3 x 16: check your stock
+4,"M2.5 x 16 mm screws, Essentra 50M025045K016B (DigiKey 145-50M025045K016B-ND)",IMU posts H11-H14 (holes are 3.048 mm),from the module side,"Yes: DigiKey MCP 2026-12-20, $0.16 (1) / $0.12 (10), 2000 in stock; listing gives slotted hex black, material not stated"
+4,"M3 nuts (BFirst MHNZ 003, DigiKey H762-ND, zinc, minimum order 100 = $11.42) or your own",GNSS posts,under the carrier,"Yes: DigiKey MCP 2026-12-20, 24800 in stock, MOQ 100"
+4,"M2.5 nylon hex nuts, Essentra 04M025045HN (DigiKey RPC7085-ND)",IMU posts,under the carrier,"Yes: DigiKey MCP 2026-12-20, $0.11 (1) / $0.082 (10), 25435 in stock"

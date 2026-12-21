@@ -1,0 +1,12 @@
+Node,Refdes,Purpose,Item,DigiKey Part Number,Qty to buy,Qty owned,Unit price USD,Stock,Notes
+Datalogger Rev B,J7,GNSS module top-row socket 1x7 (SparkFun GPS-17285 J1),Sullins PPPC071LFBN-RC 1x7 female header,S7040-ND,1,0,0.55,39732,"8.51 mm insulation, 3.20 mm post"
+Datalogger Rev B,J8,GNSS module bottom-row socket 1x8,Sullins PPPC081LFBN-RC 1x8 female header,S7041-ND,1,0,0.6,16181,8.51 mm insulation
+Datalogger Rev B,J9,IMU module JP1 row socket 1x6 (SparkFun SEN-19764),Sullins PPPC061LFBN-RC 1x6 female header,S7039-ND,1,0,0.48,33189,8.51 mm insulation
+Datalogger Rev B,J10,IMU module JP3 pins 1-2 socket 1x2,Sullins PPPC021LFBN-RC 1x2 female header,S7035-ND,1,0,0.28,61699,8.51 mm insulation
+Datalogger Rev B,R39,IMU 3.3 V supply filter (22 ohm + 10 uF),YAGEO MFR-25FRF52-22R 22 ohm 1% 1/4 W,13-MFR-25FRF52-22RCT-ND,2,0,0.1,2562,1 needed + 1 spare; $0.042 each at 10
+Datalogger Rev B,H7-H14,"Module posts: 4 under the GNSS, 4 under the IMU","Harwin R30-6701194 nylon round spacer M3 11.0 mm, 5.0 mm OD",952-1532-ND,8,0,0.75,5110,11.0 mm = female 8.51 + male insulator 2.50; 5.0 mm OD leaves 0.04 mm to the header bodies
+Datalogger Rev B,H7-H10,Screws for the GNSS posts,M3 x 16 mm screw,no DigiKey hit,4,check stock,,,stack 1.6 + 11.0 + 1.6 = 14.2 mm + 2.4 mm nut = 16.6 mm
+Datalogger Rev B,H11-H14,Screws for the IMU posts (holes 3.048 mm),Essentra 50M025045K016B M2.5 x 16 mm screw,145-50M025045K016B-ND,4,0,0.16,2000,"$0.12 at 10; listing says slotted hex black, material not stated"
+Datalogger Rev B,H7-H10,Nuts for the GNSS posts,"BFirst MHNZ 003 M3 hex nut, zinc",H762-ND,4,check stock,0.1142,24800,minimum order 100 ($11.42): use nuts you own if you have them
+Datalogger Rev B,H11-H14,Nuts for the IMU posts,Essentra 04M025045HN M2.5 nylon hex nut,RPC7085-ND,4,0,0.11,25435,$0.082 at 10
+Datalogger Rev B,J7-J10 (modules),"Male pins for the modules, cut from the strips you own",Sullins PRPC040SAAN-RC 1x40 male header (owned),S1011EC-40-ND,0,10,1.23,57008,"need 6 pins for the GNSS and 8 for the IMU, from 1 strip; DigiKey data: insulator 2.50 mm, mating pin 5.84 mm, post 3.05 mm"

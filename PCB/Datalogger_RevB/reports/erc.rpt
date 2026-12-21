@@ -1,0 +1,22 @@
+ERC report (2026-12-20T18:27:44, Encoding UTF8)
+Report includes: Errors, Warnings, Exclusions
+
+***** Sheet /
+
+***** Sheet /12 V input, fuse, protection and 5 V/
+
+***** Sheet /Teensy 4.1, MCP3208 ADC, CAN, console/
+
+***** Sheet /Sensor inputs 1-8/
+
+***** Sheet /Dash-lamp inputs 1-12 (optocouplers)/
+
+***** Sheet /GNSS and IMU module headers/
+
+ ** ERC messages: 0  Errors 0  Warnings 0
+
+ ** Ignored checks:
+    - Global label only appears once in the schematic
+    - Four connection points are joined together
+    - SPICE model issue
+    - Assigned footprint doesn't match footprint filters
