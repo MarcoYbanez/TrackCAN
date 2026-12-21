@@ -37,12 +37,22 @@ LCD adapter and for the fan circuit. The Uno body (header pattern, its four hole
 - **LCD adapter power:** F2 2 A T straight from J1 -> J3 (KK 2-pin, pin 1 = +12 V), the adapter's own J3. Adapter draws 0.69 A at
   12 V / 0.92 A at 9 V [doc], has its own reverse diode and TVS.
 - **CAN:** H/L pass through to J5 (H, GND, L) wired to the Discovery's own CAN connector; D4 PESD1CAN, JP1 + R3 optional 120 ohm.
-- **RPM and speed:** J6 -> 1.8k -> H11L1 optocoupler -> **D5 = PA8 (TIM1_CH1)** and **D6 = PE6 (TIM15_CH2)** [verified, UM2488 table 8].
+- **RPM and speed:** J6 -> 1.82k -> H11L1 optocoupler -> **D5 = PA8 (TIM1_CH1)** and **D6 = PE6 (TIM15_CH2)** [verified, UM2488 table 8].
 - **Exhaust fan (TCAN-38):** F3 -> U4 LM2940T-12.0 -> J7, PWM on D3 (PA6), tach on D10 (PB4), two NTC inputs on A0/A1 (section 4).
 
 ## 2. Numbers (TCAN-35, unchanged)
 - H11L1M [verified, onsemi datasheet]: VCC 3-15 V (3.3 V used), IF(on) max 1.6 mA (at VCC 5 V), IF max 30 mA, LED reverse 6 V.
-  With 1.8k [estimate]: 2.1 mA at 5 V, 6 mA at 12 V, 7.4 mA at 14.5 V. Check on the bench with the real signal (to-do).
+  **TCAN-61: R4/R6 are 1.82k (Yageo MFR-25FRF52-1K82; the 1.8k was out of stock).** LED current [derived, `verify_independent.py`; VF 1.2 V typ, 1.5 V / 1.0 V max/min are
+  assumptions, the datasheet was not re-fetched; IF(on) 1.6 mA, IF 30 mA, VR 6 V are the datasheet values quoted above]:
+
+  | signal | nominal (1.82k, VF 1.2) | worst case (1.01 x R, VF 1.5 / 0.99 x R, VF 1.0) | limit | margin |
+  |---|---|---|---|---|
+  | 5 V | 2.09 mA (1.8k was 2.11 mA) | 1.90 mA | turn-on 1.6 mA max at VCC 5 V | +0.30 mA, 19 % |
+  | 12 V | 5.93 mA | 5.71 .. 6.11 mA | 30 mA continuous | x4.9 |
+  | 14.5 V | 7.31 mA | 7.07 .. 7.49 mA, R dissipates 0.10 W (0.25 W rating) | 30 mA continuous | x4.0 |
+  | reverse (-14.5 V) | 7.8 mA through D5/D6 | LED sees the 1N5819 drop, 0.6 V max at 1 A, far less at 8 mA | VR 6 V | >= 10 x |
+
+  Turn-on margin falls from about 20 % (1.8k at the same worst case: 1.93 mA) to 19 %: still above the threshold. Check on the bench with the real signal (to-do).
 - Power budget [estimate]: Discovery <= 0.5 A at 5 V -> about 0.25 A at 12 V through F1; LCD 0.69-0.92 A through F2; fan branch
   up to about 0.14 A through F3 and F1 (section 4; **this 0.14 A is an ESTIMATE**: 0.09 A fan + a guessed 0.045 A regulator ground current). J1 / VBAT_RAW carries about 1.3 A on 0.6 mm tracks (1.65 A, IPC-2221 [estimate]).
 
@@ -212,7 +222,21 @@ connector (spec 5); Q2 + R10 + R11 + R8 + R9 open-collector PWM with safe defaul
 pull-up, filter, clamp (spec 5); R14-R17 + C11/C12 + J8/J9 the two NTC inputs (spec 6); TP1-TP4 (spec 5). Owned (from the owner's DigiKey invoices, part
 numbers only): resistors 120 R, 4k7, 10k, 47k, 100k (13-MFR-25FRF52), 1 uF 445-8356-ND, 100 nF 56-1C10X7R104K050R, 10 nF 478-7658-ND,
 47 uF 493-UPV1H470MGD1TACT-ND. **To buy** (`fab/to_buy.csv`): LM2940T-12.0/NOPB, 2N3904BU, 1N5231B, Schurter 0031.8201 holder + 0034.3112, Molex
-22-23-2041 and two more 22-27-2021, plus the NTC, fan, housings, standoffs. DigiKey codes are not verified (DigiKey blocks automated lookups).
+22-23-2041, 22-23-2031 (J6, WM4201-ND) and two more 22-27-2021, 1.82k R4/R6 (13-MFR-25FRF52-1K82CT-ND), plus the NTC, fan, housings, crimps (16-02-0086, WM2510CT-ND), standoffs.
+DigiKey codes marked "API 2026-12-20" in `to_buy.csv` (R4/R6, J6, and the crimp terminal here) were read live with the DigiKey product API; the rest are not verified.
+
+**TCAN-61 substitutions (owner approved 2026-12-19/20; stock from the DigiKey API on 2026-12-20):**
+- **R4/R6 1.8k -> 1.82k** (Yageo MFR-25FRF52-1K82, 1805 in stock, 0.10 USD at 1, 0.042 at 10; the 1.8k had no stock). LED current analysis in section 2.
+- **J6 Molex 22-27-2031 -> 22-23-2031** (WM4201-ND, 79873 in stock, 0.23 USD; the 22-27-2031 had no stock). Footprint check against the Molex SD-6373-001 series drawing
+  (the sheet that lists A-6373-03A222 = 22-23-2031) [verified, drawing read]: pitch 2.54 +-0.05 mm, hole 1.02 +-0.05 mm recommended, 3 circuits = 5.08 mm first-to-last pin,
+  body 7.47 mm long (A) x 6.35 mm wide, pin 14.22 mm long with 3.56 mm tail. The KiCad footprint `Molex_KK-254_AE-6410-03A_1x03_P2.54mm_Vertical` (pads 1.74 x 2.19, drill 1.19 mm,
+  courtyard -1.77..6.85 x -3.42..3.38 mm) is the same one J7 (22-23-2041) already uses: drill 1.19 >= 1.02 + 0.05, pitch equal, and the courtyard contains the 7.47 x 6.35 body:
+  **footprint unchanged, the board needs no layout change.** The 22-23 series is the friction-lock type (DigiKey "Friction Lock"); it mates the same 22-01-3037 housing.
+- **Height of J6 above the board [verified, drawing + DigiKey "Insulation Height 0.322 in"]:** wall 8.18 mm (the 22-27-2031 was 11.70 mm), pin tips about 10.7 mm
+  (14.22 - 3.56). The KiCad 3D model (STEP, 11.9 mm) is the taller 22-27 style: it only affects renders, not the gerbers. With the mated 22-01-3037 housing the connector stays
+  about 12 mm (estimate, below), so the stack-up numbers below do not change; J6 is simply no longer one of the tallest bare headers.
+- **Crimp terminal 08-50-0114 (obsolete) -> 16-02-0086** (WM2510CT-ND, 434166 in stock, **22-24 AWG only**, cut tape minimum 100 pieces = 6.57 USD, 0.0657 each). Owner confirmed the crimper.
+  **The fan's leads are 26 AWG**, below that range: those four need a terminal rated for 26 AWG (or the owner's old 08-50-0114 stock).
 
 ## 8. Mounting tail and what stands on it
 Outline: 80.0 x 82.34 mm = the Uno body, a 6.3 mm ear on the left and a 5.1 mm ear on the right (the adapter's 80 mm width) and 29 mm below for the fan circuit.
@@ -291,7 +315,7 @@ onsemi 2N3904/D Rev 3, 2N7000/D Rev 8, 1N52xxB; ST L4940 DocID2141 Rev 14; Schur
 Nichicon UPV ESR curve; the Molex 22-01-3047 housing datasheet; Youritech NTC R/T; the project's transient test profile; DigiKey codes for the new parts.
 
 ## 13. OPEN (needs the owner or the bench)
-0. **Buy 1.8 k resistors** for R4/R6 (not owned), the clip-on heat sink, a spare LM2940 (sections 4.1, to_buy.csv).
+0. **Buy 1.82 k resistors** (MFR-25FRF52-1K82) for R4/R6 (not owned), the clip-on heat sink, a spare LM2940 (sections 4.1, to_buy.csv).
 1. **Order type:** PCB + JLC assembly for D4 after the diode test and the JLC rotation check (top of this file); or hand-solder D4 and order PCB only; or omit it.
 2. **Standoff height and the J4 USB-A plug** under the adapter (section 8): right-angle plug or wires; measure.
 3. **Cranking window:** default = the fan rail follows the battery below 11.6 V (fan stops below about 7.8 V, restarts).
