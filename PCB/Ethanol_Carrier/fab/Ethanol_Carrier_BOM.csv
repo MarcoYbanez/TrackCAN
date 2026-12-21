@@ -17,12 +17,13 @@ F1,1 A slow-blow 5x20,Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_O
 F2,0.5 A hold PTC,Fuse_Bourns_MF-RHT050,Bourns MF-RHT050,BUY,fit,"sensor supply: a shorted sensor wire opens this, not the main fuse (a dead node would send E0 to the ECU)"
 J1,12V + CAN (KK254),Molex_KK-254_AE-6410-04A_1x04_P2.54mm_Vertical,Molex 22-27-2041,BUY,fit,"same pin order as the Data Logger J1: 12 V, GND, CAN H, CAN L"
 J2,Continental sensor (KK254),Molex_KK-254_AE-6410-03A_1x03_P2.54mm_Vertical,Molex 22-27-2031,BUY,fit,"pin 1 12 V supply, 2 GND, 3 signal (open collector). Check your sensor connector's own pinout."
-J3,ECU out (KK254 4-pin),Molex_KK-254_AE-6410-04A_1x04_P2.54mm_Vertical,Molex 22-27-2041,BUY,fit,"1 ethanol signal, 2 ground (do NOT connect to the car until measured), 3 spare channel (leave unconnected), 4 ECU 5 V reference (footprint for R11 only: do NOT connect to the car until bench D1/C1)"
+J3,ECU out (KK254),Molex_KK-254_AE-6410-03A_1x03_P2.54mm_Vertical,Molex 22-27-2031,BUY,fit,"1 ethanol signal, 2 ground (do NOT connect to the car until measured), 3 spare channel (leave unconnected)"
 J4,DAC I2C (+ - C D),PinHeader_1x04_P2.54mm_Vertical,2.54 mm 1x4 header,have (your DigiKey orders),fit,"Gravity order + - C D = VCC, GND, SCL, SDA. The module's SDA/SCL have 4.7 k pull-ups to ITS supply: power it from 3.3 V only"
 J5,DAC out (KK254),Molex_KK-254_AE-6410-03A_1x03_P2.54mm_Vertical,Molex 22-27-2031,BUY,fit,"order = the module's screw terminal VOUT1, GND, VOUT0"
 J6,CAN to Feather (L GND H),PinHeader_1x03_P2.54mm_Vertical,2.54 mm 1x3 header,have (your DigiKey orders),fit,"3 short wires to the Feather's CANBUS terminal block, same order L, GND, H"
 J7,Feather 16-pin socket,PinSocket_1x16_P2.54mm_Vertical,Sullins PPPC161LFBN-RC,BUY,fit,"pad n = Adafruit JP1 pad n: 16 RST, 15/14 3V3, 13 GND, 12 A0, 11 A1, 10 A2, 9 A3, 8 D24, 7 D25, 6 SCK, 5 MO, 4 MI, 3 RX, 2 TX, 1 D4"
 J8,Feather 12-pin socket,PinSocket_1x12_P2.54mm_Vertical,Sullins PPPC121LFBN-RC,BUY,fit,"pad n = Adafruit JP3 pad n: 1 VBAT, 2 EN, 3 USB, 4 D13, 5 D12, 6 D11, 7 D10, 8 D9, 9 D6, 10 D5, 11 SCL, 12 SDA"
+J9,ECU 5 V ref (1-pin pad),PinHeader_1x01_P2.54mm_Vertical,2.54 mm 1x1 header (cut from a strip),have (your DigiKey orders),fit,footprint for R11 only. Separate 1-pin pad so a 4-pin KK housing cannot fit. NOT connected to the car until bench D1/C1
 LED1,5V ok,LED_D3.0mm,3 mm LED,BUY,fit,
 Q1,FQP47P06,TO-220-3_Vertical,onsemi FQP47P06,have (your DigiKey orders),fit,"reverse polarity: drain at the input, source at the load (as the Data Logger)"
 R1,10k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-10K,have (your DigiKey orders),fit,
@@ -35,7 +36,7 @@ R7,47R,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-47R,B
 R8,22k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-22K,have (your DigiKey orders),fit,"readback divider (redundancy R2): 5 V -> 1.56 V, 10 V -> 3.13 V: safe for the RP2040 pin either range"
 R9,10k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-10K,have (your DigiKey orders),fit,
 R10,bias to GND,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-biastoGND,-,DNP (footprint only),option R4: value after the ECU pin is measured (hardware-todo C1/D1)
-R11,bias to ECU 5 V ref,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-biastoECU5Vref,-,DNP (footprint only),option R4: NOT fitted. Top end is the ECU 5 V reference on J3 pin 4 (not the dead-when-off V5 rail). Value after bench D1/C1. D8 must stay DNP whenever R11 is fitted
-R12,wire link (100R 2W if needed),R_Axial_DIN0411_L9.9mm_D3.6mm_P12.70mm_Horizontal,"wire link (tinned wire, 0.8 mm)",-,fit,"B2: default = wire link. Bench short test decides about 100 ohm 2 W: hard short then 14.8 V/100 = 0.15 A [derived], but that is 2.2 W in the resistor [derived]: use a 3 W+ part"
+R11,bias to ECU 5 V ref,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,Yageo MFR-25FRF52-biastoECU5Vref,-,DNP (footprint only),option R4: NOT fitted. Top end is the ECU 5 V reference pad J9 (not the dead-when-off V5 rail). Value after bench D1/C1. D8 must stay DNP whenever R11 is fitted
+R12,wire link (100R 3W if needed),R_Axial_DIN0516_L15.5mm_D5.0mm_P20.32mm_Horizontal,0.8 mm tinned wire link (default); fit-if-needed: Yageo RSF3WSJT-73-100R (13-RSF3WSJT-73-100RCT-ND),-,fit,"B2: default = wire link (must be fitted, else J2 has no 12 V). 100 ohm in a hard short = 14.8 V^2/100 = 2.2 W [derived]: 3 W part, body 15.5 x 5.0 mm [verified: DigiKey], 20.32 mm pitch"
 U1,OKI-78SR-5/1.5-W36-C,Converter_DCDC_Murata_OKI-78SR_Vertical,Murata OKI-78SR-5/1.5-W36-C,have (your DigiKey orders),fit,"pins 1 in, 2 GND, 3 out (Murata datasheet p3); abs max in 36 V; operating input 7-36 V (datasheet p.7); below 7 V the 5 V rail is not guaranteed"
 ZD1,5.1 V zener,D_DO-41_SOD81_P10.16mm_Horizontal,1N5231B,BUY,DNP (footprint only),option R3b: 5.1 V zener to GND

@@ -1864,6 +1864,135 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Connector_Generic:Conn_01x01"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x01"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x01, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x01_1_1"
+				(rectangle
+					(start -1.27 1.27)
+					(end 1.27 -1.27)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Connector:TestPoint"
 			(pin_numbers
 				(hide yes)
@@ -2513,123 +2642,8 @@
 		(uuid "543d2215-cde7-578b-8701-3b44870c2e13")
 	)
 	(symbol
-		(lib_id "Connector_Generic:Conn_01x04")
-		(at 137.16 45.72 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "a079d0e9-677e-531e-a929-b6c4b7ca5695")
-		(property "Reference" "J3"
-			(at 137.16 40.64 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "ECU out (KK254 4-pin)"
-			(at 137.16 53.34 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Connector_Molex:Molex_KK-254_AE-6410-04A_1x04_P2.54mm_Vertical"
-			(at 137.16 45.72 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 137.16 45.72 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "e13ebf7a-6260-5b20-a50e-8174c9bbf127")
-		)
-		(pin "2"
-			(uuid "d9d4961a-4f64-5f12-a505-bbb10a92515a")
-		)
-		(pin "3"
-			(uuid "4b4de376-49bd-563e-a34d-baeccd02a6ed")
-		)
-		(pin "4"
-			(uuid "5bd86338-75b1-582e-942e-08817737fd88")
-		)
-		(instances
-			(project "Ethanol_Carrier"
-				(path "/0342fc07-9981-52ec-9cd6-8ba682eb40fd/6747bcf4-d67b-5784-9364-7b67486a81e7"
-					(reference "J3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(label "ECU_OUT"
-		(at 132.08 43.18 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "31532a0f-de23-5ff3-9b31-df3935f1b1a4")
-	)
-	(global_label "GND"
-		(shape passive)
-		(at 132.08 45.72 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "102297cc-3c93-5b6a-9d0b-aa419ce0a69a")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 132.08 45.72 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(label "ECU_OUT1"
-		(at 132.08 48.26 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "f9e52433-9170-59b1-aa72-69af17b5b0d0")
-	)
-	(label "ECU_5V_REF"
-		(at 132.08 50.8 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "dc59ac04-72bb-527a-901f-9ab7098e53a0")
-	)
-	(symbol
 		(lib_id "Connector_Generic:Conn_01x03")
-		(at 170.18 45.72 0)
+		(at 137.16 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2637,7 +2651,7 @@
 		(dnp no)
 		(uuid "7b08825c-2a3f-566f-8fdb-a4e13a0c1c0d")
 		(property "Reference" "J2"
-			(at 170.18 40.64 0)
+			(at 137.16 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2645,7 +2659,7 @@
 			)
 		)
 		(property "Value" "Continental sensor (KK254)"
-			(at 170.18 50.8 0)
+			(at 137.16 50.8 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2653,7 +2667,7 @@
 			)
 		)
 		(property "Footprint" "Connector_Molex:Molex_KK-254_AE-6410-03A_1x03_P2.54mm_Vertical"
-			(at 170.18 45.72 0)
+			(at 137.16 45.72 0)
 			(hide yes)
 			(effects
 				(font
@@ -2662,7 +2676,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 170.18 45.72 0)
+			(at 137.16 45.72 0)
 			(hide yes)
 			(effects
 				(font
@@ -2689,7 +2703,7 @@
 		)
 	)
 	(label "SENSOR_12V"
-		(at 165.1 43.18 180)
+		(at 132.08 43.18 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2700,7 +2714,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 165.1 45.72 180)
+		(at 132.08 45.72 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2710,7 +2724,7 @@
 		)
 		(uuid "9b6990b0-ba23-52c9-84b2-66b0d8b515e5")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 165.1 45.72 0)
+			(at 132.08 45.72 0)
 			(hide yes)
 			(effects
 				(font
@@ -2720,7 +2734,7 @@
 		)
 	)
 	(label "SENSE_NODE"
-		(at 165.1 48.26 180)
+		(at 132.08 48.26 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2731,7 +2745,7 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x03")
-		(at 200.66 45.72 0)
+		(at 167.64 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2739,7 +2753,7 @@
 		(dnp no)
 		(uuid "3f87eb48-c4e7-53d5-abde-1f47c691de16")
 		(property "Reference" "J5"
-			(at 200.66 40.64 0)
+			(at 167.64 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2747,7 +2761,7 @@
 			)
 		)
 		(property "Value" "DAC out (KK254)"
-			(at 200.66 50.8 0)
+			(at 167.64 50.8 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2755,7 +2769,7 @@
 			)
 		)
 		(property "Footprint" "Connector_Molex:Molex_KK-254_AE-6410-03A_1x03_P2.54mm_Vertical"
-			(at 200.66 45.72 0)
+			(at 167.64 45.72 0)
 			(hide yes)
 			(effects
 				(font
@@ -2764,7 +2778,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 200.66 45.72 0)
+			(at 167.64 45.72 0)
 			(hide yes)
 			(effects
 				(font
@@ -2791,7 +2805,7 @@
 		)
 	)
 	(label "DAC_VOUT1"
-		(at 195.58 43.18 180)
+		(at 162.56 43.18 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2799,6 +2813,108 @@
 			(justify right bottom)
 		)
 		(uuid "1e3239aa-cd99-554f-b457-99dbcc959537")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 162.56 45.72 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "8a3c9206-ccaf-5f10-be7e-f3945a78a3a9")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 162.56 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(label "DAC_VOUT0"
+		(at 162.56 48.26 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "6a21c398-705f-5e26-8ed8-d206cdcb0276")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x03")
+		(at 200.66 45.72 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a079d0e9-677e-531e-a929-b6c4b7ca5695")
+		(property "Reference" "J3"
+			(at 200.66 40.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "ECU out (KK254)"
+			(at 200.66 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_Molex:Molex_KK-254_AE-6410-03A_1x03_P2.54mm_Vertical"
+			(at 200.66 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 200.66 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e13ebf7a-6260-5b20-a50e-8174c9bbf127")
+		)
+		(pin "2"
+			(uuid "d9d4961a-4f64-5f12-a505-bbb10a92515a")
+		)
+		(pin "3"
+			(uuid "4b4de376-49bd-563e-a34d-baeccd02a6ed")
+		)
+		(instances
+			(project "Ethanol_Carrier"
+				(path "/0342fc07-9981-52ec-9cd6-8ba682eb40fd/6747bcf4-d67b-5784-9364-7b67486a81e7"
+					(reference "J3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "ECU_OUT"
+		(at 195.58 43.18 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "31532a0f-de23-5ff3-9b31-df3935f1b1a4")
 	)
 	(global_label "GND"
 		(shape passive)
@@ -2810,7 +2926,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "8a3c9206-ccaf-5f10-be7e-f3945a78a3a9")
+		(uuid "102297cc-3c93-5b6a-9d0b-aa419ce0a69a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 195.58 45.72 0)
 			(hide yes)
@@ -2821,7 +2937,7 @@
 			)
 		)
 	)
-	(label "DAC_VOUT0"
+	(label "ECU_OUT1"
 		(at 195.58 48.26 180)
 		(effects
 			(font
@@ -2829,11 +2945,11 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "6a21c398-705f-5e26-8ed8-d206cdcb0276")
+		(uuid "f9e52433-9170-59b1-aa72-69af17b5b0d0")
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 215.9 60.96 0)
+		(at 213.36 60.96 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2841,23 +2957,23 @@
 		(dnp no)
 		(uuid "583a9240-2b83-576c-8afc-c59dc465a513")
 		(property "Reference" "R12"
-			(at 217.932 60.96 0)
+			(at 215.392 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "wire link (100R 2W if needed)"
-			(at 215.9 60.96 0)
+		(property "Value" "wire link (100R 3W if needed)"
+			(at 213.36 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P12.70mm_Horizontal"
-			(at 215.9 60.96 0)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0516_L15.5mm_D5.0mm_P20.32mm_Horizontal"
+			(at 213.36 60.96 0)
 			(hide yes)
 			(effects
 				(font
@@ -2866,7 +2982,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 215.9 60.96 0)
+			(at 213.36 60.96 0)
 			(hide yes)
 			(effects
 				(font
@@ -2890,7 +3006,7 @@
 		)
 	)
 	(label "SENSOR_12V_F"
-		(at 215.9 57.15 90)
+		(at 213.36 57.15 90)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2900,7 +3016,7 @@
 		(uuid "7a2add32-e8b4-512b-9eff-a97aa545a3c6")
 	)
 	(label "SENSOR_12V"
-		(at 215.9 64.77 270)
+		(at 213.36 64.77 270)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2911,7 +3027,7 @@
 	)
 	(symbol
 		(lib_id "Device:Polyfuse")
-		(at 231.14 55.88 0)
+		(at 228.6 55.88 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2919,7 +3035,7 @@
 		(dnp no)
 		(uuid "cb255d99-b3f0-567e-a817-d739b7a3d5ac")
 		(property "Reference" "F2"
-			(at 228.6 55.88 0)
+			(at 226.06 55.88 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2927,7 +3043,7 @@
 			)
 		)
 		(property "Value" "0.5 A hold PTC"
-			(at 233.68 55.88 0)
+			(at 231.14 55.88 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2935,7 +3051,7 @@
 			)
 		)
 		(property "Footprint" "Fuse:Fuse_Bourns_MF-RHT050"
-			(at 231.14 55.88 0)
+			(at 228.6 55.88 0)
 			(hide yes)
 			(effects
 				(font
@@ -2944,7 +3060,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 231.14 55.88 0)
+			(at 228.6 55.88 0)
 			(hide yes)
 			(effects
 				(font
@@ -2969,7 +3085,7 @@
 	)
 	(global_label "VIN_P"
 		(shape passive)
-		(at 231.14 52.07 90)
+		(at 228.6 52.07 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2979,7 +3095,7 @@
 		)
 		(uuid "0c805ba0-39d4-59c1-8254-1a08ec5cc4a3")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 231.14 52.07 0)
+			(at 228.6 52.07 0)
 			(hide yes)
 			(effects
 				(font
@@ -2989,7 +3105,7 @@
 		)
 	)
 	(label "SENSOR_12V_F"
-		(at 231.14 59.69 270)
+		(at 228.6 59.69 270)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3000,7 +3116,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 246.38 53.34 0)
+		(at 243.84 53.34 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3008,7 +3124,7 @@
 		(dnp no)
 		(uuid "cb7b37f9-0f30-52c0-9e5b-31c1fdedbafc")
 		(property "Reference" "R3"
-			(at 248.412 53.34 0)
+			(at 245.872 53.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3016,7 +3132,7 @@
 			)
 		)
 		(property "Value" "2.2k"
-			(at 246.38 53.34 0)
+			(at 243.84 53.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3024,7 +3140,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
-			(at 246.38 53.34 0)
+			(at 243.84 53.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -3033,7 +3149,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 246.38 53.34 0)
+			(at 243.84 53.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -3058,7 +3174,7 @@
 	)
 	(global_label "V3V3"
 		(shape passive)
-		(at 246.38 49.53 90)
+		(at 243.84 49.53 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3068,7 +3184,7 @@
 		)
 		(uuid "45a53b76-d2dc-5336-b055-e96438c66b8c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 246.38 49.53 0)
+			(at 243.84 49.53 0)
 			(hide yes)
 			(effects
 				(font
@@ -3078,7 +3194,7 @@
 		)
 	)
 	(label "SENSE_NODE"
-		(at 246.38 57.15 270)
+		(at 243.84 57.15 270)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3089,7 +3205,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 261.62 60.96 0)
+		(at 259.08 60.96 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3097,7 +3213,7 @@
 		(dnp no)
 		(uuid "54bd33cd-d36c-5350-85db-65d61740ecba")
 		(property "Reference" "R4"
-			(at 263.652 60.96 0)
+			(at 261.112 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3105,7 +3221,7 @@
 			)
 		)
 		(property "Value" "1k"
-			(at 261.62 60.96 0)
+			(at 259.08 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3113,7 +3229,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
-			(at 261.62 60.96 0)
+			(at 259.08 60.96 0)
 			(hide yes)
 			(effects
 				(font
@@ -3122,7 +3238,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 261.62 60.96 0)
+			(at 259.08 60.96 0)
 			(hide yes)
 			(effects
 				(font
@@ -3146,7 +3262,7 @@
 		)
 	)
 	(label "SENSE_NODE"
-		(at 261.62 57.15 90)
+		(at 259.08 57.15 90)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3156,7 +3272,7 @@
 		(uuid "8f105d2b-f9fc-5731-9af6-422f8352c85a")
 	)
 	(label "SENSE_A0"
-		(at 261.62 64.77 270)
+		(at 259.08 64.77 270)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3167,7 +3283,7 @@
 	)
 	(symbol
 		(lib_id "Device:D_Schottky")
-		(at 287.02 43.18 0)
+		(at 284.48 43.18 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3175,7 +3291,7 @@
 		(dnp no)
 		(uuid "7c144bc9-026b-5e07-b83a-7b4157db0751")
 		(property "Reference" "D4"
-			(at 287.02 40.64 0)
+			(at 284.48 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3183,7 +3299,7 @@
 			)
 		)
 		(property "Value" "1N5819"
-			(at 287.02 45.72 0)
+			(at 284.48 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3191,7 +3307,7 @@
 			)
 		)
 		(property "Footprint" "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal"
-			(at 287.02 43.18 0)
+			(at 284.48 43.18 0)
 			(hide yes)
 			(effects
 				(font
@@ -3200,7 +3316,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 287.02 43.18 0)
+			(at 284.48 43.18 0)
 			(hide yes)
 			(effects
 				(font
@@ -3225,7 +3341,7 @@
 	)
 	(global_label "V3V3"
 		(shape passive)
-		(at 283.21 43.18 180)
+		(at 280.67 43.18 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3235,7 +3351,7 @@
 		)
 		(uuid "9fd1efa7-bb9d-565f-a4b3-8b7ffc6f89bb")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 283.21 43.18 0)
+			(at 280.67 43.18 0)
 			(hide yes)
 			(effects
 				(font
@@ -3245,7 +3361,7 @@
 		)
 	)
 	(label "SENSE_A0"
-		(at 290.83 43.18 0)
+		(at 288.29 43.18 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3256,7 +3372,7 @@
 	)
 	(symbol
 		(lib_id "Device:D_Schottky")
-		(at 332.74 43.18 0)
+		(at 330.2 43.18 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3264,7 +3380,7 @@
 		(dnp no)
 		(uuid "83669795-b646-5454-8e2b-c51f81a263a0")
 		(property "Reference" "D5"
-			(at 332.74 40.64 0)
+			(at 330.2 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3272,7 +3388,7 @@
 			)
 		)
 		(property "Value" "1N5819"
-			(at 332.74 45.72 0)
+			(at 330.2 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3280,7 +3396,7 @@
 			)
 		)
 		(property "Footprint" "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal"
-			(at 332.74 43.18 0)
+			(at 330.2 43.18 0)
 			(hide yes)
 			(effects
 				(font
@@ -3289,7 +3405,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 332.74 43.18 0)
+			(at 330.2 43.18 0)
 			(hide yes)
 			(effects
 				(font
@@ -3313,7 +3429,7 @@
 		)
 	)
 	(label "SENSE_A0"
-		(at 328.93 43.18 180)
+		(at 326.39 43.18 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3324,7 +3440,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 336.55 43.18 0)
+		(at 334.01 43.18 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3334,7 +3450,7 @@
 		)
 		(uuid "0127d1cd-f6fd-5911-88b2-116df41c96bf")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 336.55 43.18 0)
+			(at 334.01 43.18 0)
 			(hide yes)
 			(effects
 				(font
@@ -4446,32 +4562,32 @@
 		(uuid "76f6e23e-9beb-5829-a671-0c88f2fbd39c")
 	)
 	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 279.4 91.44 0)
+		(lib_id "Connector_Generic:Conn_01x01")
+		(at 297.18 91.44 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom no)
+		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "fbe5baf4-2b47-5185-9e67-0c77ac97e6d6")
-		(property "Reference" "TP4"
-			(at 279.4 84.582 0)
+		(uuid "cc4357a3-cd8f-59b2-9b28-e95d7b9ce6aa")
+		(property "Reference" "J9"
+			(at 297.18 88.9 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "V3V3"
-			(at 279.4 86.36 0)
+		(property "Value" "ECU 5 V ref (1-pin pad)"
+			(at 297.18 93.98 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
-			(at 279.4 91.44 0)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical"
+			(at 297.18 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -4480,7 +4596,72 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 279.4 91.44 0)
+			(at 297.18 91.44 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d04e9b2d-8f76-5949-ba3f-86b12c5fc535")
+		)
+		(instances
+			(project "Ethanol_Carrier"
+				(path "/0342fc07-9981-52ec-9cd6-8ba682eb40fd/6747bcf4-d67b-5784-9364-7b67486a81e7"
+					(reference "J9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "ECU_5V_REF"
+		(at 292.1 91.44 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "dd42a653-08a2-52ba-807f-69ef2e98ec17")
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 312.42 91.44 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "fbe5baf4-2b47-5185-9e67-0c77ac97e6d6")
+		(property "Reference" "TP4"
+			(at 312.42 84.582 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "V3V3"
+			(at 312.42 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
+			(at 312.42 91.44 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 312.42 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -4502,7 +4683,7 @@
 	)
 	(global_label "V3V3"
 		(shape passive)
-		(at 279.4 91.44 270)
+		(at 312.42 91.44 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4512,7 +4693,7 @@
 		)
 		(uuid "d11328b6-a907-500a-84a9-a95316f274a7")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 279.4 91.44 0)
+			(at 312.42 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -4523,7 +4704,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 294.64 91.44 0)
+		(at 327.66 91.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -4531,7 +4712,7 @@
 		(dnp no)
 		(uuid "874e02ae-30cf-566d-a4d5-dd1798344cb2")
 		(property "Reference" "TP5"
-			(at 294.64 84.582 0)
+			(at 327.66 84.582 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4539,7 +4720,7 @@
 			)
 		)
 		(property "Value" "SENSE_NODE"
-			(at 294.64 86.36 0)
+			(at 327.66 86.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4547,7 +4728,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
-			(at 294.64 91.44 0)
+			(at 327.66 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -4556,7 +4737,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 294.64 91.44 0)
+			(at 327.66 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -4577,7 +4758,7 @@
 		)
 	)
 	(label "SENSE_NODE"
-		(at 294.64 91.44 270)
+		(at 327.66 91.44 270)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4588,7 +4769,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 309.88 91.44 0)
+		(at 342.9 91.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -4596,7 +4777,7 @@
 		(dnp no)
 		(uuid "5352ead0-6d1f-5fb7-896b-5c81a2c4f1f8")
 		(property "Reference" "TP6"
-			(at 309.88 84.582 0)
+			(at 342.9 84.582 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4604,7 +4785,7 @@
 			)
 		)
 		(property "Value" "SENSE_A0"
-			(at 309.88 86.36 0)
+			(at 342.9 86.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4612,7 +4793,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
-			(at 309.88 91.44 0)
+			(at 342.9 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -4621,7 +4802,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 309.88 91.44 0)
+			(at 342.9 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -4642,7 +4823,7 @@
 		)
 	)
 	(label "SENSE_A0"
-		(at 309.88 91.44 270)
+		(at 342.9 91.44 270)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4653,7 +4834,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 325.12 91.44 0)
+		(at 358.14 91.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -4661,7 +4842,7 @@
 		(dnp no)
 		(uuid "dc364242-c43e-5649-8660-c681289dd877")
 		(property "Reference" "TP7"
-			(at 325.12 84.582 0)
+			(at 358.14 84.582 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4669,7 +4850,7 @@
 			)
 		)
 		(property "Value" "ECU_OUT"
-			(at 325.12 86.36 0)
+			(at 358.14 86.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4677,7 +4858,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
-			(at 325.12 91.44 0)
+			(at 358.14 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -4686,7 +4867,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 325.12 91.44 0)
+			(at 358.14 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -4707,7 +4888,7 @@
 		)
 	)
 	(label "ECU_OUT"
-		(at 325.12 91.44 270)
+		(at 358.14 91.44 270)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4718,7 +4899,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 340.36 91.44 0)
+		(at 373.38 91.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -4726,7 +4907,7 @@
 		(dnp no)
 		(uuid "273d7cef-4131-5942-a675-bbb5d6c8de18")
 		(property "Reference" "TP8"
-			(at 340.36 84.582 0)
+			(at 373.38 84.582 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4734,7 +4915,7 @@
 			)
 		)
 		(property "Value" "DAC_RB"
-			(at 340.36 86.36 0)
+			(at 373.38 86.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4742,7 +4923,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
-			(at 340.36 91.44 0)
+			(at 373.38 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -4751,7 +4932,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 340.36 91.44 0)
+			(at 373.38 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -4772,7 +4953,7 @@
 		)
 	)
 	(label "DAC_RB"
-		(at 340.36 91.44 270)
+		(at 373.38 91.44 270)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4783,7 +4964,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 355.6 91.44 0)
+		(at 388.62 91.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -4791,7 +4972,7 @@
 		(dnp no)
 		(uuid "bf897568-8ddd-5dce-9a5a-c9359fab6a88")
 		(property "Reference" "TP9"
-			(at 355.6 84.582 0)
+			(at 388.62 84.582 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4799,7 +4980,7 @@
 			)
 		)
 		(property "Value" "DAC_VOUT0"
-			(at 355.6 86.36 0)
+			(at 388.62 86.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4807,7 +4988,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
-			(at 355.6 91.44 0)
+			(at 388.62 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -4816,7 +4997,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 355.6 91.44 0)
+			(at 388.62 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -4837,7 +5018,7 @@
 		)
 	)
 	(label "DAC_VOUT0"
-		(at 355.6 91.44 270)
+		(at 388.62 91.44 270)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4879,7 +5060,7 @@
 		)
 		(uuid "a08fa03f-0683-5124-97c8-5f21bd514405")
 	)
-	(text "ECU line: R6 series, R8/R9 readback divider to A1 (GPIO27), options D8/ZD1 clamp and R10/R11 bias (not populated until measured). R11 ties to J3 pin 4 (ECU 5 V ref), never to V5; D8 DNP whenever R11 is fitted."
+	(text "ECU line: R6 series, R8/R9 readback divider to A1 (GPIO27), options D8/ZD1 clamp and R10/R11 bias (not populated until measured). R11 ties to the 1-pin pad J9 (ECU 5 V ref), never to V5; D8 DNP whenever R11 is fitted."
 		(exclude_from_sim no)
 		(at 15 22.9 0)
 		(effects
@@ -4890,7 +5071,7 @@
 		)
 		(uuid "d3287f90-a876-5331-8ba0-a14c727dd50d")
 	)
-	(text "R12: sensor 12 V series resistor footprint, fitted as a WIRE LINK (100 ohm 2 W only if the bench short test needs it)."
+	(text "R12: sensor 12 V series resistor footprint, fitted as a WIRE LINK (must be fitted; 100 ohm 3 W only if the bench short test needs it)."
 		(exclude_from_sim no)
 		(at 15 26.1 0)
 		(effects

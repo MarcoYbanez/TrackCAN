@@ -15,6 +15,7 @@ CP100 = "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
 CP10 = "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 KK3 = "Connector_Molex:Molex_KK-254_AE-6410-03A_1x03_P2.54mm_Vertical"
 KK4 = "Connector_Molex:Molex_KK-254_AE-6410-04A_1x04_P2.54mm_Vertical"
+HDR1 = "Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical"
 HDR3 = "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
 HDR4 = "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
 SOCK12 = "Connector_PinSocket_2.54mm:PinSocket_1x12_P2.54mm_Vertical"
@@ -23,7 +24,7 @@ TO220 = "Package_TO_SOT_THT:TO-220-3_Vertical"
 FUSEH = "Fuse:Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open"
 PTC = "Fuse:Fuse_Bourns_MF-RHT050"
 OKI = "Converter_DCDC:Converter_DCDC_Murata_OKI-78SR_Vertical"
-RES2W = "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P12.70mm_Horizontal"      # R12, 2 W class, 12.7 mm pitch (audit B2)
+RES3W = "Resistor_THT:R_Axial_DIN0516_L15.5mm_D5.0mm_P20.32mm_Horizontal"      # R12: Yageo RSF3WSJT 15.5 x 5.0 mm, 3 W (re-audit)
 LED = "LED_THT:LED_D3.0mm"
 TP = "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 
@@ -87,9 +88,10 @@ add("J8", "ethanol_carrier:Feather_12", "Feather 12-pin socket", SOCK12,
     note="pad n = Adafruit JP3 pad n: 1 VBAT, 2 EN, 3 USB, 4 D13, 5 D12, 6 D11, 7 D10, 8 D9, 9 D6, 10 D5, 11 SCL, 12 SDA")
 # Continental flex-fuel sensor: VCC, GND, open-collector output; pull-up 1.2-3 kohm to 3.3-18 V (sensor sheet, assets/FFS01 (3).jpg)
 # R12 (audit B2): series resistor in the sensor 12 V lead. Fitted as a WIRE LINK by default = identical to the audited design.
-# Fit 100 ohm / 2 W only if the bench short test (design-notes 5.2) shows F1 opening before F2 on a shorted sensor lead.
-add("R12", "Device:R", "wire link (100R 2W if needed)", RES2W, {"1": "SENSOR_12V_F", "2": "SENSOR_12V"}, S, "wire link (tinned wire, 0.8 mm)", "",
-    note="B2: default = wire link. Bench short test decides about 100 ohm 2 W: hard short then 14.8 V/100 = 0.15 A [derived], but that is 2.2 W in the resistor [derived]: use a 3 W+ part")
+# A forgotten link leaves the sensor UNPOWERED: the link is a BOM line and a pre-power-up check.
+# Fit 100 ohm / 3 W (Yageo RSF3WSJT-73-100R) only if the bench short test (design-notes 6.2) shows F1 opening before F2.
+add("R12", "Device:R", "wire link (100R 3W if needed)", RES3W, {"1": "SENSOR_12V_F", "2": "SENSOR_12V"}, S, "0.8 mm tinned wire link (default); fit-if-needed: Yageo RSF3WSJT-73-100R (13-RSF3WSJT-73-100RCT-ND)", "",
+    note="B2: default = wire link (must be fitted, else J2 has no 12 V). 100 ohm in a hard short = 14.8 V^2/100 = 2.2 W [derived]: 3 W part, body 15.5 x 5.0 mm [verified: DigiKey], 20.32 mm pitch")
 add("J2", "Connector_Generic:Conn_01x03", "Continental sensor (KK254)", KK3, {"1": "SENSOR_12V", "2": "GND", "3": "SENSE_NODE"}, S,
     "Molex 22-27-2031", "buy", note="pin 1 12 V supply, 2 GND, 3 signal (open collector). Check your sensor connector's own pinout.")
 add("F2", "Device:Polyfuse", "0.5 A hold PTC", PTC, {"1": "VIN_P", "2": "SENSOR_12V_F"}, S, "Bourns MF-RHT050", "buy",
@@ -118,9 +120,11 @@ C("C6", "100nF", "DAC_RB", "GND", S, mpn="100 nF 50 V disc/ceramic")
 D("D8", "1N5819 clamp to 5 V", "V5", "ECU_OUT", S, dnp=True, note="option R3a: Schottky clamp to the 5 V rail")
 D("ZD1", "5.1 V zener", "ECU_OUT", "GND", S, dnp=True, mpn="1N5231B", own="buy", sym="Device:D_Zener", note="option R3b: 5.1 V zener to GND")
 R("R10", "bias to GND", "ECU_OUT", "GND", S, dnp=True, own="", note="option R4: value after the ECU pin is measured (hardware-todo C1/D1)")
-R("R11", "bias to ECU 5 V ref", "ECU_5V_REF", "ECU_OUT", S, dnp=True, own="", note="option R4: NOT fitted. Top end is the ECU 5 V reference on J3 pin 4 (not the dead-when-off V5 rail). Value after bench D1/C1. D8 must stay DNP whenever R11 is fitted")
-add("J3", "Connector_Generic:Conn_01x04", "ECU out (KK254 4-pin)", KK4, {"1": "ECU_OUT", "2": "GND", "3": "ECU_OUT1", "4": "ECU_5V_REF"}, S,
-    "Molex 22-27-2041", "buy", note="1 ethanol signal, 2 ground (do NOT connect to the car until measured), 3 spare channel (leave unconnected), 4 ECU 5 V reference (footprint for R11 only: do NOT connect to the car until bench D1/C1)")
+R("R11", "bias to ECU 5 V ref", "ECU_5V_REF", "ECU_OUT", S, dnp=True, own="", note="option R4: NOT fitted. Top end is the ECU 5 V reference pad J9 (not the dead-when-off V5 rail). Value after bench D1/C1. D8 must stay DNP whenever R11 is fitted")
+add("J3", "Connector_Generic:Conn_01x03", "ECU out (KK254)", KK3, {"1": "ECU_OUT", "2": "GND", "3": "ECU_OUT1"}, S,
+    "Molex 22-27-2031", "buy", note="1 ethanol signal, 2 ground (do NOT connect to the car until measured), 3 spare channel (leave unconnected)")
+add("J9", "Connector_Generic:Conn_01x01", "ECU 5 V ref (1-pin pad)", HDR1, {"1": "ECU_5V_REF"}, S, "2.54 mm 1x1 header (cut from a strip)", "have",
+    note="footprint for R11 only. Separate 1-pin pad so a 4-pin KK housing cannot fit. NOT connected to the car until bench D1/C1")
 for ref, net in (("TP4", "V3V3"), ("TP5", "SENSE_NODE"), ("TP6", "SENSE_A0"), ("TP7", "ECU_OUT"), ("TP8", "DAC_RB"), ("TP9", "DAC_VOUT0")):
     TPt(ref, net, S)
 

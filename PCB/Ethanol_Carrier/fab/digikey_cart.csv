@@ -1,9 +1,9 @@
 Qty,Search for on DigiKey,Used for,Status
-2,Molex 0022272041 (22-27-2041, KK254 header 4-pos, DigiKey WM4113-ND),J1 J3,"VERIFIED on DigiKey 2026-12-20: series KK254 6410, friction lock, 52185 in stock (matches the board footprint AE-6410-04A)"
-2,Molex 0022272031 (22-27-2031, KK254 header 3-pos),J2 J5,"UNVERIFIED on DigiKey (3-pos 22-27-2031 not looked up: the 4-pos sibling was)"
-2,Molex 0022013047 (22-01-3047 KK254 housing 4-pos WM2002-ND),J1 J3 mates,"VERIFIED on DigiKey 2026-12-20: 43996 in stock, polarizing key"
-2,Molex 0022013037 (22-01-3037 KK254 housing 3-pos),J2 J5 mates,"UNVERIFIED (4-pos sibling verified)"
-14,Molex KK crimp terminal (to_buy.csv says 08-50-0114; an earlier cart said 0016020086 with 100 already in your cart),all housings,"OPEN: two different part numbers were listed. Pick one KK 254 terminal that matches 22-24 AWG and check it on DigiKey before buying"
+1,Molex 0022272041 (22-27-2041, KK254 header 4-pos, DigiKey WM4113-ND),J1,"VERIFIED on DigiKey 2026-12-20: series KK254 6410, friction lock, 52185 in stock (matches the board footprint AE-6410-04A)"
+3,Molex 0022272031 (22-27-2031, KK254 header 3-pos),J2 J3 J5,"UNVERIFIED on DigiKey (3-pos 22-27-2031 not looked up: the 4-pos sibling was)"
+1,Molex 0022013047 (22-01-3047 KK254 housing 4-pos WM2002-ND),J1 mate,"VERIFIED on DigiKey 2026-12-20: 43996 in stock, polarizing key"
+3,Molex 0022013037 (22-01-3037 KK254 housing 3-pos),J2 J3 J5 mates,"UNVERIFIED (4-pos sibling verified)"
+14,Molex 0008500032 (08-50-0032 KK254 crimp terminal, DigiKey WM2623-ND),all KK housings,"Series KK254 4809, 22-30 AWG tin, 192289 in stock 2026-12-20 [DigiKey MCP]. Pairing with the 22-01-3047/3037 housings is [doc: DigiKey series data]: check it on Molex terminal-housing sheet (not readable from here). 08-50-0114 is obsolete and 16-02-0086 (WM2510CT-ND) is series SL 70058, a different series: neither is used"
 1,Sullins PPPC161LFBN-RC,Feather 16-pin socket,UNVERIFIED
 1,Sullins PPPC121LFBN-RC,Feather 12-pin socket,UNVERIFIED
 1,Littelfuse 1.5KE24A,D3 TVS,UNVERIFIED
@@ -19,3 +19,4 @@ Qty,Search for on DigiKey,Used for,Status
 0,Deutsch DTM04-4P / DTM06-4S housings + WM-4P / WM-4S wedges + AT60/AT62-20-0222 contacts,harness,"OWNED (invoice 125791760: 5 housings of each, 5 wedges of each, 40 of each contact). Removed from the buy list"
 0,Crimp tool for stamped AT60/AT62 contacts,harness,"OPEN QUESTION, UNVERIFIED: the Deutsch HDT-48-00 is for Deutsch's own solid/machined contacts; whether it suits stamped Amphenol contacts is not verified. Do not buy until checked"
 0,Molex 0705430003 (SL 70543 shrouded latching header),-,"REMOVED: different series from the board's KK254 AE-6410 footprint (DigiKey 2026-12-20: SL 70543, shrouded 4-wall, latch holder)"
+0,Yageo RSF3WSJT-73-100R (13-RSF3WSJT-73-100RCT-ND) 100 ohm 3 W 5.0 x 15.5 mm,R12 FIT-IF-NEEDED,"Only if the bench short test shows F1 opens first: $0.33, 3246 in stock 2026-12-20 [DigiKey MCP]. Default is a wire link, which MUST be fitted"
