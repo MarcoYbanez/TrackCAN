@@ -315,7 +315,10 @@ buffer format is Kconfig), and `de-active` must be 0 (RM0399 Rev 5 33.7.5: DEPOL
   on the back, unchanged. Between them a 45-degree fan-in (6.0 mm straight behind the fingers, then jogs of 0.15-5.85 mm
   at 45 degrees, parallel on each side, all finishing by y = 11.9 mm) and the outline tapers 34 -> 20.5 mm at 45 degrees.
   Copper side faces down at both ends; laid flat, conductor k = U33 pin k = J1 pin k. Pin 1 and "THIS SIDE DOWN" printed
-  at both ends. The stiffener is one filled polygon alone on User.1 (x 6.75-27.25, y 74-80, no text); material,
+  at both ends. **Pin-1 check against the owner's photos [verified, 2026-12-21]:** original flex on U33 seen top face up, fingers toward the
+  viewer, board edge below, copper down: "1" at the LEFT, "40" at the RIGHT. The generator draws the copper-side view with the U33 end
+  at the top and pin 1 at the left; turning it over about the horizontal axis (U33 end now at the bottom, cable running away from
+  the viewer) keeps pin 1 at the left, so rev B matches with no change (checked by coordinates: XD(k) increases with k). The stiffener is one filled polygon alone on User.1 (x 6.75-27.25, y 74-80, no text); material,
   thickness and side are in `fab/LCD_Flex_ORDER_NOTES.md`, preview checks in `fab/LCD_Flex_JLC_CHECKLIST.md`.
 - **Flex 0.8 mm rules and numbers (TCAN-62).** JLC flex capabilities (jlcpcb.com/capabilities/flex-pcb-capabilities, fetched
   2026-12-21 with a plain request [verified]): 1 layer 0.5 oz: **3.5/3.5 mil (0.089 mm) trace/space**, 1 oz 4/4 mil; coverlay

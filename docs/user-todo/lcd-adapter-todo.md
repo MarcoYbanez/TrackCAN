@@ -30,7 +30,9 @@ arithmetic, [unverified] not checked.
       (a) pad **width** (flex fingers 0.45 mm; a pad of about 0.4-0.5 mm is expected, [unverified]);
       (b) pad **length** along the ribbon direction (flex 3.0 mm; the Rocktech drawing shows the old ribbon's fingers about
       1.0 mm long [inferred, low-resolution raster]; fingers longer than the pad can be trimmed with scissors);
-      (c) **which end is pin 1** (beep test in section 2) and that it is the left end when pad 3's side faces you as Fig. 9;
+      (c) pin 1 is **known** (your photos, 2026-12-21: printed "1" at the LEFT end and "40" at the RIGHT end of the row, flex top face up,
+      finger row toward you, board edge below, copper face down): the flex is built for exactly that, pin 1 at the left; the beep test
+      in section 2 stays as a confirmation only;
       (d) free space beside U33: the flex is **34 mm wide** at that end (finger span 31.2 mm + 1.4 mm each side) and its
       tail leaves the pads for 6 mm before it narrows; check nothing (standoff, connector, screw) is in the way, and the
       distance from the pad ends to the board edge or the nearest part (finger tips are 0.2 mm from the flex end).
@@ -119,7 +121,7 @@ I am not recommending one. If you pick A, ask the shop to do the pad measurement
 10. Alternatives if it will not work: the Adafruit 1436 / FFC route (option B) or a repair shop (A).
 
 - [ ] Before touching it: with the Discovery unpowered, beep U33 **pad 3** to ground (USB shield): it must beep
-      (GND). Pad 38 must not. This confirms which end is pin 1 before anything is removed.
+      (GND). Pad 38 must not. Pin 1 is already known from your photos (left end, section 0); this beep is the confirmation before anything is removed.
 - [ ] Remove the 4.3" panel's ribbon from the 40 pads and clean the pads: steps 1-3 of the procedure above. Keep the panel; it can be soldered back.
 - [ ] Solder the flex (steps 3-8 above), **printed side "U33 END: THIS SIDE DOWN" facing the board**, the flex leaving the pads in the
       same direction the old ribbon did, the "1" mark at U33 pad 1.
