@@ -13,6 +13,8 @@ Claude the results so they go into `docs/journal/`.
 - [to-buy.csv](to-buy.csv): the running DigiKey to-buy list for all node boards, one row per part with the node, refdes and purpose, stock and price checked on 2026-12-19, owned parts subtracted. Status says what needs your approval. Part numbers and quantities only (no personal data).
 - [power-torque-todo.md](power-torque-todo.md): constants and a validation pull for the offline power and torque estimate (TCAN-42).
 
+- [imu-calibration-todo.md](imu-calibration-todo.md): mount the IMU, level and forward-event calibration, verify (TCAN-48).
+
 Rules for this folder:
 
 - Part numbers and measurements only. No addresses, payment details or invoice scans

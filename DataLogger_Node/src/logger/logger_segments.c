@@ -190,3 +190,104 @@ bool seg_mode_tick(seg_mode_ctl_t *m, uint32_t now_ms)
 	}
 	return false;
 }
+
+/*******************************************************
+ * TCAN-51
+ *******************************************************/
+seg_group_t seg_group_of(uint32_t id)
+{
+	if (id == TRACKCAN_DATA_LOGGER_TIME_SYNC_FRAME_ID || id == TRACKCAN_DATA_LOGGER_TIME_SYNC_FOLLOW_UP_FRAME_ID)
+		return SEG_GRP_SYNC;
+	if (id >= TRACKCAN_DATA_LOGGER_GNSS_FIX_FRAME_ID && id <= TRACKCAN_DATA_LOGGER_GNSS_TIMING_FRAME_ID)
+		return SEG_GRP_GNSS;
+	if (id == TRACKCAN_DATA_LOGGER_IMU_ACCEL_FRAME_ID || id == TRACKCAN_DATA_LOGGER_IMU_GYRO_FRAME_ID)
+		return SEG_GRP_IMU;
+	return SEG_GRP_NONE;
+}
+
+unsigned seg_group_seq_byte(uint32_t id)
+{
+	/* the DBC: SyncSeq byte 0; NavSeq byte 6 except GnssMotion (0x512) byte 7; ImuSeq byte 6 (can/trackcan.dbc) */
+	if (seg_group_of(id) == SEG_GRP_SYNC)
+		return 0u;
+	return id == TRACKCAN_DATA_LOGGER_GNSS_MOTION_FRAME_ID ? 7u : 6u;
+}
+
+uint32_t seg_group_interval_ms(seg_group_t g)
+{
+	switch (g)
+	{
+	case SEG_GRP_GNSS: return SEG_DAILY_SLOW_MS; /* the owner's table says 1 to 10 Hz: the low end, an owner question */
+	case SEG_GRP_IMU: return SEG_DAILY_FAST_MS;	 /* 10 Hz (accelerometer, daily) */
+	default: return 0u;							 /* a sync pair is 1 Hz already: keep every one */
+	}
+}
+
+void seg_gdecim_init(seg_gdecim_t *d)
+{
+	memset(d, 0, sizeof(*d));
+}
+
+bool seg_daily_keep_frame(seg_decim_t *plain, seg_gdecim_t *groups, bool tx, uint32_t id, uint8_t dlc, const uint8_t data[8], uint32_t now_ms)
+{
+	seg_group_t grp = seg_group_of(id);
+	seg_group_state_t *s;
+	uint8_t seq;
+	uint32_t interval;
+
+	if (grp == SEG_GRP_NONE || dlc != 8u)
+		return seg_decim_keep(plain, tx, id, now_ms, seg_daily_interval_ms(id));
+	s = &groups->g[tx ? 1 : 0][grp];
+	seq = data[seg_group_seq_byte(id)];
+	if (s->have[0] && s->seq[0] == seq)
+		return s->keep[0];
+	if (s->have[1] && s->seq[1] == seq)
+		return s->keep[1];
+	/* the first frame of a new sequence number: decide for the whole epoch */
+	interval = seg_group_interval_ms(grp);
+	s->have[1] = s->have[0];
+	s->seq[1] = s->seq[0];
+	s->keep[1] = s->keep[0];
+	s->have[0] = true;
+	s->seq[0] = seq;
+	s->keep[0] = !s->kept_once || (uint32_t)(now_ms - s->last_kept_ms) >= interval;
+	if (s->keep[0])
+	{
+		s->kept_once = true;
+		s->last_kept_ms = now_ms;
+	}
+	return s->keep[0];
+}
+
+uint32_t seg_daily_rec_interval_ms(unsigned type)
+{
+	switch (type)
+	{
+	case 0x01: return SEG_DAILY_SLOW_MS;  /* GNSS epoch, as the frame group */
+	case 0x02: return SEG_REC_NEVER;	  /* raw IMU: high-resolution logs only */
+	case 0x03: return SEG_DAILY_FAST_MS;  /* processed IMU sample, 10 Hz */
+	default: return 0u;
+	}
+}
+
+void seg_rec_decim_init(seg_rec_decim_t *d)
+{
+	memset(d, 0, sizeof(*d));
+}
+
+bool seg_rec_keep(seg_rec_decim_t *d, unsigned type, uint32_t now_ms)
+{
+	uint32_t interval = seg_daily_rec_interval_ms(type);
+
+	if (interval == 0u)
+		return true;
+	if (interval == SEG_REC_NEVER || type >= 8u)
+		return false;
+	if ((d->seen & (1u << type)) == 0u || (uint32_t)(now_ms - d->last_ms[type]) >= interval)
+	{
+		d->seen |= (uint8_t)(1u << type);
+		d->last_ms[type] = now_ms;
+		return true;
+	}
+	return false;
+}
