@@ -37,7 +37,7 @@ Facts `[verified]` from DS20005282B:
 
 Cost: two 3-byte SPI reads per 100 ms in the low-priority CAN task (about 50 us of SPI at 1 MHz), nothing in the 5 ms poll, nothing in the safety/DAC tasks. `[derived]` There is no write path from this code to the DAC, the reader, or the ECU output.
 
-Limits `[unverified]`: (1) the node does not know whether a chip reset happens during the 100 ms window with a frame in flight; (2) a stuck-in-fallback filter is only retried after a reset, not periodically (filters cannot be rewritten in Normal mode without leaving it, which would stop transmitting); (3) overflow does not affect ACK or transmit is still not stated by the datasheet (TCAN-57 fact 9); (4) a missing chip (reads 0xFF) is now caught like a reset: the node re-inits and stops sending until it answers.
+Limits `[unverified]`: (1) the node does not know whether a chip reset happens during the 100 ms window with a frame in flight; (2) a stuck-in-fallback filter is only retried after a reset, not periodically (filters cannot be rewritten in Normal mode without leaving it, which would stop transmitting); (3) the datasheet still does not state that overflow leaves ACK and transmit alone (TCAN-57 fact 9); (4) a missing chip (reads 0xFF) is now caught like a reset: the node re-inits and stops sending until it answers.
 
 ## Dash
 
@@ -54,7 +54,7 @@ State logic (`dash_ethanol_state`, `DigitalDash_Node/shared/dash_view.c`), prior
 Owner direction (2026-12-21): the problem is shown on a **warning lamp** like the existing ones (hidden = the dim outline in the background, USER_1 cyan, USER_2 red), not in the box. The ethanol box now shows only the number, or `--` with no fresh data. Lamp states 3 and 4 need styles in SquareLine. No full-screen alert is added (policy still undecided).
 
 **The SquareLine export has no ethanol lamp object.** The code hooks `ui_ETH_REG` as a weak symbol: absent = NULL. Until it exists, the old red box stands in for FAULT and STALE (so a fault is never invisible); once `ui_ETH_REG` is exported the box goes back to plain and the lamp takes over. Owner steps in SquareLine Studio:
-1. Add an image object `ETH_REG` on Screen1 with an ethanol/fuel-drop icon, flag Hidden, same size and recolor setup as `CAL_REG` etc. (`UI/DigitalDash_480x272`, lamps 21x14 at y = -55).
+1. Add an image object `ETH_REG` on Screen1 with an ethanol/fuel-drop icon, flag Hidden, same size and recolor setup as `CEL_REG` etc. (`UI/DigitalDash_480x272`, lamps 21x14 at y = -55).
 2. Add its dim outline to the background image at that position (the other lamps' dim outlines are baked into `dash_bg2`).
 3. On `ETH_REG` define recolor styles: USER_2 red (copy CEL_REG), **USER_3 (degraded)** and **USER_4 (stale)** in two other distinguishable colours (suggest amber and white or violet), each with recolor opa 255.
 4. Re-export LVGL 9; the layout mismatch check (`dash_geometry`) may need its layout JSON regenerated.
