@@ -770,7 +770,7 @@ static void test_sync(void)
 	CHECK(!go_sync_followup(&f.g, 2011000, &fu)); /* no stamp yet */
 	go_sync_service(&f.g, &tb, 2012000); /* still waiting: no second pair */
 	CHECK(spsc_count(&f.can) == 0 && f.g.st.sync_started == 1);
-	go_sync_tx_done(&f.g, 2013000); /* the controller reports the 0x500 sent at 2 013 000 (end of frame) */
+	go_sync_tx_done(&f.g, f.g.sync.seq, 2013000); /* the controller reports the 0x500 sent at 2 013 000 (end of frame) */
 	CHECK(go_sync_followup(&f.g, 2014000, &fu));
 	/* SyncTxUs = 2 013 000 - 240 = 2 012 760 = 0x001EB658, lag to the PPS capture at 2 000 000 = 12 760 = 0x31D8 */
 	CHECK(fu.id == 0x501 && fu.data[0] == 1 && fu.data[1] == 0x5A);
@@ -784,7 +784,7 @@ static void test_sync(void)
 		fx_init(&f, GO_LOG_OFF, 8, 16);
 		go_sync_service(&f.g, &tb, 2010000);
 		(void)pop_can(&f, &s500, 1);
-		go_sync_tx_done(&f.g, 2013000);
+		go_sync_tx_done(&f.g, f.g.sync.seq, 2013000);
 		CHECK(go_sync_followup(&f.g, 2014000, &s501));
 		CHECK(!gi_sync_rx_feed(&rx, &s500, 1, &pr) && gi_sync_rx_feed(&rx, &s501, 2, &pr));
 		CHECK(pr.sync_seq == 1 && pr.sync_tx_us == 2012760u && pr.pps_valid && pr.pps_capture_us == 2000000u && pr.state == 1);
@@ -793,8 +793,8 @@ static void test_sync(void)
 	/* no new edge: no new pair before the 1.1 s fallback, however long since the last one (0.69 s here) */
 	fx_init(&f, GO_LOG_OFF, 8, 16);
 	go_sync_service(&f.g, &tb, 2010000);
-	go_sync_tx_done(&f.g, 2013000);
-	go_sync_tx_done(&f.g, 2099000); /* a second report for the same frame is ignored */
+	go_sync_tx_done(&f.g, f.g.sync.seq, 2013000);
+	go_sync_tx_done(&f.g, f.g.sync.seq, 2099000); /* a second report for the same frame is ignored */
 	CHECK(go_sync_followup(&f.g, 2100000, &fu) && fu.data[2] == 0x58 && fu.data[3] == 0xB6);
 	(void)pop_can(&f, c, 8);
 	go_sync_service(&f.g, &tb, 2700000);
@@ -803,7 +803,7 @@ static void test_sync(void)
 	/* a new PPS edge starts the next pair only after the minimum gap (a glitch pair 100 ms later does not) */
 	fx_init(&f, GO_LOG_OFF, 8, 16);
 	go_sync_service(&f.g, &tb, 2010000);
-	go_sync_tx_done(&f.g, 2013000);
+	go_sync_tx_done(&f.g, f.g.sync.seq, 2013000);
 	CHECK(go_sync_followup(&f.g, 2014000, &fu));
 	(void)pop_can(&f, c, 8);
 	tb.edges++; /* an edge at ~2 100 000: 90 ms after the last pair started */
@@ -817,10 +817,21 @@ static void test_sync(void)
 	CHECK(!go_sync_followup(&f.g, 3012000 + 400000, &fu) && f.g.sync.awaiting);
 	CHECK(!go_sync_followup(&f.g, 3012000 + 500001, &fu) && !f.g.sync.awaiting && f.g.st.sync_given_up == 1);
 
+	/* TCAN-75: a 0x500 stuck in a transmit mailbox (no ACK) is sent only after its pair was given up and the next one started: its report must not
+	 * stamp the new pair. */
+	fx_init(&f, GO_LOG_OFF, 8, 16);
+	go_sync_service(&f.g, &tb, 2010000); /* seq 1 */
+	go_sync_service(&f.g, &tb, 2010000 + 1100000); /* given up, seq 2 */
+	CHECK(f.g.sync.seq == 2 && f.g.sync.awaiting && f.g.st.sync_given_up == 1);
+	go_sync_tx_done(&f.g, 1, 3111000); /* the old seq 1 frame finally left */
+	CHECK(!go_sync_followup(&f.g, 3111500, &fu));
+	go_sync_tx_done(&f.g, 2, 3112000);
+	CHECK(go_sync_followup(&f.g, 3113000, &fu) && fu.data[0] == 2);
+
 	/* a lag over 65 534 us is sent as "no PPS": PpsLagUs 0xFFFF (stamp 70 ms after the capture at 2 000 000) */
 	fx_init(&f, GO_LOG_OFF, 8, 16);
 	go_sync_service(&f.g, &tb, 2010000);
-	go_sync_tx_done(&f.g, 2070240); /* + 70 000 us after the capture */
+	go_sync_tx_done(&f.g, f.g.sync.seq, 2070240); /* + 70 000 us after the capture */
 	CHECK(go_sync_followup(&f.g, 2071000, &fu) && fu.data[6] == 0xFF && fu.data[7] == 0xFF);
 
 	/* no PPS at all: the fallback sends a pair every 1.1 s, in state NoTime with PpsValid 0 and the invalid second */
@@ -829,7 +840,7 @@ static void test_sync(void)
 	fx_init(&f, GO_LOG_OFF, 8, 16);
 	go_sync_service(&f.g, &tb0, 500000); /* the very first call sends at once */
 	CHECK(pop_can(&f, c, 8) == 1 && (c[0].data[2] & 0x1F) == 0 && c[0].data[3] == 255 && c[0].data[4] == 0xFF && c[0].data[7] == 0xFF);
-	go_sync_tx_done(&f.g, 501000);
+	go_sync_tx_done(&f.g, f.g.sync.seq, 501000);
 	CHECK(go_sync_followup(&f.g, 502000, &fu) && fu.data[6] == 0xFF && fu.data[7] == 0xFF);
 	go_sync_service(&f.g, &tb0, 500000 + 1099999);
 	CHECK(spsc_count(&f.can) == 0);
