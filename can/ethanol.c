@@ -11,6 +11,8 @@
  * Includes
  *******************************************************/
 #include "ethanol.h"
+#include "ethanol_link.h"
+#include "ethanol_rx_filter.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -65,6 +67,7 @@
 /* MCP2515 registers */
 #define REG_CANSTAT 0x0E
 #define REG_CANCTRL 0x0F
+#define REG_EFLG 0x2D
 #define REG_CNF3 0x28
 #define REG_CNF2 0x29
 #define REG_CNF1 0x2A
@@ -91,6 +94,9 @@ static tcan_t l_can;
 static uint8_t l_heartbeat_counter;
 static bool l_ready;
 static bool l_abort_pending;
+static bool l_filter_ok; /* receive filter written and read back correctly */
+static eth_ovr_latch_t l_ovr;
+static bool l_reinit_seen; /* the MCP was found out of Normal mode and initialised again */
 
 /* Latest status from the safety logic. Copied under a critical section; never read while it is
  * being written. Initial values describe the boot state. */
@@ -172,6 +178,37 @@ static uint8_t mcp_read_status(void)
     return rx[1];
 }
 
+/* Writes every mask and filter register and both RXBnCTRL, then reads them all back. */
+static bool rx_filter_apply(void)
+{
+    bool ok = true;
+
+    for (unsigned i = 0; i < ETH_RX_SLOT_COUNT; i++) {
+        const uint8_t b = ETH_RX_SLOTS[i].base;
+        const uint16_t id = ETH_RX_SLOTS[i].id;
+
+        mcp_write_reg(b, ETH_RX_SIDH(id));
+        mcp_write_reg((uint8_t)(b + 1), ETH_RX_SIDL(id));
+        mcp_write_reg((uint8_t)(b + 2), 0); /* EID8: with RXM=00 these also match data byte 0/1 */
+        mcp_write_reg((uint8_t)(b + 3), 0); /* EID0 */
+    }
+    mcp_write_reg(REG_RXB0CTRL, ETH_RXB0CTRL);
+    mcp_write_reg(REG_RXB1CTRL, ETH_RXB1CTRL);
+
+    for (unsigned i = 0; i < ETH_RX_SLOT_COUNT; i++) {
+        const uint8_t b = ETH_RX_SLOTS[i].base;
+        const uint16_t id = ETH_RX_SLOTS[i].id;
+
+        ok &= mcp_read_reg(b) == ETH_RX_SIDH(id);
+        ok &= mcp_read_reg((uint8_t)(b + 1)) == ETH_RX_SIDL(id);
+        ok &= mcp_read_reg((uint8_t)(b + 2)) == 0;
+        ok &= mcp_read_reg((uint8_t)(b + 3)) == 0;
+    }
+    ok &= (mcp_read_reg(REG_RXB0CTRL) & ETH_RXB0CTRL_CHECK_MASK) == ETH_RXB0CTRL;
+    ok &= (mcp_read_reg(REG_RXB1CTRL) & ETH_RXB1CTRL_CHECK_MASK) == ETH_RXB1CTRL;
+    return ok;
+}
+
 /* Returns 0 on success. A missing chip reads 0xFF or 0x00, which fails the mode check. */
 static int mcp_init(void)
 {
@@ -190,8 +227,16 @@ static int mcp_init(void)
     }
 
     mcp_write_reg(REG_CANINTE, 0x00);  /* polled, no interrupts */
-    mcp_write_reg(REG_RXB0CTRL, 0x64); /* accept any frame, roll over into RXB1 */
-    mcp_write_reg(REG_RXB1CTRL, 0x60); /* accept any frame */
+    /*
+     * Receive filter (TCAN-57), written while still in Configuration mode (the only mode that
+     * allows it, and the only mode in which the registers read back). A failed readback never
+     * stops the node: it falls back to accept-all (the old setup) and carries on transmitting.
+     */
+    l_filter_ok = rx_filter_apply();
+    if (!l_filter_ok) {
+        mcp_write_reg(REG_RXB0CTRL, ETH_RXB0CTRL_ACCEPT_ALL);
+        mcp_write_reg(REG_RXB1CTRL, ETH_RXB1CTRL_ACCEPT_ALL);
+    }
 
     mcp_write_reg(REG_CANCTRL, MODE_NORMAL);
     busy_wait_us(1000);
@@ -359,8 +404,12 @@ static void publish(void)
         st = l_status;
         taskEXIT_CRITICAL();
 
-        /* Status carries the active fault code, so the dash and logger see every change. */
-        hb.status = st.fault_code;
+        /* Byte 0: FaultCode in bits 3:0 plus the three MCP health flags, so the dash and logger see every change. */
+        memset(&hb, 0, sizeof(hb));
+        hb.fault_code = st.fault_code & 0x0Fu;
+        hb.rx_filter_fault = l_filter_ok ? 0 : 1;
+        hb.rx_overflow = eth_ovr_active(&l_ovr, port_now_ms()) ? 1 : 0;
+        hb.mcp_reinit = l_reinit_seen ? 1 : 0;
         hb.counter = l_heartbeat_counter++;
         if (trackcan_heartbeat_ethanol_pack(buf, &hb, sizeof(buf)) > 0) {
             (void)tcan_tx(&l_can, TCAN_MSG_HEARTBEAT_ETHANOL, buf);
@@ -368,9 +417,36 @@ static void publish(void)
     }
 }
 
+/*
+ * Low-rate controller health (every ETH_LINK_CHECK_MS, two short SPI reads). Reports only: a lost
+ * frame or a reset controller never touches the safety tasks or the DAC.
+ *  - EFLG overflow bits: remembered for the heartbeat, then cleared on the chip so a new overflow
+ *    is seen again (the chip does not clear them itself).
+ *  - CANSTAT not Normal: the controller was reset (brown-out or glitch); run the full init again,
+ *    which rewrites the bit timing and the receive filter. Until it succeeds nothing is sent.
+ */
+static void link_check(void)
+{
+    uint8_t eflg = mcp_read_reg(REG_EFLG);
+
+    if (eth_ovr_update(&l_ovr, eflg, port_now_ms())) {
+        mcp_bit_modify(REG_EFLG, ETH_EFLG_OVR_MASK, 0);
+    }
+    if (eth_mcp_needs_reinit(mcp_read_reg(REG_CANSTAT))) {
+        l_ready = false;
+        l_reinit_seen = true;
+        l_abort_pending = false;
+        while (mcp_init() != 0) {
+            vTaskDelay(pdMS_TO_TICKS(CAN_INIT_RETRY_MS));
+        }
+        l_ready = true;
+    }
+}
+
 static void can_task(void *params)
 {
     (void)params;
+    uint32_t last_check_ms = 0;
 
     hw_init();
     (void)tcan_init(&l_can, &l_port, TCAN_NODE_ETHANOL);
@@ -383,6 +459,10 @@ static void can_task(void *params)
 
     while (1) {
         tcan_poll(&l_can);
+        if ((uint32_t)(port_now_ms() - last_check_ms) >= ETH_LINK_CHECK_MS) {
+            last_check_ms = port_now_ms();
+            link_check();
+        }
         publish();
         vTaskDelay(pdMS_TO_TICKS(CAN_TASK_PERIOD_MS));
     }
@@ -397,6 +477,11 @@ int ethanol_can_start(void)
                    pdPASS
                ? 0
                : -1;
+}
+
+bool ethanol_can_rx_filter_ok(void)
+{
+    return l_filter_ok;
 }
 
 void ethanol_can_set_status(const ethanol_can_status_t *status)

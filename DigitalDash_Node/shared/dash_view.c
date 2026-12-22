@@ -144,16 +144,37 @@ bool dash_oil_critical(dash_oil_crit_t *st, uint32_t now_ms, bool analog_valid, 
     return st->active;
 }
 
-dash_level_t dash_ethanol_level(bool data_valid, bool output_is_default, bool alert)
+dash_eth_state_t dash_ethanol_state(const struct dash_display *d)
 {
-    if (alert) {
-        return DASH_LEVEL_ALERT; /* critical, silent or never seen: red even though there may be no
-                                    number to show */
+    if (d->ethanol_state == TCAN_RX_STALE) {
+        return DASH_ETH_STALE;
     }
-    if (!data_valid) {
-        return DASH_LEVEL_NO_DATA;
+    if (d->ethanol_state != TCAN_RX_FRESH) {
+        return d->ethanol_alert ? DASH_ETH_STALE : DASH_ETH_NO_DATA; /* alert = silent past grace */
     }
-    return output_is_default ? DASH_LEVEL_ALERT : DASH_LEVEL_NORMAL;
+    if (d->ethanol_alert || d->ethanol_output_default || !d->ethanol_signal_valid ||
+        (d->ethanol_fault_code != 0 && d->ethanol_fault_code != 5)) {
+        return DASH_ETH_FAULT;
+    }
+    if (d->ethanol_dac_warning || d->ethanol_fault_code == 5 || d->ethanol_status_lost ||
+        d->ethanol_rx_filter_fault || d->ethanol_rx_overflow || d->ethanol_mcp_reinit) {
+        return DASH_ETH_DEGRADED;
+    }
+    return DASH_ETH_NORMAL;
+}
+
+uint8_t dash_ethanol_lamp(dash_eth_state_t st)
+{
+    switch (st) {
+    case DASH_ETH_DEGRADED:
+        return 3;
+    case DASH_ETH_FAULT:
+        return 2;
+    case DASH_ETH_STALE:
+        return 4;
+    default:
+        return 0;
+    }
 }
 
 dash_level_t dash_box_level(bool data_valid, int32_t value, const dash_limits_t *lim,

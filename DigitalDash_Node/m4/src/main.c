@@ -233,6 +233,7 @@ int main(void)
         snap.display.ethanol_state = TCAN_RX_FRESH;
         snap.display.ethanol_pct = 85;
         snap.display.ethanol_alert = false;
+        snap.display.ethanol_signal_valid = true;
         snap.display.lights_state = TCAN_RX_FRESH;
         snap.display.lights = drive.lights;
 #else

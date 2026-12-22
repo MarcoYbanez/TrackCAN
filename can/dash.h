@@ -48,7 +48,17 @@ struct dash_display {
     uint8_t ethanol_node_state;  /* 0 Boot, 1 Qualifying, 2 Ok, 3 Holding, 4 Critical */
     bool ethanol_output_default; /* the ECU is being given the E85 default, not a measurement */
     bool ethanol_alert;
-    uint8_t ethanol_fault_code; /* Heartbeat_Ethanol status: 0 none ... 6, see can/trackcan.dbc */
+    uint8_t ethanol_fault_code; /* Heartbeat_Ethanol FaultCode: 0 none ... 6, see can/trackcan.dbc */
+    bool ethanol_signal_valid;  /* Ethanol_Data SignalValid */
+    bool ethanol_dac_warning;   /* Ethanol_Data DacWarning (small readback difference) */
+    /* Heartbeat_Ethanol advisory bits (TCAN-57). They are only meaningful while the heartbeat is
+     * fresh. ethanol_status_lost is true when it is stale, or absent past the boot grace period
+     * (DASH_ETHANOL_BOOT_ALERT_MS): the display must treat that as degraded, never as "no fault".
+     * While it is true the three bits below read false. */
+    bool ethanol_status_lost;
+    bool ethanol_rx_filter_fault;
+    bool ethanol_rx_overflow;
+    bool ethanol_mcp_reinit;
 };
 
 #define DASH_ETHANOL_BOOT_ALERT_MS 2000u

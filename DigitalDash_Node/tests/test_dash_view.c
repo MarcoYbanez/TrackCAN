@@ -215,22 +215,79 @@ static void test_owner_thresholds(void)
           DASH_LEVEL_NO_DATA);
 }
 
-static void test_ethanol_level(void)
+static struct dash_display eth_base(void)
 {
-    /* (data valid, output is default, alert) */
-    CHECK(dash_ethanol_level(true, false, false) == DASH_LEVEL_NORMAL);
-    CHECK(dash_ethanol_level(true, true, false) == DASH_LEVEL_ALERT); /* defaulted E85: red */
-    CHECK(dash_ethanol_level(false, false, false) ==
-          DASH_LEVEL_NO_DATA); /* nothing yet, nothing wrong yet */
-    CHECK(dash_ethanol_level(false, true, false) ==
-          DASH_LEVEL_NO_DATA); /* stale data is no data, whatever the flag says */
+    struct dash_display d;
 
-    /* The alert makes the box red whether or not there is a number to show: critical with data, and
-     * silent or never seen without any. */
-    CHECK(dash_ethanol_level(true, false, true) == DASH_LEVEL_ALERT);
-    CHECK(dash_ethanol_level(false, false, true) == DASH_LEVEL_ALERT);
-    CHECK(dash_ethanol_level(false, true, true) == DASH_LEVEL_ALERT);
-    CHECK(dash_ethanol_level(true, true, true) == DASH_LEVEL_ALERT);
+    memset(&d, 0, sizeof(d));
+    d.ethanol_state = TCAN_RX_FRESH;
+    d.ethanol_signal_valid = true;
+    d.ethanol_pct = 85;
+    return d;
+}
+
+static void test_ethanol_state(void)
+{
+    struct dash_display d = eth_base();
+    CHECK(dash_ethanol_state(&d) == DASH_ETH_NORMAL);
+
+    /* Nothing yet, no alert: grey. Silent past the grace (alert) or stale: STALE, always. */
+    d.ethanol_state = TCAN_RX_NEVER;
+    CHECK(dash_ethanol_state(&d) == DASH_ETH_NO_DATA);
+    d.ethanol_alert = true;
+    CHECK(dash_ethanol_state(&d) == DASH_ETH_STALE);
+    d.ethanol_state = TCAN_RX_STALE;
+    d.ethanol_alert = false; /* stale is stale whatever the flag says */
+    CHECK(dash_ethanol_state(&d) == DASH_ETH_STALE);
+
+    /* FAULT: each Node-reported condition alone, on fresh data. */
+    d = eth_base();
+    d.ethanol_alert = true; /* Critical */
+    CHECK(dash_ethanol_state(&d) == DASH_ETH_FAULT);
+    d = eth_base();
+    d.ethanol_output_default = true;
+    CHECK(dash_ethanol_state(&d) == DASH_ETH_FAULT);
+    d = eth_base();
+    d.ethanol_signal_valid = false;
+    CHECK(dash_ethanol_state(&d) == DASH_ETH_FAULT);
+    for (uint8_t code = 1; code <= 15; code++) {
+        d = eth_base();
+        d.ethanol_fault_code = code;
+        /* 5 (watchdog reset since power-up) is advisory; every other nonzero code is a fault. */
+        CHECK(dash_ethanol_state(&d) == (code == 5 ? DASH_ETH_DEGRADED : DASH_ETH_FAULT));
+    }
+
+    /* DEGRADED: each advisory alone. */
+    d = eth_base();
+    d.ethanol_rx_filter_fault = true;
+    CHECK(dash_ethanol_state(&d) == DASH_ETH_DEGRADED);
+    d = eth_base();
+    d.ethanol_rx_overflow = true;
+    CHECK(dash_ethanol_state(&d) == DASH_ETH_DEGRADED);
+    d = eth_base();
+    d.ethanol_mcp_reinit = true;
+    CHECK(dash_ethanol_state(&d) == DASH_ETH_DEGRADED);
+    d = eth_base();
+    d.ethanol_dac_warning = true;
+    CHECK(dash_ethanol_state(&d) == DASH_ETH_DEGRADED);
+    d = eth_base();
+    d.ethanol_status_lost = true;
+    CHECK(dash_ethanol_state(&d) == DASH_ETH_DEGRADED);
+
+    /* Priority: FAULT beats DEGRADED, STALE beats FAULT. */
+    d = eth_base();
+    d.ethanol_rx_overflow = true;
+    d.ethanol_fault_code = 3;
+    CHECK(dash_ethanol_state(&d) == DASH_ETH_FAULT);
+    d.ethanol_state = TCAN_RX_STALE;
+    CHECK(dash_ethanol_state(&d) == DASH_ETH_STALE);
+
+    /* Lamp user state: dim for NORMAL and NO_DATA, 3 degraded, 2 fault (red), 4 stale. */
+    CHECK(dash_ethanol_lamp(DASH_ETH_NORMAL) == 0);
+    CHECK(dash_ethanol_lamp(DASH_ETH_NO_DATA) == 0);
+    CHECK(dash_ethanol_lamp(DASH_ETH_DEGRADED) == 3);
+    CHECK(dash_ethanol_lamp(DASH_ETH_FAULT) == 2);
+    CHECK(dash_ethanol_lamp(DASH_ETH_STALE) == 4);
 }
 
 static void test_oil_critical(void)
@@ -357,7 +414,7 @@ int main(void)
     test_box_levels();
     test_unset_limits_never_warn();
     test_owner_thresholds();
-    test_ethanol_level();
+    test_ethanol_state();
     test_oil_critical();
     test_box_fit();
     test_fmt_tenths();

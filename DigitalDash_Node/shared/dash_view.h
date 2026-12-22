@@ -21,6 +21,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "dash.h"
+
 /*******************************************************
  * Macros
  *******************************************************/
@@ -102,13 +104,30 @@ uint16_t dash_boost_fill_px(int32_t boost_psi_x10, const dash_config_t *cfg);
 /* Lamp state. A lamp that cannot be judged is dimmed, never normal. */
 dash_lamp_t dash_lamp(bool data_valid, bool condition_active);
 
-/* Ethanol box level. The box itself carries the ethanol problem (red box, red text); the
- * full-screen error is kept for riskier data. ALERT (red) when the Ethanol Node reports a critical
- * fault, has gone silent or never appeared (alert), or is feeding the ECU its default E85 instead
- * of a measurement (output_is_default, only meaningful with fresh data). NO_DATA (grey) only while
- * nothing is wrong yet but nothing has arrived. NORMAL otherwise. A defaulted value must never look
- * like a reading. */
-dash_level_t dash_ethanol_level(bool data_valid, bool output_is_default, bool alert);
+/* What the ethanol lamp shows (TCAN-57). Priority STALE > FAULT > DEGRADED > NORMAL.
+ *  NO_DATA   nothing received yet and still inside the boot grace period (lamp dim).
+ *  STALE     no Ethanol_Data frames: went silent, or never appeared after the grace period.
+ *  FAULT     the Node says the value is not a measurement or not trustworthy: Critical, the E85
+ *            default is being sent, SignalValid = 0, or a fault code 1-4 or 6.
+ *  DEGRADED  non-critical advisory: DAC warning, watchdog-reset code (5), RX filter fallback,
+ *            receive overflow, MCP re-init, or the heartbeat (the only carrier of these) lost.
+ *  NORMAL    everything else.
+ * The full-screen error is not used for any of them (alert policy, 2026-11-22). */
+typedef enum {
+    DASH_ETH_NO_DATA = 0,
+    DASH_ETH_NORMAL,
+    DASH_ETH_DEGRADED,
+    DASH_ETH_FAULT,
+    DASH_ETH_STALE,
+} dash_eth_state_t;
+
+dash_eth_state_t dash_ethanol_state(const struct dash_display *d);
+
+/* Ethanol warning lamp (owner, 2026-12-21: the ethanol problem is a lamp, not a box or text).
+ * Returns the lamp's LVGL user state: 0 = dim (lamp hidden, the outline in the background shows;
+ * NORMAL and NO_DATA), 3 = DEGRADED, 2 = FAULT (red, the same state the other lamps use for
+ * "active"), 4 = STALE. States 3 and 4 need a style in the SquareLine project (see m7 main.c). */
+uint8_t dash_ethanol_lamp(dash_eth_state_t st);
 
 /* Gauge box level with hysteresis. `prev` is the level shown last time. */
 dash_level_t dash_box_level(bool data_valid, int32_t value, const dash_limits_t *lim,

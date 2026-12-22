@@ -117,7 +117,7 @@ void dash_loopback_source_step(dash_loopback_source_t *s, const dash_sim_out_t *
     }
 
     if (step >= START_STEP_HB_ETHANOL && tcan_tx_due(&s->ethanol, TCAN_MSG_HEARTBEAT_ETHANOL)) {
-        struct trackcan_heartbeat_ethanol_t hb = {.status = 0, .counter = s->hb_ethanol++};
+        struct trackcan_heartbeat_ethanol_t hb = {.fault_code = 0, .counter = s->hb_ethanol++};
 
         if (trackcan_heartbeat_ethanol_pack(buf, &hb, sizeof(buf)) > 0) {
             (void)tcan_tx(&s->ethanol, TCAN_MSG_HEARTBEAT_ETHANOL, buf);

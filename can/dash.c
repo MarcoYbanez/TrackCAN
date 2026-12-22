@@ -121,6 +121,8 @@ void dash_can_get_display(struct dash_display *out)
             out->ethanol_node_state = e.state;
             out->ethanol_output_default = (e.output_is_default != 0);
             out->ethanol_alert = (e.critical != 0);
+            out->ethanol_signal_valid = (e.signal_valid != 0);
+            out->ethanol_dac_warning = (e.dac_warning != 0);
         }
     }
 
@@ -132,7 +134,22 @@ void dash_can_get_display(struct dash_display *out)
         out->ethanol_alert = true;
     }
 
-    if (tcan_rx_get(&l_can, TCAN_MSG_HEARTBEAT_ETHANOL, buf) != TCAN_RX_NEVER) {
-        out->ethanol_fault_code = buf[0];
+    /* The heartbeat is the only carrier of the fault code and the advisory bits, so a stale or
+     * missing one means "status unknown", not "no fault". */
+    {
+        tcan_rx_state_t hb_state = tcan_rx_get(&l_can, TCAN_MSG_HEARTBEAT_ETHANOL, buf);
+        struct trackcan_heartbeat_ethanol_t hb;
+
+        if (hb_state == TCAN_RX_FRESH &&
+            trackcan_heartbeat_ethanol_unpack(&hb, buf, TRACKCAN_HEARTBEAT_ETHANOL_LENGTH) == 0) {
+            out->ethanol_fault_code = hb.fault_code;
+            out->ethanol_rx_filter_fault = hb.rx_filter_fault != 0;
+            out->ethanol_rx_overflow = hb.rx_overflow != 0;
+            out->ethanol_mcp_reinit = hb.mcp_reinit != 0;
+        } else {
+            /* Stale (3 s) is always past the boot grace, so one test covers stale and never-seen. */
+            out->ethanol_status_lost =
+                (uint32_t)(l_can.port->now_ms() - l_init_ms) > DASH_ETHANOL_BOOT_ALERT_MS;
+        }
     }
 }
