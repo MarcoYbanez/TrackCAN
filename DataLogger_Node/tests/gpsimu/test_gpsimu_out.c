@@ -156,7 +156,7 @@ static void test_pairing_and_processing(void)
 	for (unsigned i = 0; i < 8; i++) {
 		CHECK(r[i].type == LR_IMU_RAW && r[i].len == LR_LEN_IMU_RAW);
 	}
-	CHECK(lr_dec_imu_raw(r[0].payload, r[0].len, &raw) && raw.raw_seq == 0 && !raw.untimed && !raw.gyro_settling && !raw.saturated && !raw.overflow_before);
+	CHECK(lr_dec_imu_raw(r[0].payload, r[0].len, &raw) && raw.raw_seq == 0 && !raw.untimed && !raw.gyro_settling && !raw.saturated && !raw.overflow_before && raw.clock_epoch == 0x5A && raw.temp == 0);
 	/* Placement: the first timestamp word is the first observation: x0 = 100 000 sensor us (4000 ticks x 25 us), y0 = read 5 000 000 - 2 500 = 4 997 500.
 	 * Pair n sits at x = 100 000 + round(n x 47 998 mticks x 25 us / 1e6...) = +0, 1200, 2400, 3600, 4800, 6000, 7200, 8400 us (47 998 x 250 / 10 000 =
 	 * 1199.95 per sample, rounded per sample) so sample_us = 4 997 500 + that. */
@@ -674,6 +674,8 @@ static void test_second_and_file_start(void)
 	h.imu_comm_err = 6;
 	h.can_tx_dropped = 7;
 	h.reset_count = 1;
+	h.cal_valid = true;
+	h.imu_stale = true;
 	go_on_second(&f.g, &tb, &h, 2500, 2500000);
 	n = pop_rec(&f, r, 8);
 	CHECK(n == 2 && r[0].type == LR_TIME && r[1].type == LR_HEALTH && r[0].t_ms == 2500);
@@ -683,6 +685,8 @@ static void test_second_and_file_start(void)
 		  lh.queue_overflow == 4 && lh.gnss_comm_err == 5 && lh.imu_comm_err == 6 && lh.can_tx_dropped == 7 && lh.reset_count == 1 && lh.log_dropped == 0);
 	n = pop_can(&f, c, 8);
 	CHECK(n == 2 && c[0].id == 0x5E0 && c[1].id == 0x5E1);
+	CHECK(c[0].dlc == 8 && c[1].dlc == 8); /* a frame of another length is counted bad by every receiver */
+	CHECK(c[0].data[2] == 0x0A); /* CalValid bit 1, ImuStale bit 3 */
 	CHECK(c[0].data[0] == 0x01 && c[0].data[1] == 0x23); /* schema 1.0: major in bits 0-3; GnssState 3 | ImuState 2 << 4 */
 	CHECK(c[1].data[0] == 0x02 && c[1].data[1] == 0x01 && c[1].data[2] == 3 && c[1].data[3] == 4 && c[1].data[4] == 5 && c[1].data[5] == 6 && c[1].data[6] == 7 && c[1].data[7] == 1);
 
@@ -692,8 +696,8 @@ static void test_second_and_file_start(void)
 	go_on_second(&f.g, &tb0, &h, 3000, 3000000);
 	n = pop_rec(&f, r, 8);
 	CHECK(n == 2 && lr_dec_time(r[0].payload, r[0].len, &t) && t.sync_state == 0 && !t.time_valid && !t.pps_valid && t.time_unc_10us == 255 && t.unix_sec == 0xFFFFFFFFu &&
-		  t.pps_capture_us == 0 && t.skew_ppb == INT32_MIN);
-	(void)pop_can(&f, c, 8);
+		  t.pps_capture_us == 0 && t.skew_ppb == INT32_MIN && t.pps_jitter_us == 255 && t.holdover_age_s == 255);
+	CHECK(pop_can(&f, c, 8) == 2 && c[0].data[5] == 255 && c[0].data[6] == 255); /* HoldoverAgeS 255 = never locked, PpsJitterUs 255 = unknown */
 
 	/* file start: header, calibration, time; daily flag, range, exact period */
 	go_set_mode(&f.g, GO_LOG_OFF);
@@ -704,6 +708,7 @@ static void test_second_and_file_start(void)
 	CHECK(hd.unix_sec == S0 + 3 && hd.us_in_sec == 0); /* 4 000 000 us is 2 s after the edge at 2 000 000, which stamps S0 + 1: second S0 + 3, 0 us in it */
 	CHECK(lr_dec_cal(fs[1].payload, fs[1].len, &cal) && cal.accel_fs_g == 16 && cal.gyro_fs_dps == 2000 && cal.odr_hz == 833 && cal.period_mticks == 47998 &&
 		  cal.quality == LR_Q_NONE && !cal.cal_applied && !cal.cal_valid);
+	CHECK(cal.gyro_bias_cdps[0] == INT16_MIN && cal.gyro_bias_cdps[1] == INT16_MIN && cal.gyro_bias_cdps[2] == INT16_MIN); /* no bias was subtracted: unknown, not 0.00 */
 	CHECK(spsc_count(&f.recs) == 0 && spsc_count(&f.can) == 0); /* file start only fills the caller's array */
 }
 
@@ -724,6 +729,7 @@ static void test_range_parameter(void)
 	c.accel_fs_g = 8;
 	c.gyro_fs_dps = 1000;
 	go_init(&g2, &c, &f.recs, &f.can, 0x5A);
+	CHECK(g2.settle_left == 59); /* the gyro start-up mask is armed by go_init: 70 ms x 833 Hz */
 	go_set_mode(&g2, GO_LOG_HIGHRES);
 	g2.settle_left = 0;
 	feed(&g2, 0, 8, 4096, 1000, true);

@@ -447,6 +447,12 @@ static uint8_t unc_10us(const struct gi_tb_status *st)
 	return u > 254u ? 254u : (uint8_t)u;
 }
 
+/* The estimator's sigma is 0 until it has seen an edge: that is "no information", not "no jitter" (schema: 255 = unknown). */
+static uint8_t jitter_us(const struct gi_tb_status *st)
+{
+	return st->time_valid ? st->jitter_us : 255u;
+}
+
 static void make_time(struct go *g, struct gi_tb *tb, uint32_t now_ms, uint32_t now_us, struct lr_time *t)
 {
 	struct gi_tb_status st;
@@ -459,7 +465,7 @@ static void make_time(struct go *g, struct gi_tb *tb, uint32_t now_ms, uint32_t 
 	t->time_valid = st.time_valid;
 	t->time_unc_10us = unc_10us(&st);
 	t->holdover_age_s = st.holdover_age_s;
-	t->pps_jitter_us = st.jitter_us;
+	t->pps_jitter_us = jitter_us(&st);
 	t->sync_seq = g->sync.seq;
 	t->pps_capture_us = tb->have_ok ? tb->last_ok_us : 0u; /* also in holdover: the offline model needs the last edge */
 	t->unix_sec = tb->have_ok ? tb->last_edge_unix : GI_U32_INVALID;
@@ -514,7 +520,7 @@ void go_on_second(struct go *g, struct gi_tb *tb, const struct go_health_in *h, 
 	s.gnss_stale = h->gnss_stale;
 	s.imu_stale = h->imu_stale;
 	s.holdover_age_s = st.holdover_age_s;
-	s.pps_jitter_us = st.jitter_us;
+	s.pps_jitter_us = jitter_us(&st);
 	memset(&c, 0, sizeof(c));
 	c.imu_dropped = h->imu_dropped;
 	c.fifo_overflow = h->fifo_overflow;

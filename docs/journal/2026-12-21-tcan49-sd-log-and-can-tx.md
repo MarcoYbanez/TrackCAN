@@ -4,7 +4,7 @@ Follows `2026-12-21-tcan49-gpsimu-firmware.md` (sensor layer, PR #51). **Compile
 
 ## What was built
 
-`DataLogger_Node/src/gpsimu/gpsimu_out.{h,c}`: portable output side (host tested, `tests/gpsimu/test_gpsimu_out.c`, 391 checks, hand-computed expectations; `scripts/mutation_check_gpsimu_out.py`: 108 of 108 mutations killed). The Zephyr glue is in `gpsimu_zephyr.c` (sensor thread), `sd_logger.c` (SD thread) and `can/datalogger.c` (CAN thread).
+`DataLogger_Node/src/gpsimu/gpsimu_out.{h,c}`: portable output side (host tested, `tests/gpsimu/test_gpsimu_out.c`, 400 checks, hand-computed expectations; `scripts/mutation_check_gpsimu_out.py`: 111 of 111 mutations killed). The Zephyr glue is in `gpsimu_zephyr.c` (sensor thread), `sd_logger.c` (SD thread) and `can/datalogger.c` (CAN thread).
 
 Data flow, one consumer per ring: sensor thread polls the IMU and GNSS, then empties the item and epoch rings into the output side, which makes (a) `go_rec` records into a 1024-entry ring for the SD thread and (b) `tcan_frame_t` into a 64-entry ring for the CAN thread. Both rings drop the newest and count when full. A slow card therefore never delays a sensor read, and a missing card or bus never touches the other side. The item ring is emptied every 5 ms by the sensor thread itself, so a card stall cannot overflow the FIFO path; only the record ring (about 1 s of high-res output) absorbs it.
 
@@ -38,7 +38,7 @@ CAN thread: at most 4 extra frames per 5 ms pass (800 per second available), a f
 
 ## Provisional: sample time on the producer clock (TCAN-47 B9 NOT done)
 
-Nothing matches INT1 captures to FIFO words yet (the journal says that needs a decision). Until then `sample_us` is placed by the same `gi_clk_est` fed with (sensor time of a timestamp word, producer clock at the start of the poll that read it minus 2.5 ms), one observation per 100 ms. **The error is the read delay: 0 to 5 ms plus SPI time, not the tens of microseconds B9 gives. [unverified]** Samples before the first observation are `Untimed` (raw) and produce no processed sample. The log has no flag that says "provisional"; this page is that statement. Replace `place_observe` when B9 exists.
+Nothing matches INT1 captures to FIFO words yet (the journal says that needs a decision). Until then `sample_us` is placed by the same `gi_clk_est` fed with (sensor time of a timestamp word, producer clock at the start of the poll that read it minus 2.5 ms), one observation per 100 ms. **The error is the read delay: 0 to 5 ms plus SPI time, not the tens of microseconds B9 gives. [unverified]** Samples before the first observation are `Untimed` (raw) and produce no processed sample. The log has no flag that says "provisional" (a proposed header bit is in `docs/log-format-gpsimu.md` 3.3); that page and this one are the statement. Replace `place_observe` when B9 exists.
 
 ## Remaining (owner or later)
 
@@ -55,3 +55,7 @@ Nothing matches INT1 captures to FIFO words yet (the journal says that needs a d
 3. Pull the card or use a slow one: markers `log_dropped`, health record `LogDropped` rises, IMU `words` and `ovf` on the bench line stay as before (no sensor stall).
 4. CAN: scope or analyser on the bus: 0x520/0x521 at 104 per second, 0x510-0x514 together 10 per second, 0x500 then 0x501 about once per PPS; `CanTxDropped` in 0x5E1 stays 0. Compare the 0x500 start of frame with `SyncTxUs` (bench B4) to find the real bias of the 240 us assumption.
 5. Range: rebuild with `-DDATALOGGER_IMU_ACCEL_FS_G=8`; the calibration record in the log must say 8 and 1 g must read about 1000 mg on the right axis (sensor axes until calibrated).
+
+## Independent verification, 2026-12-21 (PR #54 review)
+
+One defect fixed: the 0x5E0 `PpsJitterUs` and the time record's `PpsJitterUs` were 0 ("no jitter") before the first PPS edge, because the estimator's sigma starts at 0; they are now 255 (unknown) until time is valid (`jitter_us()` in `gpsimu_out.c`, test added). Tests added for the 0x5E0 DLC and bytes 2, 5, 6, the calibration record's "gyro bias unknown", the raw record's clock epoch and temperature, and the start-up mask armed by `go_init`. Not tested on the host, only compiled: `extra_tx` in `can/datalogger.c`, `write_recs` and the rotation glue in `sd_logger.c`, and the Zephyr glue; they need the bench steps above.
