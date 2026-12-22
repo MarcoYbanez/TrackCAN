@@ -19,11 +19,6 @@
 #include "logger/sd_logger.h"
 #endif
 
-/* GPIO */
-// #define IN_PIN DT_ALIAS(in)
-const struct gpio_dt_spec gp_pin = GPIO_DT_SPEC_GET(DT_PATH(user, out_pin), gpios);
-const struct gpio_dt_spec in_pin = GPIO_DT_SPEC_GET(DT_PATH(user, in_pin), gpios);
-
 /* RANDOM GENERATOR */
 #define RAND_GEN DT_ALIAS(rand_gen)
 const struct device *random_gen = DEVICE_DT_GET(RAND_GEN);
@@ -149,24 +144,6 @@ int main(void)
 		  .count = 1 },
 	};
 
-	if (!gpio_is_ready_dt(&gp_pin))
-	{
-		printf("GPIO GP BAD");
-	}
-	else
-	{
-		printf("GPIO ENG GP GOOOD\n");
-	}
-
-	if (!gpio_is_ready_dt(&in_pin))
-	{
-		printf("GPIO IN BAD");
-	}
-	else
-	{
-		printf("GPIO ENG GP GOOOD\n");
-	}
-
 	if (!spi_is_ready_dt(&eng_spi))
 	{
 		printf("GPIO ENG SPI BAD");
@@ -178,9 +155,6 @@ int main(void)
 
 	printf("GPIO READY\n");
 
-	gpio_pin_configure_dt(&gp_pin, GPIO_OUTPUT_ACTIVE);
-	gpio_pin_configure_dt(&gp_pin, GPIO_INPUT);
-
 	while (1)
 	{
 		uint32_t x = 100;
@@ -188,10 +162,8 @@ int main(void)
 		// int ret = entropy_get_entropy(random_gen, (uint8_t *)&x, sizeof(x));
 
 		printf("true random number: %u\n", (uint32_t)x);
-		printf("PIN READ: %u\n", (uint32_t)gpio_pin_get_raw(in_pin.port, in_pin.pin));
-		printf("PIN OUT: %u\n", (uint32_t)gpio_pin_get_dt(&gp_pin));
 
-		for (int i = 0; i < 3; ++i)
+		for (int i = 0; i < 8; ++i) /* CH1-CH8 of the Rev B board (MCP3208 CH0-CH7) */
 		{
 			spi_transceive_dt(&eng_spi, &tx_channels[i], &rx_channels[i]);
 			char *res = (char *)rx_channels[i].buffers[0].buf;

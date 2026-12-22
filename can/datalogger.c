@@ -314,6 +314,14 @@ void datalogger_can_set_sample(const struct datalogger_sample *sample)
     k_spin_unlock(&l_lock, key);
 }
 
+void datalogger_can_set_lights(uint16_t lights)
+{
+    k_spinlock_key_t key = k_spin_lock(&l_lock);
+
+    l_sample.lights = lights;
+    k_spin_unlock(&l_lock, key);
+}
+
 tcan_rx_state_t datalogger_can_get(tcan_msg_t msg, uint8_t data[TCAN_MAX_DLC])
 {
     k_spinlock_key_t key = k_spin_lock(&l_lock);

@@ -2,8 +2,6 @@
 		aliases{
 				rand-gen = &trng;
 				eng-spi = &engine_management_spi;
-				out = &out;
-				in = &in;
 		};
 
 		chosen {
@@ -13,19 +11,16 @@
 
     };
 
-		user
-		{
-				compatible = "gpio-leds";
-				out: out-pin{
-						gpios = <&gpio2 17 GPIO_ACTIVE_HIGH>;
-						label = "my pin";
-				};
-
-				in: in-pin{
-						gpios = <&gpio2 10 GPIO_ACTIVE_HIGH>;
-						label = "my in pin";
-				};
-		};
+	/* Rev B dash-lamp inputs OPT1..OPT12 (TCAN-8): Teensy pins 2-12 and 24, through an optocoupler with a 10k pull-up to 3.3 V,
+	 * so the pin reads LOW while the lamp is ON (PCB/Datalogger_RevB/docs/design-notes.md section 2). Port and bit per pin are
+	 * PJRC's CORE_PINn_BIT / CORE_PINn_PORTREG (cores/teensy4/core_pins.h; fast GPIO6/7/9 = GPIO1/2/4). Raw levels: the
+	 * polarity lives in src/lamps/lamp_inputs.c. These pins must stay inputs: never drive them. */
+	zephyr,user {
+		lamp-gpios = <&gpio4 4 0>, <&gpio4 5 0>, <&gpio4 6 0>, <&gpio4 8 0>, /* OPT1-4: pins 2, 3, 4, 5 */
+			     <&gpio2 10 0>, <&gpio2 17 0>, <&gpio2 16 0>, <&gpio2 11 0>, /* OPT5-8: pins 6, 7, 8, 9 */
+			     <&gpio2 0 0>, <&gpio2 2 0>, <&gpio2 1 0>, /* OPT9-11: pins 10, 11, 12 */
+			     <&gpio1 12 0>; /* OPT12: pin 24 */
+	};
 };
 
 &lpspi3{
@@ -80,6 +75,10 @@
 };
 
 &gpio2{
+		status = "okay";
+};
+
+&gpio4{
 		status = "okay";
 };
 
