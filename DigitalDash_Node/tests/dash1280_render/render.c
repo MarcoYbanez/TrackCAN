@@ -134,6 +134,16 @@ static void scenarios(const char *dir, const char *layout, update_t update)
     update(&s, true, t);
     save(dir, layout, "eth-stale");
 
+    s = normal();
+    s.display.lights = 0x0084u; /* left turn, high beam */
+    update(&s, true, t);
+    save(dir, layout, "turn-highbeam");
+    s.display.lights = 0x01FFu; /* every lamp, with a three-digit speed beside the arrows */
+    s.can_state = DASH_CAN_HW_PASSIVE;
+    s.speed_kmh_x100 = 20600;
+    update(&s, true, t);
+    save(dir, layout, "all-lamps");
+
     /* No data: nothing is shown as normal. */
     memset(&s, 0, sizeof(s));
     update(&s, true, t);
@@ -228,8 +238,18 @@ int main(int argc, char **argv)
         s.display.oil_pressure_psi_x10 = 149;
         vm_update(&st, &vm, &s, true, 0);
         assert(vm.coolant_warn && vm.oil_t_warn && vm.oil_p_warn && !vm.alert);
+        s.display.lights = 0x0084u; /* left turn + high beam, as in test_logger_core.c */
+        vm_update(&st, &vm, &s, true, 0);
+        assert(vm.turn_l == DASH_LAMP_ACTIVE && vm.high_beam == DASH_LAMP_ACTIVE &&
+               vm.turn_r == DASH_LAMP_NORMAL);
+        s.display.lights = 0x0008u;
+        vm_update(&st, &vm, &s, true, 0);
+        assert(vm.turn_l == DASH_LAMP_NORMAL && vm.high_beam == DASH_LAMP_NORMAL &&
+               vm.turn_r == DASH_LAMP_ACTIVE);
         memset(&s, 0, sizeof(s));
         vm_update(&st, &vm, &s, true, 0);
+        assert(vm.turn_l == DASH_LAMP_NOT_LIT && vm.turn_r == DASH_LAMP_NOT_LIT &&
+               vm.high_beam == DASH_LAMP_NOT_LIT);
         assert(!strcmp(vm.coolant, "--") && !strcmp(vm.speed, "--") && vm.rpm < 0);
         vm_update(&st, &vm, &s, false, 0);
         assert(vm.alert);

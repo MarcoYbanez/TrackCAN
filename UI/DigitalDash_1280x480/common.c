@@ -5,7 +5,10 @@
 
 #define LIGHT_CHECK_ENGINE 0x0001u
 #define LIGHT_OIL_WARNING 0x0002u
+#define LIGHT_LEFT_TURN 0x0004u
+#define LIGHT_RIGHT_TURN 0x0008u
 #define LIGHT_FUEL_LOW 0x0020u
+#define LIGHT_HIGH_BEAM 0x0080u
 #define LIGHT_CHARGE_WARNING 0x0100u
 
 void vm_init(vm_state_t *st)
@@ -87,6 +90,10 @@ void vm_update(vm_state_t *st, vm_t *vm, const dash_snapshot_t *s, bool link_ok,
         (s->extra_valid & DASH_EXTRA_CAN) != 0 && s->can_state != DASH_CAN_HW_UNKNOWN,
         s->can_state == DASH_CAN_HW_PASSIVE || s->can_state == DASH_CAN_HW_BUS_OFF ||
             s->can_state == DASH_CAN_HW_STOPPED || s->can_state == DASH_CAN_HW_INIT_FAILED);
+
+    vm->turn_l = dash_lamp(lights, lights && (d->lights & LIGHT_LEFT_TURN));
+    vm->turn_r = dash_lamp(lights, lights && (d->lights & LIGHT_RIGHT_TURN));
+    vm->high_beam = dash_lamp(lights, lights && (d->lights & LIGHT_HIGH_BEAM));
 
     vm->eth_st = dash_ethanol_state(d);
     vm->eth_on = dash_ethanol_box_on(vm->eth_st, now_ms);

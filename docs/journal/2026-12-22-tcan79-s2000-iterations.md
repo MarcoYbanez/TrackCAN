@@ -14,7 +14,7 @@ Changed from B in all three:
 
 - Segment digits only for the speed. Sensors use upright Barlow digits, all the same width
   (`fonts/tabular.py`), so a value does not shift sideways as it changes.
-- No box outlines and no ghost "888". Healthy lamps are quiet text; only an active lamp is filled.
+- No box outlines and no ghost "888". Lamps: see the last section.
 - A warning fills the whole cell red with white text. The ethanol accent is unchanged in meaning.
 - The tach arc is flatter (56 px drop, was 100), which frees height for the numbers.
 - Ethanol shows `72 %` instead of `E72`.
@@ -24,7 +24,7 @@ The arc tach moved to `arc_tach.c`, shared with B. A and B render byte-identical
 `-14.7` psi boost wrapped in the first version of D and read as `-14.`. Fixed, and the host render
 now fails if any single-line label wraps.
 
-Host counts, nothing timed on the board: LVGL heap C 147 KB, D 184 KB, E 172 KB (B 205 KB). Mean
+Host counts, nothing timed on the board: LVGL heap C 152 KB, D 189 KB, E 177 KB (B 205 KB). Mean
 redrawn pixels per update C 91k, D 89k, E 101k (B 77k). The firmware pool is still 64 KB, so it has to
 grow for any of them. No night colours in these three yet.
 
@@ -33,3 +33,15 @@ grow for any of them. No night colours in these three yet.
 The owner chose D and asked for fuel on the left, boost with the bar on the right, and the bottom row
 in the order battery, ethanol, AFR, oil pressure, oil temp, coolant. The boost bar uses the existing
 `dash_boost_fill_px()` scale. Coolant has no bar now; its cell still turns red at the limit.
+
+## Lamps cleaned up, turn signals and high beam added
+
+- TMP, TC and GPS are gone: no data source. CEL, OIL, BAT and CAN became ENGINE, OIL, CHARGE and CAN.
+  They are hidden while healthy, red when active, and a grey outline when there is no data.
+- Green turn arrows sit either side of the speed, with a blue high beam symbol by the left arrow. Hidden
+  when off, grey when there is no data. The same change applies to C and E.
+- Source: `DataLogger_Lights` (0x201), left 0x04, right 0x08, high beam 0x80, sent every 100 ms. The
+  Datalogger code that reads the lamp inputs exists (`DataLogger_Node/src/lamps/`) but has not run on
+  hardware, and its input-to-lamp order is assumed. It needs the Rev B board wired to the lamp wires.
+- Keep the factory turn and high beam indicators visible until this works in the car.
+- The same message also carries door open and e-brake. Neither is drawn yet.
