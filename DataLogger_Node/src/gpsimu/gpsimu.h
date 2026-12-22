@@ -15,6 +15,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "gpsimu_out.h"
 #include "imu_ism330.h"
 #include "trackcan_gpsimu.h"
 
@@ -35,9 +36,23 @@ struct gpsimu_stats {
 /* Starts everything. Returns 0, or a negative errno-style value when a device is not ready (then nothing runs). The IMU and GNSS may still fail to
  * come up later: look at the stats. */
 int gpsimu_start(void);
-/* Non-blocking readers for the logger. */
+/* Raw ring readers (TCAN-49 original interface). Each ring has ONE consumer and since the output side exists it is the sensor thread (gpsimu_out):
+ * do not call these once gpsimu_start() has run. The SD log and the CAN frames are fed from the output side, below. */
 bool gpsimu_pop_epoch(struct gi_gnss_epoch *e);
 bool gpsimu_pop_imu_item(struct imu_item *it);
+
+/* ---- SD log side. Called from the SD logger thread only; none of it blocks for long (gpsimu_file_start waits at most 100 ms). ---- */
+/* What the sensor thread should make records for: 0 off, 1 daily (thinned, no raw IMU), 2 high-res. Set to 0 whenever no file is open. */
+void gpsimu_set_log_mode(int mode);
+/* The three records every file starts with (header, calibration, time), made by the sensor thread at this moment. False when the layer is not running. */
+bool gpsimu_file_start(bool daily, bool continued, struct go_rec out[3]);
+bool gpsimu_pop_rec(struct go_rec *r);
+bool gpsimu_rec_pending(void);
+void gpsimu_rec_flush(void);
+
+/* ---- CAN side. Called from the CAN thread (datalogger.c). ---- */
+bool gpsimu_can_pop(tcan_frame_t *f);          /* the next GPS/IMU frame to send; the 0x501 follow-up first when it is ready */
+void gpsimu_can_tx_done(uint32_t id, int error); /* the controller reported a frame sent: stamps the 0x500 */
 void gpsimu_get_stats(struct gpsimu_stats *s);
 /* The producer clock now, microseconds (GPT2 counter). */
 uint32_t gpsimu_now_us(void);

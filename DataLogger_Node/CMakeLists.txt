@@ -30,6 +30,7 @@ target_sources(app PRIVATE
 	src/logger/logger_segments.c
 )
 if(DATALOGGER_CAN)
+	target_compile_definitions(app PRIVATE DATALOGGER_CAN_ON=1)
 	target_sources(app PRIVATE
 		${TRACKCAN_PATH}/can/datalogger.c
 		src/lamps/lamp_inputs.c
@@ -59,6 +60,8 @@ if(DATALOGGER_GPSIMU)
 		src/gpsimu/gnss_pipe.c
 		src/gpsimu/imu_ism330.c
 		src/gpsimu/gpt_capture.c
+		src/gpsimu/gpsimu_out.c
+		src/logger/logger_records.c
 		${TRACKCAN_PATH}/can/common/trackcan_gpsimu.c
 	)
 	if(NOT DATALOGGER_CAN)
@@ -67,7 +70,10 @@ if(DATALOGGER_GPSIMU)
 			${TRACKCAN_PATH}/can/generated/trackcan.c
 		)
 	endif()
-	target_compile_definitions(app PRIVATE DATALOGGER_GPSIMU=1)
+	# THE IMU range (TCAN-49): accel 2, 4, 8 or 16 g; gyro 125, 250, 500, 1000 or 2000 dps (4000 is refused: the CAN schema stops at 3276.7).
+	set(DATALOGGER_IMU_ACCEL_FS_G 16 CACHE STRING "IMU accelerometer range in g (2, 4, 8, 16)")
+	set(DATALOGGER_IMU_GYRO_FS_DPS 2000 CACHE STRING "IMU gyroscope range in dps (125, 250, 500, 1000, 2000)")
+	target_compile_definitions(app PRIVATE DATALOGGER_GPSIMU=1 DATALOGGER_IMU_ACCEL_FS_G=${DATALOGGER_IMU_ACCEL_FS_G} DATALOGGER_IMU_GYRO_FS_DPS=${DATALOGGER_IMU_GYRO_FS_DPS})
 	if(DATALOGGER_GPSIMU_BENCH)
 		target_compile_definitions(app PRIVATE DATALOGGER_GPSIMU_BENCH=1)
 	endif()

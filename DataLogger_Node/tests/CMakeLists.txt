@@ -97,3 +97,11 @@ foreach(t test_gnss_ubx test_imu_ism330 test_capture_pipe test_gpsimu_out)
 		add_test(NAME ${t} COMMAND ${t})
 	endif()
 endforeach()
+
+# A whole log written through the real line format (with forced record drops) must pass the repository's own checker and exporter (TCAN-49 output side).
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_FOUND)
+	set(GL ${CMAKE_CURRENT_BINARY_DIR}/gpsimu_out_log)
+	add_test(NAME gpsimu_out_log_check COMMAND sh -c
+		"mkdir -p ${GL} && $<TARGET_FILE:test_gpsimu_out> --write-log ${GL}/LOG0001.CSV && ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_LIST_DIR}/../../scripts/check_datalogger_log.py ${GL}/LOG0001.CSV && ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_LIST_DIR}/../../scripts/export_gpsimu_log.py ${GL}/out ${GL}/LOG0001.CSV")
+endif()

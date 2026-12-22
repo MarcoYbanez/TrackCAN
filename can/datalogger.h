@@ -75,4 +75,17 @@ void datalogger_can_set_button_cb(datalogger_can_button_cb_t cb);
  */
 void datalogger_can_set_logger_status(unsigned mode, unsigned card_state);
 
+/*
+ * Extra frames (TCAN-49: the GPS/IMU block 0x500 to 0x5E1). NULL by default, so a build without a provider sends nothing new. The CAN thread asks
+ * pop() for at most a few frames per 5 ms pass and keeps a frame the controller refused for a few passes before dropping it (counted). tx_done is
+ * called when the controller reports a frame sent (error 0) or failed, from the driver's context: it must not block.
+ */
+struct datalogger_can_extra {
+    bool (*pop)(tcan_frame_t *frame);
+    void (*tx_done)(uint32_t id, int error);
+};
+void datalogger_can_set_extra(const struct datalogger_can_extra *extra);
+/* Frames of the extra provider that were dropped after the controller kept refusing them. */
+uint32_t datalogger_can_tx_dropped(void);
+
 #endif /* DATALOGGER_CAN_H */

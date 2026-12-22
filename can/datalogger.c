@@ -27,6 +27,8 @@ LOG_MODULE_REGISTER(datalogger_can, LOG_LEVEL_INF);
 #define CAN_RX_QUEUE_LEN 32
 #define CAN_INIT_RETRY_MS 1000
 #define CAN_STATUS_MS 10000
+#define EXTRA_MAX_PER_PASS 4   /* extra frames per 5 ms pass: 800 per second against about 290 needed; a 5-frame epoch spreads over two passes */
+#define EXTRA_RETRY_PASSES 20  /* a refused frame (all transmit mailboxes busy) is retried this many passes, 100 ms, then dropped and counted */
 
 /*******************************************************
  * Static Variables
@@ -39,6 +41,11 @@ static tcan_t l_can;
 static struct k_spinlock l_lock;
 static uint8_t l_heartbeat_counter;
 static datalogger_can_tap_t l_tap;
+static const struct datalogger_can_extra *l_extra;
+static tcan_frame_t l_extra_pending;
+static bool l_extra_have;
+static unsigned l_extra_tries;
+static uint32_t l_extra_dropped;
 
 /* The logging button: a level in Logger_Control frames, turned into one callback per accepted press (see logger_segments.h for the rules). */
 #define BUTTON_DEBOUNCE_MS 300u
@@ -63,6 +70,29 @@ static struct datalogger_sample l_sample;
 static int port_send(const tcan_frame_t *frame);
 static int port_receive(tcan_frame_t *frame);
 static uint32_t port_now_ms(void);
+static void extra_tx(void)
+{
+    for (unsigned n = 0; n < EXTRA_MAX_PER_PASS && l_extra != NULL; n++) {
+        if (!l_extra_have) {
+            if (!l_extra->pop(&l_extra_pending)) {
+                return;
+            }
+            l_extra_have = true;
+            l_extra_tries = 0;
+        }
+        if (port_send(&l_extra_pending) == 0) {
+            l_extra_have = false;
+            continue;
+        }
+        if (++l_extra_tries >= EXTRA_RETRY_PASSES) {
+            l_extra_dropped++;
+            l_extra_have = false;
+            continue;
+        }
+        return; /* the controller is full: the same frame again next pass, order kept */
+    }
+}
+
 static void can_thread(void *p1, void *p2, void *p3);
 
 static const tcan_port_t l_port = {
@@ -80,8 +110,10 @@ K_THREAD_DEFINE(l_can_thread, CAN_THREAD_STACK_SIZE, can_thread, NULL, NULL, NUL
 static void tx_done(const struct device *dev, int error, void *user_data)
 {
     ARG_UNUSED(dev);
-    ARG_UNUSED(user_data);
-    ARG_UNUSED(error); /* Fire and forget: a lost frame is simply sent again next cycle. */
+    /* Fire and forget: a lost frame is simply sent again next cycle. The extra provider is told which frame went (the id travels in user_data). */
+    if (l_extra != NULL && l_extra->tx_done != NULL) {
+        l_extra->tx_done((uint32_t)(uintptr_t)user_data, error);
+    }
 }
 
 static int port_send(const tcan_frame_t *frame)
@@ -94,7 +126,7 @@ static int port_send(const tcan_frame_t *frame)
     memcpy(zf.data, frame->data, frame->dlc);
 
     /* K_NO_WAIT plus a callback keeps this non-blocking. */
-    int ret = can_send(l_can_dev, &zf, K_NO_WAIT, tx_done, NULL);
+    int ret = can_send(l_can_dev, &zf, K_NO_WAIT, tx_done, (void *)(uintptr_t)frame->id);
 
     if (ret == 0 && l_tap != NULL) {
         l_tap(true, frame);
@@ -254,6 +286,7 @@ static void can_thread(void *p1, void *p2, void *p3)
         }
 
         publish();
+        extra_tx();
         if ((uint32_t)(k_uptime_get_32() - last_status_ms) >= CAN_STATUS_MS) {
             int state = -1;
             unsigned tec = 0, rec = 0;
@@ -299,6 +332,16 @@ void datalogger_can_set_logger_status(unsigned mode, unsigned card_state)
     l_logger_mode = mode & 0x3u;
     l_logger_card = card_state & 0x3u;
     k_spin_unlock(&l_lock, key);
+}
+
+void datalogger_can_set_extra(const struct datalogger_can_extra *extra)
+{
+    l_extra = extra;
+}
+
+uint32_t datalogger_can_tx_dropped(void)
+{
+    return l_extra_dropped;
 }
 
 void datalogger_can_set_tap(datalogger_can_tap_t tap)
