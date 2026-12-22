@@ -39,6 +39,7 @@ static void fx_init(struct fx *f, enum go_mode mode, uint32_t rec_cap, uint32_t 
 	go_cfg_default(&c);
 	CHECK(spsc_init(&f->recs, f->recs_store, sizeof(struct go_rec), rec_cap));
 	CHECK(spsc_init(&f->can, f->can_store, sizeof(tcan_frame_t), can_cap));
+	c.accel_fs_g = 16; /* the hand-worked values below are for 16 g, not the 8 g default */
 	go_init(&f->g, &c, &f->recs, &f->can, 0x5A);
 	go_set_mode(&f->g, mode);
 	f->g.settle_left = 0; /* the settling window has its own test */

@@ -43,7 +43,7 @@
 /* THE range setting (TCAN-49 c): the IMU registers, the processed values and the log's calibration record all read these two. The owner may pick 8 g:
  * -DDATALOGGER_IMU_ACCEL_FS_G=8 (cmake cache variable of the same name). +-4000 dps is refused by imu_config_ok. */
 #ifndef DATALOGGER_IMU_ACCEL_FS_G
-#define DATALOGGER_IMU_ACCEL_FS_G 16
+#define DATALOGGER_IMU_ACCEL_FS_G 8
 #endif
 #ifndef DATALOGGER_IMU_GYRO_FS_DPS
 #define DATALOGGER_IMU_GYRO_FS_DPS 2000

@@ -188,7 +188,7 @@ static void test_init_sequence(void)
 	CHECK(s.reg[ISM_REG_CTRL4_C] == 0x04);      /* I2C_disable (bit 2) */
 	CHECK(s.reg[ISM_REG_CTRL9_XL] == 0xE2);     /* reset value E0h with DEVICE_CONF (bit 1) */
 	CHECK(s.reg[ISM_REG_CTRL3_C] == 0x44);      /* BDU (bit 6) | IF_INC (bit 2); SW_RESET and the pin bits 0 */
-	CHECK(s.reg[ISM_REG_CTRL1_XL] == 0x74);     /* ODR 0111 (833 Hz) << 4, FS 01 (+-16 g) << 2 */
+	CHECK(s.reg[ISM_REG_CTRL1_XL] == 0x7C);     /* ODR 0111 (833 Hz) << 4, FS 11 (+-8 g) << 2 */
 	CHECK(s.reg[ISM_REG_CTRL2_G] == 0x7C);      /* ODR 0111 << 4, FS[1:0] 11 (2000 dps) << 2, FS_125 = FS_4000 = 0 */
 	CHECK(s.reg[ISM_REG_FIFO_CTRL3] == 0x77);   /* BDR_GY 0111 << 4 | BDR_XL 0111 */
 	CHECK(s.reg[ISM_REG_FIFO_CTRL4] == 0x86);   /* DEC_TS_BATCH 10 (every 8) << 6 | FIFO_MODE 110 (continuous) */

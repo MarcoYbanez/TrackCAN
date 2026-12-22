@@ -4,7 +4,7 @@
 
 void imu_config_default(struct imu_config *c)
 {
-	c->accel_fs_g = 16;
+	c->accel_fs_g = 8;
 	c->gyro_fs_dps = 2000;
 	c->ts_decimation = 8;
 }
