@@ -322,8 +322,10 @@ static void show_snapshot(const dash_snapshot_t *s)
     }
     show_demo((s->flags & DASH_FLAG_DEMO) != 0);
 
-    l_lvl_coolant = dash_box_level(analog, coolant, &l_cfg.coolant_degf_x10, l_lvl_coolant);
-    l_lvl_oil_temp = dash_box_level(analog, oil_temp, &l_cfg.oil_temp_degf_x10, l_lvl_oil_temp);
+    l_lvl_coolant =
+        dash_box_level(analog, d->coolant_temp_degf_x10, &l_cfg.coolant_degf_x10, l_lvl_coolant);
+    l_lvl_oil_temp =
+        dash_box_level(analog, d->oil_temp_degf_x10, &l_cfg.oil_temp_degf_x10, l_lvl_oil_temp);
     l_lvl_oil_press = dash_box_level(oil_fresh, (int32_t)d->oil_pressure_psi_x10,
                                      &l_cfg.oil_pressure_psi_x10, l_lvl_oil_press);
     l_lvl_fuel =
