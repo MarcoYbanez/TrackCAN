@@ -221,7 +221,7 @@ def export(files, outdir, dbc):
         elif k == "time":
             epoch, sf, unc, hold, jit, sseq, pps, unix, wus, skew = v
             xp, xw = uw_t(epoch, pps), uw_t(epoch, wus)
-            tmap = {"epoch": epoch, "t_ms": it["t_ms"], "wus": xw}
+            tmap = {"file": it["file"], "epoch": epoch, "t_ms": it["t_ms"], "wus": xw}
             epoch_check(it, "time", epoch)
             rows["time"].append(dict(base, clock_epoch=epoch, sync_seq=sseq, state=STATE[sf & 7], pps_valid=(sf >> 3) & 1, time_valid=(sf >> 4) & 1,
                                      time_unc_us=blank(unc, U8) if unc == U8 else unc * 10, holdover_age_s=blank(hold, U8), pps_jitter_us=blank(jit, U8),
@@ -276,7 +276,7 @@ def export(files, outdir, dbc):
             rows["imu_raw"].append(row)
         elif k == "can":
             row = dict(base, dir=it["dir"], id=f"{it['id']:03X}", dlc=it["dlc"], data=it["data"], t_us_est="", utc_unix_us="", rpm="", speed_kmh="")
-            if tmap:  # producer-clock time of a CAN line: the nearest earlier time record ties its t_ms (uptime) to the producer clock
+            if tmap.get("file") == it["file"]:  # t_ms restarts at boot, so never another file's record. Producer-clock time of a CAN line: the nearest earlier time record ties its t_ms (uptime) to the producer clock
                 x = tmap["wus"] + (it["t_ms"] - tmap["t_ms"]) * 1000
                 row["t_us_est"] = x
                 row["utc_unix_us"] = sync_cols(anchors, tmap["epoch"], x)["utc_unix_us"]
@@ -319,7 +319,7 @@ def _write(path, cols, data):
 
 
 def read_lines(path):
-    with open(path, newline="") as f:
+    with open(path, newline="", errors="replace") as f:  # a power cut can leave garbage bytes
         lines = f.read().split("\n")
     if lines and lines[-1] == "":
         lines.pop()
