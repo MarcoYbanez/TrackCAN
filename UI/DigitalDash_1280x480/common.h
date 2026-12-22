@@ -12,7 +12,7 @@
 #define ZONE_RED_RPM 7500
 #define FLASH_MS 125 /* shift light flash half period, as main.c */
 
-#define LAMP_COUNT 7
+enum { LAMP_ENGINE, LAMP_OIL, LAMP_CHARGE, LAMP_CAN, LAMP_GPS, LAMP_COUNT };
 
 /* The same state main.c keeps between snapshots. */
 typedef struct {
@@ -27,8 +27,8 @@ typedef struct {
     int32_t coolant_f, fuel_pct; /* -1000 when there is no data */
     int32_t rpm;                 /* -1 when rpm is not a real measurement */
     uint16_t boost_px;           /* 0 to DASH_BOOST_FILL_W */
-    dash_lamp_t lamp[LAMP_COUNT]; /* CEL OIL BAT TMP TC CAN GPS */
-    bool gps_searching; /* lamp GPS is active only because there is no fix yet, not a fault */
+    dash_lamp_t lamp[LAMP_COUNT];
+    bool gps_searching; /* LAMP_GPS is active only because there is no fix yet, not a fault */
     dash_lamp_t turn_l, turn_r, high_beam;
     dash_eth_state_t eth_st;
     bool eth_on;
@@ -54,10 +54,6 @@ void ui_quad_color(lv_obj_t *q, uint32_t rgb);
 void ui_bg(lv_obj_t *o, uint32_t rgb);
 void ui_border(lv_obj_t *o, uint32_t rgb);
 void ui_show(lv_obj_t *o, bool on);
-
-/* A lamp: dim outline (not lit), filled with `ok_rgb` (healthy) or red (active). */
-lv_obj_t *ui_lamp(lv_obj_t *parent, int x, int y, int w, int h, const lv_font_t *font, int index);
-void ui_lamp_set(lv_obj_t *lamp, dash_lamp_t st, uint32_t ok_rgb, uint32_t dim_rgb);
 
 /* The ethanol accent: thin border and top bar on the tile (dash_eth_box.c, scaled up). */
 lv_obj_t *ui_eth_frame(lv_obj_t *tile, int bar_h);

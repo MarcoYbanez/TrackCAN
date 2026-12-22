@@ -254,16 +254,16 @@ int main(int argc, char **argv)
         vm_update(&st, &vm, &s, true, 0);
         assert(vm.turn_l == DASH_LAMP_ACTIVE && vm.high_beam == DASH_LAMP_ACTIVE &&
                vm.turn_r == DASH_LAMP_NORMAL);
-        assert(vm.lamp[6] == DASH_LAMP_NORMAL);
+        assert(vm.lamp[LAMP_GPS] == DASH_LAMP_NORMAL);
         s.display.gps_status = 1;
         vm_update(&st, &vm, &s, true, 0);
-        assert(vm.lamp[6] == DASH_LAMP_ACTIVE && vm.gps_searching);
+        assert(vm.lamp[LAMP_GPS] == DASH_LAMP_ACTIVE && vm.gps_searching);
         s.display.gps_status = 0;
         vm_update(&st, &vm, &s, true, 0);
-        assert(vm.lamp[6] == DASH_LAMP_ACTIVE && !vm.gps_searching);
+        assert(vm.lamp[LAMP_GPS] == DASH_LAMP_ACTIVE && !vm.gps_searching);
         s.display.gps_state = TCAN_RX_STALE;
         vm_update(&st, &vm, &s, true, 0);
-        assert(vm.lamp[6] == DASH_LAMP_NOT_LIT);
+        assert(vm.lamp[LAMP_GPS] == DASH_LAMP_NOT_LIT);
         s.display.lights = 0x0008u;
         vm_update(&st, &vm, &s, true, 0);
         assert(vm.turn_l == DASH_LAMP_NORMAL && vm.high_beam == DASH_LAMP_NORMAL &&
