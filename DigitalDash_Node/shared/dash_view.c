@@ -234,3 +234,22 @@ uint32_t dash_kmh_x100_to_mph_x10(uint32_t kmh_x100)
      */
     return (uint32_t)(((uint64_t)kmh_x100 * 62137u + 500000u) / 1000000u);
 }
+
+uint32_t dash_ethanol_lamp_rgb(dash_eth_state_t st)
+{
+    switch (st) {
+    case DASH_ETH_DEGRADED:
+        return 0xFFB300u;
+    case DASH_ETH_FAULT:
+        return 0xFF2A2Au;
+    case DASH_ETH_STALE:
+        return 0xB266FFu;
+    default:
+        return 0u;
+    }
+}
+
+bool dash_ethanol_lamp_on(dash_eth_state_t st, uint32_t now_ms)
+{
+    return st != DASH_ETH_STALE || ((now_ms >> 9) & 1u) == 0u;
+}

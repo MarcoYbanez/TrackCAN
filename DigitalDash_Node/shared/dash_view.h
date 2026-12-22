@@ -129,6 +129,16 @@ dash_eth_state_t dash_ethanol_state(const struct dash_display *d);
  * "active"), 4 = STALE. States 3 and 4 need a style in the SquareLine project (see m7 main.c). */
 uint8_t dash_ethanol_lamp(dash_eth_state_t st);
 
+/* Ethanol lamp drawn by the M7 in code (TCAN-73), colour of its border and fuel drop per state as
+ * 0xRRGGBB: DEGRADED amber (the bar's amber), FAULT red (the other lamps' red), STALE violet.
+ * NORMAL and NO_DATA return 0: nothing lit, only the dim outline. */
+uint32_t dash_ethanol_lamp_rgb(dash_eth_state_t st);
+
+/* False for the "off" half of a blink. Only STALE blinks (the node is silent, so it must catch the
+ * eye): on for 512 ms, off for 512 ms, from bit 9 of the uptime in ms, so it survives the 49 day
+ * wrap. Every other state is steady (true). */
+bool dash_ethanol_lamp_on(dash_eth_state_t st, uint32_t now_ms);
+
 /* Gauge box level with hysteresis. `prev` is the level shown last time. */
 dash_level_t dash_box_level(bool data_valid, int32_t value, const dash_limits_t *lim,
                             dash_level_t prev);

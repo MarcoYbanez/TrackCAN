@@ -51,4 +51,10 @@ mutate $V dash dash_view "lamp: fault not state 2"          's/return 2;/return 
 mutate $V dash dash_view "lamp: degraded not state 3"       's/return 3;/return 2;/'
 mutate $V dash dash_view "lamp: stale not state 4"          's/return 4;/return 2;/'
 mutate $V dash dash_view "lamp: normal lit"                 's/    default:/    case DASH_ETH_NORMAL:\n        return 1;\n    default:/'
+mutate $V dash dash_view "rgb: amber changed"               's/0xFFB300u/0xFFB301u/'
+mutate $V dash dash_view "rgb: red changed"                 's/0xFF2A2Au/0xFF2A2Bu/'
+mutate $V dash dash_view "rgb: violet changed"              's/0xB266FFu/0xB266FEu/'
+mutate $V dash dash_view "blink: bit 8 instead of 9"        's/now_ms >> 9/now_ms >> 8/'
+mutate $V dash dash_view "blink: phase inverted"            's/== 0u;$/!= 0u;/'
+mutate $V dash dash_view "blink: every state blinks"        's/st != DASH_ETH_STALE \|\| //'
 echo "survivors: $survived"; exit $((survived != 0))
