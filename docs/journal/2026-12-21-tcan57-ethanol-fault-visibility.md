@@ -1,5 +1,7 @@
 # TCAN-57: Ethanol faults visible on the bus and on the Dash lamp (2026-12-21)
 
+> Display part superseded by TCAN-73: no `ui_ETH_REG` lamp and no red box; see "Alerts" in `DigitalDash_Node/README.md`.
+
 **Status:** firmware written and compiled (Ethanol, Dash M4 + M7, DataLogger), host tests and mutation check pass. **Nothing is hardware-tested, nothing flashed.**
 Tags: `[verified]` read in the datasheet text (MCP25625 DS20005282B, Wayback copy of ww1.microchip.com/downloads/en/DeviceDoc/20005282B.pdf, fetched this session), `[derived]` worked out by hand, `[unverified]`.
 

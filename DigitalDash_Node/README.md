@@ -112,10 +112,12 @@ The M7 console also prints the link state changes and, once a second, the flags 
 
 ## Alerts: what gets the full screen
 
-The full-screen error is reserved for riskier data. An ethanol problem (the Node reports a critical fault, goes silent, never
-appears, or feeds the ECU its default E85) is shown in the **ethanol box itself**: red box and red text, with `--` in red when
-there is no number to show. (TCAN-57: once the SquareLine export has the ethanol lamp `ETH_REG`, the lamp carries the
-problem and the box shows only the number; until then this red box stays as the fallback.)
+The full-screen error is reserved for riskier data. An ethanol problem is shown on the **ethanol box itself** (TCAN-73), drawn by
+the M7 in code (`m7/src/dash_eth_box.c`): a 4 px top bar and a faint 1 px border. None for normal or no data yet, steady **amber** =
+degraded, flashing **red** = fault, flashing **violet** = the Node is silent (stale, value `--`). Flashing is 512 ms on / off; the
+value stays white; no icon, no extra text. Colours and the flash come from `dash_view.c` (host tested).
+`docs/images/ethanol-box-states.png` shows all states rendered by the real LVGL (`DigitalDash_Node/tests/box_render`, host build,
+not hardware).
 
 The full screen is used for:
 
