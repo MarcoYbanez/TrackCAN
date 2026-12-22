@@ -160,6 +160,10 @@ static void push_item(struct imu *m, struct spsc_ring *out, const struct gi_st_i
 	memcpy(o.v, it->v, sizeof(o.v));
 	o.mticks = it->mticks;
 	o.lost = it->lost;
+	if (m->poll_us_valid) {
+		o.flags |= IMU_ITEM_READ_US_VALID;
+		o.read_us = m->poll_us;
+	}
 	if (m->overflow_pending) {
 		o.flags |= IMU_ITEM_AFTER_OVERFLOW;
 		m->overflow_pending = false;
@@ -178,6 +182,8 @@ enum imu_result imu_poll(struct imu *m, struct spsc_ring *out, uint32_t max_word
 	if (!m->ready) {
 		return IMU_ERR_STATE;
 	}
+	m->poll_us_valid = m->bus.now_us != NULL;
+	m->poll_us = m->poll_us_valid ? m->bus.now_us(m->bus.ctx) : 0u;
 	if (rd(m, ISM_REG_FIFO_STATUS1, st, 2) != IMU_OK) {
 		return IMU_ERR_BUS;
 	}

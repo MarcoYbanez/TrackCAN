@@ -143,7 +143,7 @@ static void sim_delay(void *ctx, uint32_t ms)
 
 static struct imu_bus bus_of(struct sim *s)
 {
-	struct imu_bus b = { s, sim_read, sim_write, sim_delay };
+	struct imu_bus b = { s, sim_read, sim_write, sim_delay, NULL };
 
 	return b;
 }
@@ -485,8 +485,50 @@ static void test_fifo_limits(void)
 	CHECK(imu_poll(&m, &r, 100) == IMU_ERR_BUS);
 }
 
+static uint32_t l_now_us;
+static uint32_t sim_now_us(void *ctx)
+{
+	(void)ctx;
+	l_now_us += 1000u;
+	return l_now_us;
+}
+
+/* TCAN-49 output side: every item carries the producer clock at the START of the poll that read it (one reading per poll, before the first bus access). */
+static void test_read_time(void)
+{
+	struct sim s;
+	struct imu m;
+	struct imu_bus bus;
+	struct imu_config c;
+	struct spsc_ring r;
+	struct imu_item store[16], it;
+
+	imu_config_default(&c);
+	sim_init(&s);
+	bus = bus_of(&s);
+	bus.now_us = sim_now_us;
+	CHECK(spsc_init(&r, store, sizeof(store[0]), 16));
+	CHECK(imu_init(&m, &bus, &c) == IMU_OK);
+	l_now_us = 7000u;
+	put_ts(&s, 1000);
+	put_xyz(&s, TAG_XL, 1, 2, 3);
+	CHECK(imu_poll(&m, &r, 100) == IMU_OK && spsc_count(&r) == 2); /* the first reading is 8000 */
+	CHECK(spsc_pop(&r, &it) && (it.flags & IMU_ITEM_READ_US_VALID) != 0u && it.read_us == 8000u);
+	CHECK(spsc_pop(&r, &it) && (it.flags & IMU_ITEM_READ_US_VALID) != 0u && it.read_us == 8000u);
+	put_xyz(&s, TAG_G, 4, 5, 6);
+	CHECK(imu_poll(&m, &r, 100) == IMU_OK && spsc_pop(&r, &it) && it.read_us == 9000u && (it.flags & IMU_ITEM_READ_US_VALID) != 0u);
+	CHECK(imu_poll(&m, &r, 100) == IMU_OK && spsc_count(&r) == 0 && l_now_us == 10000u); /* an empty poll still reads the clock once */
+	/* no clock on the bus: no read time, flag clear */
+	bus.now_us = NULL;
+	sim_init(&s);
+	CHECK(imu_init(&m, &bus, &c) == IMU_OK);
+	put_ts(&s, 1000);
+	CHECK(imu_poll(&m, &r, 100) == IMU_OK && spsc_pop(&r, &it) && (it.flags & IMU_ITEM_READ_US_VALID) == 0u && it.read_us == 0u);
+}
+
 int main(void)
 {
+	test_read_time();
 	test_init_sequence();
 	test_init_faults();
 	test_fifo_read();
