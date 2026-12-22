@@ -76,7 +76,7 @@ Every standard ID 0x000-0x7FF is checked this way in the host test.
 ## The unused-filter trap
 
 * RXF registers are undefined at power-on and RXM registers are 0 (fact 6). Left alone, RXM = 0 accepts every ID. So all 8 slots (2 masks + 6 filters, 32 registers) are written, and all are read back. No filter is "unused": RXF1 and RXF5 are deliberate duplicates of a valid pattern.
-* If RXF5 were left at 0 (not the case here, it is undefined, but suppose 0): with RXM1 = 0x700 it matches 0x000-0x0FF only, inside the accept set, so harmless. That is luck of this mask. With RXM1 = 0x600 or less it would match 0x000-0x1FF, still harmless, but the same hand-off with a wrong *nonzero* value (for example a stray 0x500) leaks the range. The test covers both.
+* A filter left at 0 matches only IDs whose masked bits are 0. Under RXM1 = 0x700 that is 0x000-0x0FF, inside the accept set, so harmless here, but only because of this mask. A stray nonzero value (for example 0x500) leaks the range. The host test checks both.
 * EXIDE: set to 0 in every filter, so only standard frames match (the firmware drops extended frames anyway in `port_receive`). The mask registers have no EXIDE bit.
 
 ## Firmware change (`can/ethanol.c`, `can/ethanol_rx_filter.h`)
@@ -98,7 +98,7 @@ Every standard ID 0x000-0x7FF is checked this way in the host test.
 | Mask bit dropped (0x600 vs 0x700) | 0x500 range leaks | host mutant |
 | Chip reset at runtime (brown-out of the MCP only) | Filters back to undefined/0 | **not handled** (init runs once; same as CNF today) `[unverified]` |
 | Rollover | RXB0-accepted frame lands in RXB1 | intended; filtered already |
-| Overflow still possible | Accepted traffic > 2 frames per 5 ms | flag only (fact 8); today's accepted traffic is about 0.1 kHz, below the poll capacity; nothing in `Ethanol_Node/` reads the frames anyway |
+| Overflow still possible | Accepted traffic > 2 frames per 5 ms | flag only (fact 8); the remaining existing traffic (about 100 frames/s) is below the 2 frames per 5 ms poll capacity `[derived from the registry cycle times]`; nothing in `Ethanol_Node/` reads the frames anyway |
 
 ## Tests
 
