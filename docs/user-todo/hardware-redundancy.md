@@ -143,7 +143,7 @@ second pin:
 ## R6. Power, ground and protection (recommended)
 
 - [ ] **Reverse polarity:** series P-channel FET (FQP47P06, on your parts list).
-- [ ] **Transients:** TVS on the 12 V input (1.5KE36A, on your parts list).
+- [ ] **Transients:** TVS on the 12 V input (1.5KE24A, on the buy list).
 - [ ] **5 V rails:** the OKI-78SR-5/1.5 or Mean Well RSD-30G-5 converter; scope the 12 V input
       during cranking (hardware-todo D3).
 - [ ] **Ground reference:** the DAC signal is only meaningful against a ground. Tie the DAC

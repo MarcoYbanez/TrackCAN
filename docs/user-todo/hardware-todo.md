@@ -67,7 +67,7 @@ Load the DAC output with a 10 kΩ resistor to ground, so there is no ECU on the 
       series resistor and a clamp so a short to 12 V cannot reach the pin.
 - [ ] **B3. Do not use the 1N5245B as a pin clamp.** It is a **15 V** zener.
 - [ ] **B4. Power input protection.** Series reverse-polarity protection (FQP47P06 P-FET), a
-      TVS on 12 V (1.5KE36A), then the 5 V converter. Check the layout before powering.
+      TVS on 12 V (1.5KE24A), then the 5 V converter. Check the layout before powering.
 - [ ] **B5. CAN bus wiring.** Teensy CAN3 TX = pin 31, RX = pin 30 into the MCP2562FD
       (check the VIO pin level in its datasheet, `assets/datasheets/digital_dash/`). Add the
       PESD1CAN TVS on CAN_H/CAN_L.
