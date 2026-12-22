@@ -71,7 +71,7 @@ static lv_obj_t *l_demo_banner; /* DEMO marker, shown only while the M4 reports 
 static lv_obj_t *l_demo_frame;
 static dash_link_state_t l_last_state = DASH_LINK_WAITING;
 static dash_oil_crit_t l_oil_crit; /* full-screen low oil pressure error */
-static dash_eth_state_t l_eth_state; /* ethanol lamp state, for the console */
+static dash_eth_state_t l_eth_state; /* ethanol box state, for the console */
 
 static uint8_t l_main_lit;
 static uint8_t l_top_lit;

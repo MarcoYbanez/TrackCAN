@@ -112,12 +112,12 @@ The M7 console also prints the link state changes and, once a second, the flags 
 
 ## Alerts: what gets the full screen
 
-The full-screen error is reserved for riskier data. An ethanol problem is shown on the **ethanol box itself** (TCAN-73), as a
-border on the box tile, drawn by the M7 in code (`m7/src/dash_eth_box.c`): none for normal or no data yet, **amber** = degraded,
-**red** border and red text = fault, **violet** border blinking about 1 Hz = the Node is silent (stale). No icon, no extra text, no
-tinted box. LVGL labels have no text outline, so the border is on the tile (inside its edge, so it cannot touch the neighbours or
-the screen edge). Colours and the blink come from `dash_view.c` (host tested). `docs/images/ethanol-box-states.png` shows all states
-rendered by the real LVGL (`DigitalDash_Node/tests/box_render`, host build, not hardware).
+The full-screen error is reserved for riskier data. An ethanol problem is shown on the **ethanol box itself** (TCAN-73), drawn by
+the M7 in code (`m7/src/dash_eth_box.c`): a 4 px top bar and a faint 1 px border. None for normal or no data yet, steady **amber** =
+degraded, flashing **red** = fault, flashing **violet** = the Node is silent (stale, value `--`). Flashing is 512 ms on / off; the
+value stays white; no icon, no extra text. Colours and the flash come from `dash_view.c` (host tested).
+`docs/images/ethanol-box-states.png` shows all states rendered by the real LVGL (`DigitalDash_Node/tests/box_render`, host build,
+not hardware).
 
 The full screen is used for:
 
