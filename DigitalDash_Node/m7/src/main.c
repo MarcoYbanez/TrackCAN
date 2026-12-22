@@ -24,6 +24,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
+#include "dash_eth_lamp.h"
 #include "dash_render.h"
 #include "dash_shared.h"
 #include "dash_view.h"
@@ -71,8 +72,10 @@ static lv_obj_t *l_demo_frame;
 static dash_link_state_t l_last_state = DASH_LINK_WAITING;
 static dash_oil_crit_t l_oil_crit; /* full-screen low oil pressure error */
 static dash_eth_state_t l_eth_state; /* ethanol lamp state, for the console */
-/* The ethanol lamp is not in the SquareLine export yet. Weak: NULL until the export defines it. */
+/* The ethanol lamp is not in the SquareLine export. Weak: NULL until an export defines it. Until
+ * then the lamp is drawn in code (dash_eth_lamp.c), only when the export has none (no double draw). */
 extern lv_obj_t *ui_ETH_REG __attribute__((weak));
+static lv_obj_t *l_eth_lamp; /* the code-drawn lamp, NULL when the export has one or it failed */
 
 static uint8_t l_main_lit;
 static uint8_t l_top_lit;
@@ -113,6 +116,12 @@ static lv_obj_t *bar_canvas(lv_draw_buf_t *buf, const dash_bar_t *bar, uint8_t *
 static void ui_build(void)
 {
     ui_init(); /* the SquareLine screen */
+
+    /* Ethanol lamp, 9th in the lamp row: the other lamps are 21x14 at x 9, 32, ... 146 (pitch 23),
+     * y 74, so this one is x 169 (SquareLine x = -60), measured free in dash_bg2.png. */
+    if (&ui_ETH_REG == NULL || ui_ETH_REG == NULL) {
+        l_eth_lamp = dash_eth_lamp_create(ui_Screen1, 169, 74);
+    }
 
     /* The export creates the gauge tile overlays AFTER the number labels, and each overlay has an
      * opaque background, so they would draw over the numbers and hide them. Put them just above the
@@ -344,7 +353,7 @@ static void show_snapshot(const dash_snapshot_t *s)
      * (ui_ETH_REG), the old red box stands in for FAULT and STALE so a fault is never invisible. */
     {
         dash_eth_state_t st = dash_ethanol_state(d);
-        bool lamp_ok = &ui_ETH_REG != NULL && ui_ETH_REG != NULL;
+        bool lamp_ok = l_eth_lamp != NULL || (&ui_ETH_REG != NULL && ui_ETH_REG != NULL);
         dash_level_t lvl = (!lamp_ok && (st == DASH_ETH_FAULT || st == DASH_ETH_STALE))
                                ? DASH_LEVEL_ALERT
                                : DASH_LEVEL_NORMAL;
@@ -440,8 +449,10 @@ static void show_snapshot(const dash_snapshot_t *s)
         show_lamp(ui_CAN_REG, dash_lamp(can_known, can_bad));
     }
     show_lamp(ui_GPS_REG, DASH_LAMP_NOT_LIT);
-    /* Ethanol lamp: dim = normal, user state 3 = degraded, 2 = fault (red), 4 = stale. */
-    if (&ui_ETH_REG != NULL && ui_ETH_REG != NULL) {
+    /* Ethanol lamp: dim = normal, amber = degraded, red = fault, blinking violet = stale. */
+    if (l_eth_lamp != NULL) {
+        dash_eth_lamp_show(l_eth_lamp, l_eth_state, k_uptime_get_32());
+    } else if (&ui_ETH_REG != NULL && ui_ETH_REG != NULL) { /* a later SquareLine export */
         uint8_t n = dash_ethanol_lamp(l_eth_state);
 
         if (n == 0) {
