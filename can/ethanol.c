@@ -11,6 +11,7 @@
  * Includes
  *******************************************************/
 #include "ethanol.h"
+#include "ethanol_link.h"
 #include "ethanol_rx_filter.h"
 
 #include <stdint.h>
@@ -66,6 +67,7 @@
 /* MCP2515 registers */
 #define REG_CANSTAT 0x0E
 #define REG_CANCTRL 0x0F
+#define REG_EFLG 0x2D
 #define REG_CNF3 0x28
 #define REG_CNF2 0x29
 #define REG_CNF1 0x2A
@@ -93,6 +95,8 @@ static uint8_t l_heartbeat_counter;
 static bool l_ready;
 static bool l_abort_pending;
 static bool l_filter_ok; /* receive filter written and read back correctly */
+static eth_ovr_latch_t l_ovr;
+static bool l_reinit_seen; /* the MCP was found out of Normal mode and initialised again */
 
 /* Latest status from the safety logic. Copied under a critical section; never read while it is
  * being written. Initial values describe the boot state. */
@@ -401,7 +405,11 @@ static void publish(void)
         taskEXIT_CRITICAL();
 
         /* Status carries the active fault code, so the dash and logger see every change. */
-        hb.status = st.fault_code;
+        memset(&hb, 0, sizeof(hb));
+        hb.fault_code = st.fault_code & 0x0Fu;
+        hb.rx_filter_fault = l_filter_ok ? 0 : 1;
+        hb.rx_overflow = eth_ovr_active(&l_ovr, port_now_ms()) ? 1 : 0;
+        hb.mcp_reinit = l_reinit_seen ? 1 : 0;
         hb.counter = l_heartbeat_counter++;
         if (trackcan_heartbeat_ethanol_pack(buf, &hb, sizeof(buf)) > 0) {
             (void)tcan_tx(&l_can, TCAN_MSG_HEARTBEAT_ETHANOL, buf);
@@ -409,9 +417,36 @@ static void publish(void)
     }
 }
 
+/*
+ * Low-rate controller health (every ETH_LINK_CHECK_MS, two short SPI reads). Reports only: a lost
+ * frame or a reset controller never touches the safety tasks or the DAC.
+ *  - EFLG overflow bits: remembered for the heartbeat, then cleared on the chip so a new overflow
+ *    is seen again (the chip does not clear them itself).
+ *  - CANSTAT not Normal: the controller was reset (brown-out or glitch); run the full init again,
+ *    which rewrites the bit timing and the receive filter. Until it succeeds nothing is sent.
+ */
+static void link_check(void)
+{
+    uint8_t eflg = mcp_read_reg(REG_EFLG);
+
+    if (eth_ovr_update(&l_ovr, eflg, port_now_ms())) {
+        mcp_bit_modify(REG_EFLG, ETH_EFLG_OVR_MASK, 0);
+    }
+    if (eth_mcp_needs_reinit(mcp_read_reg(REG_CANSTAT))) {
+        l_ready = false;
+        l_reinit_seen = true;
+        l_abort_pending = false;
+        while (mcp_init() != 0) {
+            vTaskDelay(pdMS_TO_TICKS(CAN_INIT_RETRY_MS));
+        }
+        l_ready = true;
+    }
+}
+
 static void can_task(void *params)
 {
     (void)params;
+    uint32_t last_check_ms = 0;
 
     hw_init();
     (void)tcan_init(&l_can, &l_port, TCAN_NODE_ETHANOL);
@@ -424,6 +459,10 @@ static void can_task(void *params)
 
     while (1) {
         tcan_poll(&l_can);
+        if ((uint32_t)(port_now_ms() - last_check_ms) >= ETH_LINK_CHECK_MS) {
+            last_check_ms = port_now_ms();
+            link_check();
+        }
         publish();
         vTaskDelay(pdMS_TO_TICKS(CAN_TASK_PERIOD_MS));
     }

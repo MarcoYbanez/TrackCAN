@@ -48,7 +48,10 @@ BO_ 1794 Heartbeat_DataLogger: 2 DataLogger
  SG_ Counter : 8|8@1+ (1,0) [0|255] "" Dash,Ethanol
 
 BO_ 1795 Heartbeat_Ethanol: 2 Ethanol
- SG_ Status : 0|8@1+ (1,0) [0|255] "" Dash,DataLogger
+ SG_ FaultCode : 0|4@1+ (1,0) [0|15] "" Dash,DataLogger
+ SG_ RxFilterFault : 4|1@1+ (1,0) [0|1] "" Dash,DataLogger
+ SG_ RxOverflow : 5|1@1+ (1,0) [0|1] "" Dash,DataLogger
+ SG_ McpReinit : 6|1@1+ (1,0) [0|1] "" Dash,DataLogger
  SG_ Counter : 8|8@1+ (1,0) [0|255] "" Dash,DataLogger
 
 BO_ 515 DataLogger_OilPressure: 2 DataLogger
@@ -205,7 +208,10 @@ CM_ SG_ 768 OutputIsDefault "1 = the value sent to the ECU is the E85 default, n
 CM_ SG_ 768 SignalValid "1 = the sensor signal is currently valid.";
 CM_ SG_ 768 DacWarning "1 = the DAC readback differs from the commanded output by a small amount (warning only).";
 CM_ SG_ 768 ResetRecent "1 = the node restarted from a watchdog reset since power-up.";
-CM_ SG_ 1795 Status "Ethanol Node active fault code, highest priority first: 4, 3, 6, 5, 2, 1. See value table.";
+CM_ SG_ 1795 FaultCode "Ethanol Node active fault code (was the whole Status byte, values 0..6 unchanged; bits 4..7 were always 0), highest priority first: 4, 3, 6, 5, 2, 1. See value table.";
+CM_ SG_ 1795 RxFilterFault "1 = the MCP25625 receive acceptance filter could not be written and read back at CAN init, so the node accepts every ID (TCAN-57 fallback). Held until the next successful CAN init. Advisory: the safety loop and the ECU output do not depend on CAN.";
+CM_ SG_ 1795 RxOverflow "1 = the MCP25625 reported a receive-buffer overflow (EFLG RX0OVR or RX1OVR, DS20005282B Register 4-31): a received frame was lost. The node clears the chip flags each time it sees them and holds this bit for 10 s after the last sighting. Advisory.";
+CM_ SG_ 1795 McpReinit "1 = the node found the MCP25625 out of Normal mode (chip reset or brown-out), so it re-ran the CAN init (bit timing and receive filter). Held until power cycle. Advisory.";
 
 CM_ SG_ 514 LogMode "DataLogger logging mode. 0 Daily (low rate, always on), 1 HighRes (every frame, started by the Logger_Control button and ended by it or by a time limit).";
 CM_ SG_ 514 CardState "SD card state. 0 Starting, 1 NoCard (not inserted, not seated or not answering), 2 Error (file system error), 3 Logging.";
@@ -214,7 +220,7 @@ CM_ SG_ 1024 LogButton "1 = the logging button is pressed (a level, sent about e
 VAL_ 514 LogMode 0 "Daily" 1 "HighRes";
 VAL_ 514 CardState 0 "Starting" 1 "NoCard" 2 "Error" 3 "Logging";
 VAL_ 768 State 0 "Boot" 1 "Qualifying" 2 "Ok" 3 "Holding" 4 "Critical";
-VAL_ 1795 Status 0 "None" 1 "SensorLost" 2 "NeverQualified" 3 "DacMismatch" 4 "DacOvervoltage" 5 "WatchdogReset" 6 "DacI2cFailure";
+VAL_ 1795 FaultCode 0 "None" 1 "SensorLost" 2 "NeverQualified" 3 "DacMismatch" 4 "DacOvervoltage" 5 "WatchdogReset" 6 "DacI2cFailure";
 
 CM_ BO_ 1280 "GPS/IMU schema v1.0 (TCAN-50), classic CAN 8 bytes, little-endian. Time sync step 1: the UTC second (UnixSec) that the PPS edge identified by the following follow-up frame stamps. PROVISIONAL: the protocol and algorithm belong to TCAN-47, only this layout is fixed here. Sent about 1 Hz, right after each PPS capture, or at 1 Hz from the local clock in holdover. Invalid codes: UnixSec 0xFFFFFFFF and TimeUncertainty 255.";
 CM_ BO_ 1281 "Time sync step 2 (PROVISIONAL, TCAN-47). SyncTxUs is the producer's own 32-bit microsecond counter at the start of frame of the TimeSync frame with the same SyncSeq and ClockEpoch (the controller's transmit timestamp, not the time the frame was queued). The PPS edge was captured PpsLagUs earlier: PpsCaptureUs = SyncTxUs - PpsLagUs (mod 2^32). PpsLagUs 65535 = no PPS capture for this pair (PpsValid is 0 in the TimeSync frame). Receivers pair the two frames only when SyncSeq and ClockEpoch both match.";

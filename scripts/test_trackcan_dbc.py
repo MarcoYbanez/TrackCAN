@@ -95,5 +95,19 @@ m = db.get_message_by_name("DataLogger_GnssFix")
 raw = m.encode({"Lat": 47.1234567, "Alt": 308.5, "NavSeq": 254, "FixType": 3, "PosValid": 1, "AltValid": 1, "TimeAnchored": 1, "NavTimeValid": 1}, scaling=True)
 check("independent encoder gives the C test's GnssFix bytes", raw.hex().upper() == "0778161CD204FE7B")
 
+# TCAN-57 Heartbeat_Ethanol: byte 0 = FaultCode bits 3:0, RxFilterFault 0x10, RxOverflow 0x20, McpReinit 0x40
+d = decode("Heartbeat_Ethanol", "032A")
+check("Heartbeat_Ethanol: fault code 3 alone is byte 0x03, same as the old whole-byte Status", d["FaultCode"] == 3 and d["RxFilterFault"] == 0 and d["RxOverflow"] == 0 and d["McpReinit"] == 0 and d["Counter"] == 0x2A)
+d = decode("Heartbeat_Ethanol", "102A")
+check("Heartbeat_Ethanol 0x10 = RxFilterFault only", d["FaultCode"] == 0 and d["RxFilterFault"] == 1 and d["RxOverflow"] == 0 and d["McpReinit"] == 0)
+d = decode("Heartbeat_Ethanol", "202A")
+check("Heartbeat_Ethanol 0x20 = RxOverflow only", d["FaultCode"] == 0 and d["RxFilterFault"] == 0 and d["RxOverflow"] == 1 and d["McpReinit"] == 0)
+d = decode("Heartbeat_Ethanol", "402A")
+check("Heartbeat_Ethanol 0x40 = McpReinit only", d["FaultCode"] == 0 and d["RxFilterFault"] == 0 and d["RxOverflow"] == 0 and d["McpReinit"] == 1)
+check("Heartbeat_Ethanol: bit 7 is unused, Ethanol_Data (0x300) is unchanged and full", all(s.name != "" for s in db.get_message_by_name("Heartbeat_Ethanol").signals)
+      and max(s.start + s.length for s in db.get_message_by_name("Heartbeat_Ethanol").signals if s.name != "Counter") == 7
+      and db.get_message_by_name("Ethanol_Data").length == 4)
+check("Heartbeat_Ethanol raw encode of all four fields", db.get_message_by_name("Heartbeat_Ethanol").encode({"FaultCode": 6, "RxFilterFault": 1, "RxOverflow": 1, "McpReinit": 1, "Counter": 1}, scaling=True).hex() == "7601")
+
 print(f"{sum(results)}/{len(results)} as expected")
 sys.exit(0 if all(results) else 1)

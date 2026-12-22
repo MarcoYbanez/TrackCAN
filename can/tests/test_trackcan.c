@@ -242,12 +242,38 @@ static void test_pack_known_bytes(void)
 
     /* Heartbeat: status 0, counter 0x2A. */
     {
-        struct trackcan_heartbeat_ethanol_t s = {.status = 0, .counter = 0x2A};
+        struct trackcan_heartbeat_ethanol_t s = {.fault_code = 0, .counter = 0x2A};
         static const uint8_t want[] = {0x00, 0x2A};
 
         memset(buf, 0xEE, sizeof(buf));
         CHECK(trackcan_heartbeat_ethanol_pack(buf, &s, sizeof(buf)) == 2);
         CHECK_BYTES(buf, want);
+    }
+
+    /* TCAN-57 status bits, hand computed: byte 0 = fault code (bits 3:0) | RxFilterFault 0x10 |
+     * RxOverflow 0x20 | McpReinit 0x40; bit 7 reserved. A fault code alone is the same byte the
+     * old whole-byte Status gave (3 -> 0x03). */
+    {
+        static const struct {
+            struct trackcan_heartbeat_ethanol_t s;
+            uint8_t b0;
+        } cases[] = {
+            {{.fault_code = 3}, 0x03},
+            {{.fault_code = 6}, 0x06},
+            {{.rx_filter_fault = 1}, 0x10},
+            {{.rx_overflow = 1}, 0x20},
+            {{.mcp_reinit = 1}, 0x40},
+            {{.fault_code = 6, .rx_filter_fault = 1, .rx_overflow = 1, .mcp_reinit = 1}, 0x76},
+        };
+
+        for (unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+            struct trackcan_heartbeat_ethanol_t s = cases[i].s;
+
+            s.counter = 0x2A;
+            memset(buf, 0xEE, sizeof(buf));
+            CHECK(trackcan_heartbeat_ethanol_pack(buf, &s, sizeof(buf)) == 2);
+            CHECK(buf[0] == cases[i].b0 && buf[1] == 0x2A);
+        }
     }
 }
 
@@ -593,6 +619,71 @@ static void test_dash_ethanol_alerts(void)
     CHECK(d.ethanol_node_state == 4 && d.ethanol_output_default);
     CHECK(!d.fuel_temp_valid); /* the 0x8000 marker is never turned into a fake degF */
     CHECK(d.ethanol_fault_code == 3);
+    CHECK(!d.ethanol_signal_valid && !d.ethanol_dac_warning); /* critical[] has neither bit set */
+}
+
+static void test_dash_ethanol_status_bits(void)
+{
+    struct dash_display d;
+    static const uint8_t ok[] = {0x55, 0x85, 0xFF, 0x62}; /* State Ok, SignalValid, DacWarning */
+    static const uint8_t hb_clean[] = {0x00, 0x01};
+    static const uint8_t hb_filter_fault[] = {0x10, 0x02};
+    static const uint8_t hb_overflow[] = {0x20, 0x03};
+    static const uint8_t hb_reinit_code5[] = {0x45, 0x04}; /* McpReinit + fault code 5 */
+    static const uint8_t hb_reserved[] = {0x80, 0x05};     /* only the reserved bit */
+
+    fake_reset();
+    CHECK(dash_can_init(&l_port));
+    l_now = 100;
+    fake_inject(0x300, 4, ok);
+    fake_inject(0x703, 2, hb_clean);
+    dash_can_step();
+    dash_can_get_display(&d);
+    CHECK(d.ethanol_signal_valid && d.ethanol_dac_warning);
+    CHECK(!d.ethanol_status_lost && d.ethanol_fault_code == 0);
+    CHECK(!d.ethanol_rx_filter_fault && !d.ethanol_rx_overflow && !d.ethanol_mcp_reinit);
+
+    fake_inject(0x703, 2, hb_filter_fault);
+    dash_can_step();
+    dash_can_get_display(&d);
+    CHECK(d.ethanol_rx_filter_fault && !d.ethanol_rx_overflow && !d.ethanol_mcp_reinit);
+    CHECK(d.ethanol_fault_code == 0);
+
+    fake_inject(0x703, 2, hb_overflow);
+    dash_can_step();
+    dash_can_get_display(&d);
+    CHECK(!d.ethanol_rx_filter_fault && d.ethanol_rx_overflow && !d.ethanol_mcp_reinit);
+
+    fake_inject(0x703, 2, hb_reinit_code5);
+    dash_can_step();
+    dash_can_get_display(&d);
+    CHECK(d.ethanol_mcp_reinit && !d.ethanol_rx_overflow && d.ethanol_fault_code == 5);
+
+    fake_inject(0x703, 2, hb_reserved);
+    dash_can_step();
+    dash_can_get_display(&d);
+    CHECK(!d.ethanol_mcp_reinit && !d.ethanol_rx_filter_fault && !d.ethanol_rx_overflow &&
+          d.ethanol_fault_code == 0 && !d.ethanol_status_lost);
+
+    /* The heartbeat goes quiet (stale after 3 cycles of 1000 ms): status lost, old bits dropped. */
+    fake_inject(0x703, 2, hb_overflow);
+    dash_can_step();
+    l_now = 100 + 3000;
+    dash_can_get_display(&d);
+    CHECK(!d.ethanol_status_lost && d.ethanol_rx_overflow);
+    l_now = 100 + 3001;
+    dash_can_get_display(&d);
+    CHECK(d.ethanol_status_lost && !d.ethanol_rx_overflow && d.ethanol_fault_code == 0);
+
+    /* Never seen: not lost during the boot grace, lost after it. */
+    fake_reset();
+    CHECK(dash_can_init(&l_port));
+    l_now = 2000;
+    dash_can_get_display(&d);
+    CHECK(!d.ethanol_status_lost);
+    l_now = 2001;
+    dash_can_get_display(&d);
+    CHECK(d.ethanol_status_lost);
 }
 
 /*******************************************************
@@ -611,6 +702,7 @@ int main(void)
     test_unit_conversion();
     test_dash_display_and_publish();
     test_dash_ethanol_alerts();
+    test_dash_ethanol_status_bits();
 
     printf("%d checks, %d failures\n", l_checks, l_failures);
     return l_failures == 0 ? 0 : 1;
