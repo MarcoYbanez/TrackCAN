@@ -88,7 +88,8 @@ static void test_gpt(void)
 	/* hand: EN_24M bit 10 = 0x400, CLKSRC 101b at bits 8..6 = 0x140, FRR bit 9 = 0x200, ENMOD bit 1 = 0x2, DBGEN bit 2 = 0x4, EN bit 0 = 0x1,
 	 * IM1 = 01b at bits 17..16 = 0x10000, IM2 = 01b at bits 19..18 = 0x40000: total 0x50747 */
 	CHECK(regs.CR == 0x50747u);
-	CHECK(regs.PR == 0x17000u); /* PRESCALER24M = 23 at bits 15..12: 24 MHz / 24 = 1 MHz */
+	CHECK(regs.PR == 0x17u); /* PRESCALER = 23, PRESCALER24M = 0 (a 4-bit field, cannot hold 23): 24 MHz / 24 = 1 MHz */
+	CHECK((regs.PR >> 12) == 0u && (regs.PR & 0xFFFu) == 23u);
 	CHECK(regs.IR == 0x18u);    /* IF1IE = bit 3, IF2IE = bit 4 */
 	CHECK(regs.SR == 0x3Fu);    /* flags cleared before enabling */
 

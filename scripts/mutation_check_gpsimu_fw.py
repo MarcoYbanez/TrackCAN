@@ -77,7 +77,8 @@ MUTATIONS = [  # (name, file, old, new)
     ("IMU: FIFO read error does not restart the decoder", I, "gi_st_fifo_reset(&m->fifo); /* some words of this burst may be gone */", ""),
     # --- GPT2 capture ---
     ("GPT: PPS ISR reads capture register 1", G, "uint32_t t = c->r->ICR[1];", "uint32_t t = c->r->ICR[0];"),
-    ("GPT: prescaler 25", GH, "GPTC_PR_24M_DIV24 (23u << 12)", "GPTC_PR_24M_DIV24 (24u << 12)"),
+    ("GPT: prescaler 25", GH, "GPTC_PR_DIV24 23u", "GPTC_PR_DIV24 24u"),
+    ("GPT: 23 put in the 4-bit PRESCALER24M field", GH, "GPTC_PR_DIV24 23u", "GPTC_PR_DIV24 (23u << 12)"),
     ("GPT: clock source not the 24 MHz oscillator", GH, "GPTC_CR_CLKSRC_24M (5u << 6)", "GPTC_CR_CLKSRC_24M (1u << 6)"),
     ("GPT: PPS captured on the falling edge", GH, "GPTC_CR_IM2_RISING (1u << 18)", "GPTC_CR_IM2_RISING (2u << 18)"),
     ("GPT: ISR clears every flag", G, "c->r->SR = GPTC_SR_IF2;", "c->r->SR = GPTC_SR_ALL;"),

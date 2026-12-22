@@ -46,8 +46,9 @@ struct gpt_regs {
 #define GPTC_CR_SWR (1u << 15)
 #define GPTC_CR_IM1_RISING (1u << 16) /* 01b: capture on rising edge only */
 #define GPTC_CR_IM2_RISING (1u << 18)
-/* PR (p.3027): PRESCALER24M in bits 15..12, divides the 24 MHz clock by value + 1. 23 -> 1 MHz. */
-#define GPTC_PR_24M_DIV24 (23u << 12)
+/* PR: PRESCALER 11..0 divides by value + 1 (1-4096), PRESCALER24M 15..12 divides the 24 MHz oscillator by value + 1 (1-16, a 4-bit field: 23 does NOT fit there,
+ * verified in the NXP SDK header PERI_GPT.h). The two divide in series, so 24 MHz / 1 / 24 = 1 MHz is PRESCALER = 23, PRESCALER24M = 0. [unverified on hardware] */
+#define GPTC_PR_DIV24 23u
 /* SR (p.3028) and IR (p.3029) */
 #define GPTC_SR_IF1 (1u << 3)
 #define GPTC_SR_IF2 (1u << 4)

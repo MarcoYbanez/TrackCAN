@@ -27,7 +27,7 @@ void gpt_capture_start(struct gpt_capture *c)
 	uint32_t cr = GPTC_CR_EN_24M | GPTC_CR_CLKSRC_24M | GPTC_CR_FRR | GPTC_CR_ENMOD | GPTC_CR_DBGEN | GPTC_CR_IM1_RISING | GPTC_CR_IM2_RISING;
 
 	c->r->SR = GPTC_SR_ALL; /* step 7 */
-	c->r->PR = GPTC_PR_24M_DIV24;
+	c->r->PR = GPTC_PR_DIV24;
 	c->r->CR = cr; /* clock and capture modes while EN = 0 ... */
 	c->r->CR = cr | GPTC_CR_EN; /* ... then enable (step 9); ENMOD restarts the counter at 0 */
 	c->r->IR = GPTC_IR_IF1IE | GPTC_IR_IF2IE; /* step 10 */
