@@ -552,10 +552,23 @@ static void test_dash_display_and_publish(void)
     dash_can_get_display(&d);
     CHECK(d.oil_pressure_state == TCAN_RX_FRESH && d.analog_state == TCAN_RX_STALE);
 
+    /* GPS status 0x5E0: byte 1 is GnssState (low half) and ImuState (high half). 1 Hz, so stale after 3 s. */
+    CHECK(d.gps_state == TCAN_RX_NEVER);
+    fake_inject(0x5E0, 8, (const uint8_t[]){0x01, 0x23, 0, 0, 0, 0, 0xFF, 0xFF}); /* GNSS 3 Ok, IMU 2 Ok */
+    dash_can_step();
+    dash_can_get_display(&d);
+    CHECK(d.gps_state == TCAN_RX_FRESH && d.gps_status == 3);
+    l_now = 8301;
+    dash_can_get_display(&d);
+    CHECK(d.gps_state == TCAN_RX_FRESH);
+    l_now = 8302;
+    dash_can_get_display(&d);
+    CHECK(d.gps_state == TCAN_RX_STALE);
+
     /* The Dash sends Dash_Engine: rpm 3500, speed 123.45 km/h -> AC 0D 39 30. */
     dash_can_set_engine(3500, 12345);
     l_sent_count = 0;
-    l_now = 6000;
+    l_now = 9000;
     dash_can_step();
     CHECK(l_sent_count == 2); /* engine message, then the heartbeat; both due on first call */
     CHECK(l_sent[0].id == 0x100 && l_sent[0].dlc == 4);
@@ -567,7 +580,7 @@ static void test_dash_display_and_publish(void)
 
     /* 20 ms later only the engine message is due again (heartbeat is 1000 ms). */
     l_sent_count = 0;
-    l_now = 6020;
+    l_now = 9020;
     dash_can_step();
     CHECK(l_sent_count == 1 && l_sent[0].id == 0x100);
 }

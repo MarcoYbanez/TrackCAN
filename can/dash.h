@@ -37,6 +37,9 @@ struct dash_display {
     uint16_t lights; /* bit 0 check engine ... bit 7 high beam, bit 8 charge warning, see
                         can/trackcan.dbc */
 
+    tcan_rx_state_t gps_state; /* DataLogger_GpsImuStatus, 1 Hz */
+    uint8_t gps_status;        /* GnssState: 0 Absent, 1 Starting, 2 NoFix, 3 Ok, 4 Stale, 5 CommError, 6 ConfigError */
+
     tcan_rx_state_t ethanol_state;
     uint8_t ethanol_pct;
     int32_t fuel_temp_degf_x10;
