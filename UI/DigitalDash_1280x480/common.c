@@ -5,7 +5,10 @@
 
 #define LIGHT_CHECK_ENGINE 0x0001u
 #define LIGHT_OIL_WARNING 0x0002u
+#define LIGHT_LEFT_TURN 0x0004u
+#define LIGHT_RIGHT_TURN 0x0008u
 #define LIGHT_FUEL_LOW 0x0020u
+#define LIGHT_HIGH_BEAM 0x0080u
 #define LIGHT_CHARGE_WARNING 0x0100u
 
 void vm_init(vm_state_t *st)
@@ -44,8 +47,7 @@ void vm_update(vm_state_t *st, vm_t *vm, const dash_snapshot_t *s, bool link_ok,
     int32_t coolant = d->coolant_temp_degf_x10 / 10;
     int32_t fuel = (int32_t)(d->fuel_level_pct_x10 / 10u);
 
-    /* The limits are in tenths, so pass tenths. main.c passes whole degrees for coolant and oil
-     * temperature, so today's firmware never turns those two boxes red (found in TCAN-76). */
+    /* The limits are in tenths, so pass tenths. */
     st->coolant_lvl = dash_box_level(analog, d->coolant_temp_degf_x10, &st->cfg.coolant_degf_x10,
                                      st->coolant_lvl);
     st->oil_t_lvl = dash_box_level(analog, d->oil_temp_degf_x10, &st->cfg.oil_temp_degf_x10,
@@ -82,11 +84,17 @@ void vm_update(vm_state_t *st, vm_t *vm, const dash_snapshot_t *s, bool link_ok,
     vm->lamp[0] = dash_lamp(lights, lights && (d->lights & LIGHT_CHECK_ENGINE));
     vm->lamp[1] = dash_lamp(lights, lights && (d->lights & LIGHT_OIL_WARNING));
     vm->lamp[2] = dash_lamp(lights, lights && (d->lights & LIGHT_CHARGE_WARNING));
-    vm->lamp[3] = vm->lamp[4] = vm->lamp[6] = DASH_LAMP_NOT_LIT;
+    vm->lamp[3] = vm->lamp[4] = DASH_LAMP_NOT_LIT;
     vm->lamp[5] = dash_lamp(
         (s->extra_valid & DASH_EXTRA_CAN) != 0 && s->can_state != DASH_CAN_HW_UNKNOWN,
         s->can_state == DASH_CAN_HW_PASSIVE || s->can_state == DASH_CAN_HW_BUS_OFF ||
             s->can_state == DASH_CAN_HW_STOPPED || s->can_state == DASH_CAN_HW_INIT_FAILED);
+
+    vm->lamp[6] = dash_lamp(d->gps_state == TCAN_RX_FRESH, d->gps_status != 3); /* 3 = Ok */
+    vm->gps_searching = d->gps_status == 1 || d->gps_status == 2; /* Starting, NoFix */
+    vm->turn_l = dash_lamp(lights, lights && (d->lights & LIGHT_LEFT_TURN));
+    vm->turn_r = dash_lamp(lights, lights && (d->lights & LIGHT_RIGHT_TURN));
+    vm->high_beam = dash_lamp(lights, lights && (d->lights & LIGHT_HIGH_BEAM));
 
     vm->eth_st = dash_ethanol_state(d);
     vm->eth_on = dash_ethanol_box_on(vm->eth_st, now_ms);

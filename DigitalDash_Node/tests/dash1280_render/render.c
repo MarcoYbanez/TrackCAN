@@ -3,6 +3,7 @@
  *   dash1280_render <output dir>   */
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "common.h"
@@ -28,6 +29,8 @@ static dash_snapshot_t normal(void)
     s.display.oil_pressure_state = TCAN_RX_FRESH;
     s.display.analog_state = TCAN_RX_FRESH;
     s.display.lights_state = TCAN_RX_FRESH;
+    s.display.gps_state = TCAN_RX_FRESH;
+    s.display.gps_status = 3; /* Ok */
     s.display.ethanol_state = TCAN_RX_FRESH;
     s.display.oil_pressure_psi_x10 = 520;
     s.display.oil_temp_degf_x10 = 2050;
@@ -46,12 +49,26 @@ static dash_snapshot_t normal(void)
     return s;
 }
 
+/* A value that wraps loses its last digit and reads as a different number, so fail instead. */
+static void check_no_wrap(lv_obj_t *o)
+{
+    if (lv_obj_check_type(o, &lv_label_class) && !strchr(lv_label_get_text(o), '\n') &&
+        lv_obj_get_height(o) > lv_font_get_line_height(lv_obj_get_style_text_font(o, 0))) {
+        fprintf(stderr, "label wraps: \"%s\"\n", lv_label_get_text(o));
+        exit(1);
+    }
+    for (uint32_t i = 0; i < lv_obj_get_child_count(o); i++) {
+        check_no_wrap(lv_obj_get_child(o, i));
+    }
+}
+
 static void save(const char *dir, const char *layout, const char *name)
 {
     char path[512];
     FILE *f;
 
     lv_refr_now(NULL);
+    check_no_wrap(lv_screen_active());
     snprintf(path, sizeof(path), "%s/%s-%s.ppm", dir, layout, name);
     f = fopen(path, "wb");
     assert(f);
@@ -118,6 +135,26 @@ static void scenarios(const char *dir, const char *layout, update_t update)
     s.display.ethanol_state = TCAN_RX_STALE;
     update(&s, true, t);
     save(dir, layout, "eth-stale");
+
+    s = normal();
+    s.display.lights = 0x0084u; /* left turn, high beam */
+    update(&s, true, t);
+    save(dir, layout, "turn-highbeam");
+    s = normal();
+    s.display.gps_status = 2; /* NoFix */
+    update(&s, true, t);
+    save(dir, layout, "gps-searching");
+    s = normal();
+    s.display.lights = 0x0100u;
+    s.battery_volts_x10 = 119;
+    update(&s, true, t);
+    save(dir, layout, "charge");
+    s.display.lights = 0x01FFu; /* every lamp, with a three-digit speed beside the arrows */
+    s.can_state = DASH_CAN_HW_PASSIVE;
+    s.display.gps_status = 5; /* CommError */
+    s.speed_kmh_x100 = 20600;
+    update(&s, true, t);
+    save(dir, layout, "all-lamps");
 
     /* No data: nothing is shown as normal. */
     memset(&s, 0, sizeof(s));
@@ -213,8 +250,28 @@ int main(int argc, char **argv)
         s.display.oil_pressure_psi_x10 = 149;
         vm_update(&st, &vm, &s, true, 0);
         assert(vm.coolant_warn && vm.oil_t_warn && vm.oil_p_warn && !vm.alert);
+        s.display.lights = 0x0084u; /* left turn + high beam, as in test_logger_core.c */
+        vm_update(&st, &vm, &s, true, 0);
+        assert(vm.turn_l == DASH_LAMP_ACTIVE && vm.high_beam == DASH_LAMP_ACTIVE &&
+               vm.turn_r == DASH_LAMP_NORMAL);
+        assert(vm.lamp[6] == DASH_LAMP_NORMAL);
+        s.display.gps_status = 1;
+        vm_update(&st, &vm, &s, true, 0);
+        assert(vm.lamp[6] == DASH_LAMP_ACTIVE && vm.gps_searching);
+        s.display.gps_status = 0;
+        vm_update(&st, &vm, &s, true, 0);
+        assert(vm.lamp[6] == DASH_LAMP_ACTIVE && !vm.gps_searching);
+        s.display.gps_state = TCAN_RX_STALE;
+        vm_update(&st, &vm, &s, true, 0);
+        assert(vm.lamp[6] == DASH_LAMP_NOT_LIT);
+        s.display.lights = 0x0008u;
+        vm_update(&st, &vm, &s, true, 0);
+        assert(vm.turn_l == DASH_LAMP_NORMAL && vm.high_beam == DASH_LAMP_NORMAL &&
+               vm.turn_r == DASH_LAMP_ACTIVE);
         memset(&s, 0, sizeof(s));
         vm_update(&st, &vm, &s, true, 0);
+        assert(vm.turn_l == DASH_LAMP_NOT_LIT && vm.turn_r == DASH_LAMP_NOT_LIT &&
+               vm.high_beam == DASH_LAMP_NOT_LIT);
         assert(!strcmp(vm.coolant, "--") && !strcmp(vm.speed, "--") && vm.rpm < 0);
         vm_update(&st, &vm, &s, false, 0);
         assert(vm.alert);
@@ -227,23 +284,24 @@ int main(int argc, char **argv)
     lv_display_set_flush_cb(l_disp, flush);
 
     base = used();
-    dash1280_a_create(fresh_screen());
-    mem("faithful", base);
-    scenarios(dir, "a", dash1280_a_update);
-    cost("faithful", dash1280_a_update);
+    dash1280_s2k_create(fresh_screen());
+    mem("s2k", base);
+    scenarios(dir, "s2k", dash1280_s2k_update);
+    cost("s2k", dash1280_s2k_update);
 
     base = used();
-    dash1280_b_create(fresh_screen(), false);
-    mem("arc", base);
-    scenarios(dir, "b", dash1280_b_update);
-    cost("arc", dash1280_b_update);
+    dash1280_blue_create(fresh_screen());
+    mem("blue", base);
+    scenarios(dir, "blue", dash1280_blue_update);
+    cost("blue", dash1280_blue_update);
 
-    dash1280_b_create(fresh_screen(), true);
+    /* What the app gets from this build. */
+    dash1280_create(fresh_screen());
     {
         dash_snapshot_t s = normal();
 
-        dash1280_b_update(&s, true, 0);
-        save(dir, "b", "night");
+        dash1280_update(&s, true, 0);
+        save(dir, "selected", "normal");
     }
     return 0;
 }

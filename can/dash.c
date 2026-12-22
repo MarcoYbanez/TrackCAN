@@ -108,6 +108,15 @@ void dash_can_get_display(struct dash_display *out)
         out->lights = (uint16_t)(buf[0] | (buf[1] << 8));
     }
 
+    out->gps_state = tcan_rx_get(&l_can, TCAN_MSG_DATALOGGER_GPSIMU_STATUS, buf);
+    if (out->gps_state != TCAN_RX_NEVER) {
+        struct trackcan_data_logger_gps_imu_status_t g;
+
+        if (trackcan_data_logger_gps_imu_status_unpack(&g, buf, sizeof(buf)) == 0) {
+            out->gps_status = g.gnss_state;
+        }
+    }
+
     out->ethanol_state = tcan_rx_get(&l_can, TCAN_MSG_ETHANOL_DATA, buf);
     if (out->ethanol_state != TCAN_RX_NEVER) {
         struct trackcan_ethanol_data_t e;

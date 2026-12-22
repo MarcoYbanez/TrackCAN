@@ -52,7 +52,7 @@ void gpsimu_rec_flush(void);
 
 /* ---- CAN side. Called from the CAN thread (datalogger.c). ---- */
 bool gpsimu_can_pop(tcan_frame_t *f);          /* the next GPS/IMU frame to send; the 0x501 follow-up first when it is ready */
-void gpsimu_can_tx_done(uint32_t id, int error); /* the controller reported a frame sent: stamps the 0x500 */
+void gpsimu_can_tx_done(uint32_t id, uint8_t data0, int error); /* the controller reported a frame sent: stamps the 0x500 */
 void gpsimu_get_stats(struct gpsimu_stats *s);
 /* The producer clock now, microseconds (GPT2 counter). */
 uint32_t gpsimu_now_us(void);

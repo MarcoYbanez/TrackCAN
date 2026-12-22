@@ -236,6 +236,8 @@ int main(void)
         snap.display.ethanol_signal_valid = true;
         snap.display.lights_state = TCAN_RX_FRESH;
         snap.display.lights = drive.lights;
+        snap.display.gps_state = TCAN_RX_FRESH;
+        snap.display.gps_status = 3; /* Ok */
 #else
         /* LIVE and LOOPBACK: the CAN logic decodes the frames the controller received. A controller
          * that could not start is retried every second, and until it runs the screen shows no data.
