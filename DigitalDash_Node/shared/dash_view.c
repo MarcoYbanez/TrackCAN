@@ -163,20 +163,6 @@ dash_eth_state_t dash_ethanol_state(const struct dash_display *d)
     return DASH_ETH_NORMAL;
 }
 
-uint8_t dash_ethanol_lamp(dash_eth_state_t st)
-{
-    switch (st) {
-    case DASH_ETH_DEGRADED:
-        return 3;
-    case DASH_ETH_FAULT:
-        return 2;
-    case DASH_ETH_STALE:
-        return 4;
-    default:
-        return 0;
-    }
-}
-
 dash_level_t dash_box_level(bool data_valid, int32_t value, const dash_limits_t *lim,
                             dash_level_t prev)
 {
@@ -235,7 +221,7 @@ uint32_t dash_kmh_x100_to_mph_x10(uint32_t kmh_x100)
     return (uint32_t)(((uint64_t)kmh_x100 * 62137u + 500000u) / 1000000u);
 }
 
-uint32_t dash_ethanol_lamp_rgb(dash_eth_state_t st)
+uint32_t dash_ethanol_box_rgb(dash_eth_state_t st)
 {
     switch (st) {
     case DASH_ETH_DEGRADED:
@@ -249,7 +235,7 @@ uint32_t dash_ethanol_lamp_rgb(dash_eth_state_t st)
     }
 }
 
-bool dash_ethanol_lamp_on(dash_eth_state_t st, uint32_t now_ms)
+bool dash_ethanol_box_on(dash_eth_state_t st, uint32_t now_ms)
 {
     return st != DASH_ETH_STALE || ((now_ms >> 9) & 1u) == 0u;
 }

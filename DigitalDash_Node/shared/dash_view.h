@@ -104,8 +104,8 @@ uint16_t dash_boost_fill_px(int32_t boost_psi_x10, const dash_config_t *cfg);
 /* Lamp state. A lamp that cannot be judged is dimmed, never normal. */
 dash_lamp_t dash_lamp(bool data_valid, bool condition_active);
 
-/* What the ethanol lamp shows (TCAN-57). Priority STALE > FAULT > DEGRADED > NORMAL.
- *  NO_DATA   nothing received yet and still inside the boot grace period (lamp dim).
+/* What the ethanol box shows (TCAN-57). Priority STALE > FAULT > DEGRADED > NORMAL.
+ *  NO_DATA   nothing received yet and still inside the boot grace period (box unchanged).
  *  STALE     no Ethanol_Data frames: went silent, or never appeared after the grace period.
  *  FAULT     the Node says the value is not a measurement or not trustworthy: Critical, the E85
  *            default is being sent, SignalValid = 0, or a fault code 1-4 or 6.
@@ -123,21 +123,15 @@ typedef enum {
 
 dash_eth_state_t dash_ethanol_state(const struct dash_display *d);
 
-/* Ethanol warning lamp (owner, 2026-12-21: the ethanol problem is a lamp, not a box or text).
- * Returns the lamp's LVGL user state: 0 = dim (lamp hidden, the outline in the background shows;
- * NORMAL and NO_DATA), 3 = DEGRADED, 2 = FAULT (red, the same state the other lamps use for
- * "active"), 4 = STALE. States 3 and 4 need a style in the SquareLine project (see m7 main.c). */
-uint8_t dash_ethanol_lamp(dash_eth_state_t st);
+/* Ethanol states on the existing ethanol box (owner, 2026-12-21: no lamp, no icon). The border of the
+ * box and, for FAULT, its text, in 0xRRGGBB: DEGRADED amber (the bar's amber), FAULT red (the other
+ * lamps' red), STALE violet. NORMAL and NO_DATA return 0: the box looks as it always did. */
+uint32_t dash_ethanol_box_rgb(dash_eth_state_t st);
 
-/* Ethanol lamp drawn by the M7 in code (TCAN-73), colour of its border and fuel drop per state as
- * 0xRRGGBB: DEGRADED amber (the bar's amber), FAULT red (the other lamps' red), STALE violet.
- * NORMAL and NO_DATA return 0: nothing lit, only the dim outline. */
-uint32_t dash_ethanol_lamp_rgb(dash_eth_state_t st);
-
-/* False for the "off" half of a blink. Only STALE blinks (the node is silent, so it must catch the
+/* False for the "off" half of a blink (the border is hidden then). Only STALE blinks (the node is silent, so it must catch the
  * eye): on for 512 ms, off for 512 ms, from bit 9 of the uptime in ms, so it survives the 49 day
  * wrap. Every other state is steady (true). */
-bool dash_ethanol_lamp_on(dash_eth_state_t st, uint32_t now_ms);
+bool dash_ethanol_box_on(dash_eth_state_t st, uint32_t now_ms);
 
 /* Gauge box level with hysteresis. `prev` is the level shown last time. */
 dash_level_t dash_box_level(bool data_valid, int32_t value, const dash_limits_t *lim,

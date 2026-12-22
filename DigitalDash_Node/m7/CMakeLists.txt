@@ -9,7 +9,7 @@ endif()
 
 target_sources(app PRIVATE
     src/main.c
-    src/dash_eth_lamp.c
+    src/dash_eth_box.c
     ../shared/dash_shared.c
     ../shared/dash_view.c
     ../shared/dash_geometry.c

@@ -282,32 +282,25 @@ static void test_ethanol_state(void)
     d.ethanol_state = TCAN_RX_STALE;
     CHECK(dash_ethanol_state(&d) == DASH_ETH_STALE);
 
-    /* Lamp user state: dim for NORMAL and NO_DATA, 3 degraded, 2 fault (red), 4 stale. */
-    CHECK(dash_ethanol_lamp(DASH_ETH_NORMAL) == 0);
-    CHECK(dash_ethanol_lamp(DASH_ETH_NO_DATA) == 0);
-    CHECK(dash_ethanol_lamp(DASH_ETH_DEGRADED) == 3);
-    CHECK(dash_ethanol_lamp(DASH_ETH_FAULT) == 2);
-    CHECK(dash_ethanol_lamp(DASH_ETH_STALE) == 4);
-
-    /* Code-drawn lamp colours (TCAN-73), fixed by hand: amber FFB300 (the bars' amber), red FF2A2A
+    /* Ethanol box border colours (TCAN-73), fixed by hand: amber FFB300 (the bars' amber), red FF2A2A
      * (the other lamps' red), violet B266FF; nothing lit (0) for NORMAL and NO_DATA. */
-    CHECK(dash_ethanol_lamp_rgb(DASH_ETH_NORMAL) == 0u);
-    CHECK(dash_ethanol_lamp_rgb(DASH_ETH_NO_DATA) == 0u);
-    CHECK(dash_ethanol_lamp_rgb(DASH_ETH_DEGRADED) == 0xFFB300u);
-    CHECK(dash_ethanol_lamp_rgb(DASH_ETH_FAULT) == 0xFF2A2Au);
-    CHECK(dash_ethanol_lamp_rgb(DASH_ETH_STALE) == 0xB266FFu);
+    CHECK(dash_ethanol_box_rgb(DASH_ETH_NORMAL) == 0u);
+    CHECK(dash_ethanol_box_rgb(DASH_ETH_NO_DATA) == 0u);
+    CHECK(dash_ethanol_box_rgb(DASH_ETH_DEGRADED) == 0xFFB300u);
+    CHECK(dash_ethanol_box_rgb(DASH_ETH_FAULT) == 0xFF2A2Au);
+    CHECK(dash_ethanol_box_rgb(DASH_ETH_STALE) == 0xB266FFu);
 
     /* Blink: only STALE, on while bit 9 of the ms clock is 0 (0..511 on, 512..1023 off). */
-    CHECK(dash_ethanol_lamp_on(DASH_ETH_STALE, 0));
-    CHECK(dash_ethanol_lamp_on(DASH_ETH_STALE, 511));
-    CHECK(!dash_ethanol_lamp_on(DASH_ETH_STALE, 512));
-    CHECK(!dash_ethanol_lamp_on(DASH_ETH_STALE, 1023));
-    CHECK(dash_ethanol_lamp_on(DASH_ETH_STALE, 1024));
-    CHECK(!dash_ethanol_lamp_on(DASH_ETH_STALE, 0xFFFFFFFFu)); /* wrap: bit 9 set */
-    CHECK(dash_ethanol_lamp_on(DASH_ETH_STALE, 0u));           /* and 1 ms later it is on again */
+    CHECK(dash_ethanol_box_on(DASH_ETH_STALE, 0));
+    CHECK(dash_ethanol_box_on(DASH_ETH_STALE, 511));
+    CHECK(!dash_ethanol_box_on(DASH_ETH_STALE, 512));
+    CHECK(!dash_ethanol_box_on(DASH_ETH_STALE, 1023));
+    CHECK(dash_ethanol_box_on(DASH_ETH_STALE, 1024));
+    CHECK(!dash_ethanol_box_on(DASH_ETH_STALE, 0xFFFFFFFFu)); /* wrap: bit 9 set */
+    CHECK(dash_ethanol_box_on(DASH_ETH_STALE, 0u));           /* and 1 ms later it is on again */
     for (int st = DASH_ETH_NO_DATA; st <= DASH_ETH_FAULT; st++) {
-        CHECK(dash_ethanol_lamp_on((dash_eth_state_t)st, 512)); /* steady */
-        CHECK(dash_ethanol_lamp_on((dash_eth_state_t)st, 0));
+        CHECK(dash_ethanol_box_on((dash_eth_state_t)st, 512)); /* steady */
+        CHECK(dash_ethanol_box_on((dash_eth_state_t)st, 0));
     }
 }
 
