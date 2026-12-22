@@ -11,6 +11,7 @@
  * Includes
  *******************************************************/
 #include "ethanol.h"
+#include "ethanol_rx_filter.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -91,6 +92,7 @@ static tcan_t l_can;
 static uint8_t l_heartbeat_counter;
 static bool l_ready;
 static bool l_abort_pending;
+static bool l_filter_ok; /* receive filter written and read back correctly */
 
 /* Latest status from the safety logic. Copied under a critical section; never read while it is
  * being written. Initial values describe the boot state. */
@@ -172,6 +174,37 @@ static uint8_t mcp_read_status(void)
     return rx[1];
 }
 
+/* Writes every mask and filter register and both RXBnCTRL, then reads them all back. */
+static bool rx_filter_apply(void)
+{
+    bool ok = true;
+
+    for (unsigned i = 0; i < ETH_RX_SLOT_COUNT; i++) {
+        const uint8_t b = ETH_RX_SLOTS[i].base;
+        const uint16_t id = ETH_RX_SLOTS[i].id;
+
+        mcp_write_reg(b, ETH_RX_SIDH(id));
+        mcp_write_reg((uint8_t)(b + 1), ETH_RX_SIDL(id));
+        mcp_write_reg((uint8_t)(b + 2), 0); /* EID8: with RXM=00 these also match data byte 0/1 */
+        mcp_write_reg((uint8_t)(b + 3), 0); /* EID0 */
+    }
+    mcp_write_reg(REG_RXB0CTRL, ETH_RXB0CTRL);
+    mcp_write_reg(REG_RXB1CTRL, ETH_RXB1CTRL);
+
+    for (unsigned i = 0; i < ETH_RX_SLOT_COUNT; i++) {
+        const uint8_t b = ETH_RX_SLOTS[i].base;
+        const uint16_t id = ETH_RX_SLOTS[i].id;
+
+        ok &= mcp_read_reg(b) == ETH_RX_SIDH(id);
+        ok &= mcp_read_reg((uint8_t)(b + 1)) == ETH_RX_SIDL(id);
+        ok &= mcp_read_reg((uint8_t)(b + 2)) == 0;
+        ok &= mcp_read_reg((uint8_t)(b + 3)) == 0;
+    }
+    ok &= (mcp_read_reg(REG_RXB0CTRL) & ETH_RXB0CTRL_CHECK_MASK) == ETH_RXB0CTRL;
+    ok &= (mcp_read_reg(REG_RXB1CTRL) & ETH_RXB1CTRL_CHECK_MASK) == ETH_RXB1CTRL;
+    return ok;
+}
+
 /* Returns 0 on success. A missing chip reads 0xFF or 0x00, which fails the mode check. */
 static int mcp_init(void)
 {
@@ -190,8 +223,16 @@ static int mcp_init(void)
     }
 
     mcp_write_reg(REG_CANINTE, 0x00);  /* polled, no interrupts */
-    mcp_write_reg(REG_RXB0CTRL, 0x64); /* accept any frame, roll over into RXB1 */
-    mcp_write_reg(REG_RXB1CTRL, 0x60); /* accept any frame */
+    /*
+     * Receive filter (TCAN-57), written while still in Configuration mode (the only mode that
+     * allows it, and the only mode in which the registers read back). A failed readback never
+     * stops the node: it falls back to accept-all (the old setup) and carries on transmitting.
+     */
+    l_filter_ok = rx_filter_apply();
+    if (!l_filter_ok) {
+        mcp_write_reg(REG_RXB0CTRL, ETH_RXB0CTRL_ACCEPT_ALL);
+        mcp_write_reg(REG_RXB1CTRL, ETH_RXB1CTRL_ACCEPT_ALL);
+    }
 
     mcp_write_reg(REG_CANCTRL, MODE_NORMAL);
     busy_wait_us(1000);
@@ -397,6 +438,11 @@ int ethanol_can_start(void)
                    pdPASS
                ? 0
                : -1;
+}
+
+bool ethanol_can_rx_filter_ok(void)
+{
+    return l_filter_ok;
 }
 
 void ethanol_can_set_status(const ethanol_can_status_t *status)

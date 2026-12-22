@@ -40,4 +40,7 @@ typedef struct {
 /* Callable from any task (copied under a critical section). */
 void ethanol_can_set_status(const ethanol_can_status_t *status);
 
+/* True when the receive filter was written and verified at the last CAN init (TCAN-57). */
+bool ethanol_can_rx_filter_ok(void);
+
 #endif /* ETHANOL_CAN_H */
