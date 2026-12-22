@@ -9,10 +9,10 @@ Tags: `[verified]` read in the datasheet text this session, with section and pag
 
 | Source | What it gave | Caveat |
 |---|---|---|
-| MCP25625 DS20005282B, mirror https://datasheet.chipsmall.com/MCP25625-E-SS/249627.pdf (real PDF, 26 pages, 647 KB) | Receive logic, RXM bits, rollover, overflow flow, config-mode rule | **The mirror stops at page 25 (it ends in section 3.9). It has no register chapter** (no address map, no RXBnCTRL / RXFn / RXMn bit tables). Microchip's own download URLs returned HTML pages, not the PDF. |
-| MCP2515 DS21801J (`MCP2515-Stand-Alone-CAN-Controller-with-SPI-20001801J.pdf`, Microchip, 94 pages) | Register addresses and bit layouts | It is the MCP2515, not the MCP25625. The MCP25625 is the MCP2515-compatible controller with a built-in transceiver (the repo already relies on this: `can/ethanol.c` uses the MCP2515 SPI set and addresses). The MCP25625 register chapter itself was **not read**. |
+| MCP25625 DS20005282B, full 90 pages, Wayback copy of ww1.microchip.com/downloads/en/DeviceDoc/20005282B.pdf (2019-03-02), real PDF, read in the TCAN-57 audit | Receive logic, RXM bits, rollover, overflow flow, config-mode rule, and the register chapter: Table 4-1 map, Registers 4-9/4-10 (RXB0CTRL/RXB1CTRL, p.37-38), 4-18 to 4-25 (RXFx and RXMx, p.43-45), 4-31 (EFLG), 4-34 (CANCTRL), WRITE = 0000 0010 | None for this change. The first mirror (datasheet.chipsmall.com/MCP25625-E-SS/249627.pdf) stops at page 25 and has no register chapter. |
+| MCP2515 DS21801J (Microchip, 94 pages) | Cross-check of the same register layouts | Not the MCP25625; superseded by the row above. |
 
-Register layouts below are therefore `[verified]` for the MCP2515 and `[unverified]` for the MCP25625 specifically. The MCP25625 text I did read describes the same receive logic, the same register names (RXBxCTRL, RXFxSIDL EXIDE, BUKT, RX0OVR in Fig 3-8) and says "see Registers 4-12 to 4-17" for the buffers. Bench step 1 closes this.
+The register layouts used here are `[verified]` against the MCP25625 datasheet itself (audit 2026-12-21): RXFx addresses 00/04/08/10/14/18, RXMx 20/24, RXB0CTRL 60h (bits 6:5 RXM, bit 2 BUKT, bit 1 BUKT1 read-only copy, bit 0 FILHIT0), RXB1CTRL 70h (bits 6:5 RXM), RXFxSIDL EXIDE = bit 3, RXMxSIDL bits 4:2 unimplemented, filters POR "x", masks POR 0, Table 3-2 truth table (mask 0 = accept, mask 1 compares). Facts 1-8 below cite the MCP2515 pages; the MCP25625 text agrees (same register numbers 4-9..4-25, p.37-45; rollover MCP25625 §3.7.2.1 p.15; overflow §3.12.2.1 p.27 and Fig 3-7 flowchart p.18).
 
 ## Facts
 
@@ -23,8 +23,8 @@ Register layouts below are therefore `[verified]` for the MCP2515 and `[unverifi
 5. `[verified]` With RXM = 00 and a standard-ID frame, the RXFnEID8/EID0 and RXMnEID8/EID0 bits are applied to **data bytes 0 and 1** of the frame. A mask EID of 0 makes them don't-care. MCP2515 Registers 4-12, 4-13, 4-16, 4-17 p.36-38. Both EID bytes of every slot are written 0.
 6. `[verified]` **Power-on values: the filter registers RXFnSIDH/SIDL/EID are "R/W-x" (undefined). The mask registers RXMn are "R/W-0" (zero).** MCP2515 Registers 4-10 to 4-17 p.35-38. The task brief assumed unused filters default to 0. They do not: they are undefined until written, which is worse. A mask of 0 means "no bit is compared", so a mask left unwritten accepts every ID of its EXIDE type.
 7. `[verified]` BUKT = 1 in RXB0CTRL: if RXB0 is full, the message "will roll over and be written to RXB1" "regardless of the acceptance criteria of RXB1" (it has already passed RXB0's). MCP25625 §3.7.2.1 p.15; MCP2515 Register 4-1 bit 2 p.27. RXB1CTRL has no BUKT bit.
-8. `[verified]` Receive overflow: when a valid message passes the filters and its buffer still holds a message (RXnIF = 1) and (RXB0 only) BUKT = 0 or RXB1 is also full, the message is not stored and **RXnOVR (EFLG bit 7/6) is set**; "must be reset by MCU"; an interrupt on INT only if ERRIE = 1. MCP25625 Fig 3-8 p.18; MCP2515 §7.6.1 p.52, EFLG Register p.50,.
-9. `[derived]` Overflow affects only the lost message and the flag. The datasheet text I read ties the error counters (REC/TEC), error frames and bus-off to protocol errors (§6, §7.6.2-7.6.6) and nowhere to RXnOVR. Report as an absence: **no verified statement that overflow cannot disturb transmit**; the datasheet just never links the two. The frame was valid on the bus, so the controller acknowledges it regardless of buffer state `[unverified]` (not stated in the pages read). Bench step 3 measures it.
+8. `[verified]` Receive overflow: when a valid message passes the filters and its buffer still holds a message (RXnIF = 1) and (RXB0 only) BUKT = 0 or RXB1 is also full, the message is not stored and **RXnOVR (EFLG bit 7/6) is set**; "must be reset by MCU"; an interrupt on INT only if ERRIE = 1. MCP25625 Fig 3-7 p.18; MCP2515 §7.6.1 p.52, EFLG Register p.50,.
+9. `[derived]` Overflow affects only the lost message and the flag. The datasheet text I read ties the error counters (REC/TEC), error frames and bus-off to protocol errors (§6, §7.6.2-7.6.6) and nowhere to RXnOVR. Report as an absence: **no verified statement that overflow cannot disturb transmit**; the datasheet just never links the two. Acknowledge: MCP25625 §2.4 p.7 (Normal mode "generates Acknowledge bits") and §3.7.1.1 p.15 (the MAB assembles every received message and filters only decide the transfer into RXBx) `[verified]` that filters sit after reception; no sentence ties ACK to buffer state, so ACK independent of overflow stays `[derived]`. Bench step 3 measures it.
 10. `[repo]` Ethanol firmware polls every 5 ms (`CAN_TASK_PERIOD_MS`), nothing consumes received frames in `Ethanol_Node/` (no `tcan_rx_get`); `RXB0CTRL 0x64, RXB1CTRL 0x60` before this change (accept all). TCAN-50 journal: 544 new frames/s from GPS/IMU/sync.
 
 ## Which IDs the node may see
@@ -106,7 +106,7 @@ Every standard ID 0x000-0x7FF is checked this way in the host test.
 
 ## Not verified / open
 
-1. MCP25625 register chapter (addresses, RXM/BUKT/EXIDE bits) not read: the mirror ends at p.25. Verified for the MCP2515 only.
+1. (Closed in the audit) MCP25625 register chapter now read in the full datasheet.
 2. Overflow does not affect transmission or ACK: not stated by the datasheet pages read (fact 9).
 3. Nothing hardware-tested; the exact uf2 is not flashed.
 4. A filter failure is only visible through `ethanol_can_rx_filter_ok()`, not on the bus. Adding a heartbeat bit means a DBC/registry change: owner decision.

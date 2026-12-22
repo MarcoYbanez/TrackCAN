@@ -81,6 +81,11 @@ int main(void)
     }
     CHECK(ETH_RX_SLOT_COUNT == 8);
     CHECK(ETH_RXB0CTRL == 0x04 && ETH_RXB1CTRL == 0x00); /* RXM=00; BUKT=1 on RXB0 only */
+    /* Fallback (RXM=11, BUKT kept) and readback masks (RXM1:0, BUKT; bit 1 is a read-only copy). */
+    CHECK(ETH_RXB0CTRL_ACCEPT_ALL == 0x64 && ETH_RXB1CTRL_ACCEPT_ALL == 0x60);
+    CHECK(ETH_RXB0CTRL_CHECK_MASK == 0x64 && ETH_RXB1CTRL_CHECK_MASK == 0x60);
+    /* Low ID bits go to SIDL[7:5]: none of the slot IDs exercises this, so check it directly. */
+    CHECK(ETH_RX_SIDH(0x7FF) == 0xFF && ETH_RX_SIDL(0x7FF) == 0xE0 && ETH_RX_SIDL(0x001) == 0x20);
     /* All 8 mask and filter slots are distinct addresses: nothing left unwritten. */
     unsigned seen = 0;
     for (unsigned i = 0; i < ETH_RX_SLOT_COUNT; i++) seen |= 1u << (ETH_RX_SLOTS[i].base / 4);
