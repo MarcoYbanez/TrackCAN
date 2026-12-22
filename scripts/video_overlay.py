@@ -435,8 +435,7 @@ class Layout:
     def filter(self, matrix):
         n = len(self.slots)
         f = [f"[1:v]split={n}" + "".join(f"[a{i}]" for i in range(n))]
-        last = "base"
-        f.append("[0:v]setpts=PTS-STARTPTS[base]")
+        last = "0:v"  # timestamps left alone: rebasing only the video would shift it against the copied audio
         for i, (y, w, h, px, py) in enumerate(self.slots):
             f.append(f"[a{i}]crop={w}:{h}:0:{y}:exact=1,scale=out_color_matrix={matrix},format=yuva420p[p{i}]")
             f.append(f"[{last}][p{i}]overlay={px}:{py}:eof_action=repeat[v{i}]")
@@ -505,6 +504,8 @@ def main(argv=None):
     ap.add_argument("--fps", type=float, default=15.0, help="overlay update rate")
     ap.add_argument("--encoder", default="libx264", help="e.g. h264_videotoolbox (Mac hardware), libx265")
     a = ap.parse_args(argv)
+    if os.path.exists(a.out) and any(os.path.exists(p) and os.path.samefile(a.out, p) for p in (a.video, *a.log)):
+        ap.error("-o is one of the input files")  # ffmpeg -y would destroy it
     line = None
     if a.line:
         line = [float(x) for x in a.line.split(",")]

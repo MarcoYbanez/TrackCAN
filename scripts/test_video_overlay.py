@@ -64,6 +64,29 @@ def main():
         assert vo.main([bg, log, "-o", clip, "--from", "20", "--duration", "1"]) == 0
         frames = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=nb_frames", "-of", "csv=p=0", clip])
         assert int(frames) == 30, frames
+        # the output must never replace an input, however the path is spelled
+        link = os.path.join(d, "link.mp4")
+        os.symlink(bg, link)
+        size = os.path.getsize(bg)
+        try:
+            vo.main([bg, log, "-o", link, "--duration", "1"])
+            raise AssertionError("overwrote the input")
+        except SystemExit as e:
+            assert e.code == 2 and os.path.getsize(bg) == size
+
+        # video that starts after its audio keeps that offset
+        late, out = os.path.join(d, "late.mp4"), os.path.join(d, "late_out.mp4")
+        subprocess.run(["ffmpeg", "-v", "error", "-itsoffset", "0.5", "-i", bg, "-f", "lavfi", "-t", "3", "-i", "sine", "-map", "0:v", "-map", "1:a",
+                        "-t", "3", "-c:v", "copy", "-c:a", "aac", "-map_metadata", "0", late], check=True)
+        assert vo.main([late, log, "-o", out]) == 0
+        first = float(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=start_time", "-of", "csv=p=0", out]))
+        assert abs(first - 0.5) < 0.1, first
+
+        # a second file (new boot: t_ms restarts) with no time record must not borrow the first file's UTC, and garbage bytes must not crash
+        boot = os.path.join(d, "LOG0002.CSV")
+        with open(boot, "wb") as f:
+            f.write(b"t_ms,dir,id,dlc,data\n5000,RX,100,4,B80B0000\n\xff\xfe\x00")
+        assert vo.export_log([log, boot])["can"][-1]["utc_unix_us"] == ""
     print("PASS")
 
 
