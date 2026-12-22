@@ -1,4 +1,9 @@
 cmake_minimum_required(VERSION 3.20.0)
+
+# The GPS/IMU layer (TCAN-49): GNSS on LPUART8, ISM330DHCX on LPSPI3, GPT2 capture. OFF by default: nothing in it has run on hardware.
+# (CONFIG_UART_INTERRUPT_DRIVEN, which it needs, is already on in this board's configuration.)
+option(DATALOGGER_GPSIMU "Build the GPS/IMU layer (untested on hardware)" OFF)
+option(DATALOGGER_GPSIMU_BENCH "GPS/IMU bench: print one status line per second and drain the rings" OFF)
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(solo_blink)
 
@@ -37,10 +42,33 @@ target_include_directories(app PRIVATE
 	src/logger
 	src/transfer
 	src/bootloader
+	src/gpsimu
 	${TRACKCAN_PATH}/can
 	${TRACKCAN_PATH}/can/common
 	${TRACKCAN_PATH}/can/generated
 )
+
+if(DATALOGGER_GPSIMU)
+	target_sources(app PRIVATE
+		src/gpsimu/gpsimu_zephyr.c
+		src/gpsimu/spsc_ring.c
+		src/gpsimu/gnss_ubx.c
+		src/gpsimu/gnss_pipe.c
+		src/gpsimu/imu_ism330.c
+		src/gpsimu/gpt_capture.c
+		${TRACKCAN_PATH}/can/common/trackcan_gpsimu.c
+	)
+	if(NOT DATALOGGER_CAN)
+		target_sources(app PRIVATE
+			${TRACKCAN_PATH}/can/common/trackcan_core.c
+			${TRACKCAN_PATH}/can/generated/trackcan.c
+		)
+	endif()
+	target_compile_definitions(app PRIVATE DATALOGGER_GPSIMU=1)
+	if(DATALOGGER_GPSIMU_BENCH)
+		target_compile_definitions(app PRIVATE DATALOGGER_GPSIMU_BENCH=1)
+	endif()
+endif()
 
 if(DATALOGGER_CAN_LOOPBACK)
 	target_compile_definitions(app PRIVATE DATALOGGER_CAN_LOOPBACK=1)

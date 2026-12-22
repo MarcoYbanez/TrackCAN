@@ -8,6 +8,7 @@
 #   nosd       CAN logic, no SD                            -> build/datalogger_nosd
 #   loopback   full, with the CAN controller in loopback and a 100 ms console time mark (bench) -> build/datalogger_loopback
 #   flood      loopback plus a rising-rate frame generator into the logger (bench) -> build/datalogger_flood
+#   gpsimu     full plus the GPS/IMU layer and its bench report (TCAN-49, untested on hardware) -> build/datalogger_gpsimu
 #   scaffold   neither: the original bring-up firmware     -> build/datalogger_scaffold
 # The Teensy has no debug probe: it is flashed by its USB bootloader (teensy_loader_cli).
 # Paths below are this Mac's; override them with environment variables.
@@ -40,9 +41,11 @@ case "$VARIANT" in
           EXTRA=(-DDATALOGGER_CAN_LOOPBACK=ON -DDATALOGGER_CAN_BENCH_BUTTON=ON -DDATALOGGER_SD_MANUAL_MAX_SECONDS=40 -DCONFIG_CAN_LOG_LEVEL_ERR=y) ;;
     ring) BUILD="$ROOT/build/datalogger_ring"          # bench: high-res + flood, a new file every 1000 KB and a 5 MB quota, to watch the ring delete its oldest
           EXTRA=(-DDATALOGGER_CAN_LOOPBACK=ON -DDATALOGGER_SD_BENCH_FLOOD=ON -DDATALOGGER_SD_ROTATE_SECONDS=0 -DDATALOGGER_SD_ROTATE_KB=1000 -DDATALOGGER_SD_MANUAL_QUOTA_MB=5 -DDATALOGGER_SD_START_MANUAL=1 -DDATALOGGER_SD_MANUAL_MAX_SECONDS=0 -DCONFIG_CAN_LOG_LEVEL_ERR=y) ;;
+    gpsimu) BUILD="$ROOT/build/datalogger_gpsimu"       # TCAN-49 bench: GNSS, IMU and GPT2 capture, status line once a second (NOT yet run on hardware)
+          EXTRA=(-DDATALOGGER_GPSIMU=ON -DDATALOGGER_GPSIMU_BENCH=ON) ;;
     scaffold) BUILD="$ROOT/build/datalogger_scaffold"
           EXTRA=(-DDATALOGGER_SD=OFF -DDATALOGGER_CAN=OFF -DCONFIG_CAN=n -DCONFIG_DISK_ACCESS=n -DCONFIG_FILE_SYSTEM=n -DCONFIG_FAT_FILESYSTEM_ELM=n) ;;
-    *) echo "variant must be full, nosd, scaffold, loopback, flood, rotate, rotatesize, rollfail, size30, button or ring"; exit 2 ;;
+    *) echo "variant must be full, nosd, gpsimu, scaffold, loopback, flood, rotate, rotatesize, rollfail, size30, button or ring"; exit 2 ;;
 esac
 
 build() {
