@@ -117,8 +117,8 @@ static void ui_build(void)
 {
     ui_init(); /* the SquareLine screen */
 
-    /* Ethanol lamp, 9th in the lamp row: the other lamps are 21x14 at x 9, 32, ... 146 (pitch 23),
-     * y 74, so this one is x 169 (SquareLine x = -60), measured free in dash_bg2.png. */
+    /* Ethanol lamp, the 8th in the lamp row: the other seven are 21x14 at x 9 to 146 (pitch 23), y 74.
+     * This one is x 169 (SquareLine x = -60, y = -55), measured free in dash_bg2.png. */
     if (&ui_ETH_REG == NULL || ui_ETH_REG == NULL) {
         l_eth_lamp = dash_eth_lamp_create(ui_Screen1, 169, 74);
     }
