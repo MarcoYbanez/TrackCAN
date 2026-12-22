@@ -404,7 +404,7 @@ static void publish(void)
         st = l_status;
         taskEXIT_CRITICAL();
 
-        /* Status carries the active fault code, so the dash and logger see every change. */
+        /* Byte 0: FaultCode in bits 3:0 plus the three MCP health flags, so the dash and logger see every change. */
         memset(&hb, 0, sizeof(hb));
         hb.fault_code = st.fault_code & 0x0Fu;
         hb.rx_filter_fault = l_filter_ok ? 0 : 1;

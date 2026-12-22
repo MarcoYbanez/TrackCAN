@@ -114,7 +114,8 @@ The M7 console also prints the link state changes and, once a second, the flags 
 
 The full-screen error is reserved for riskier data. An ethanol problem (the Node reports a critical fault, goes silent, never
 appears, or feeds the ECU its default E85) is shown in the **ethanol box itself**: red box and red text, with `--` in red when
-there is no number to show.
+there is no number to show. (TCAN-57: once the SquareLine export has the ethanol lamp `ETH_REG`, the lamp carries the
+problem and the box shows only the number; until then this red box stays as the fallback.)
 
 The full screen is used for:
 
