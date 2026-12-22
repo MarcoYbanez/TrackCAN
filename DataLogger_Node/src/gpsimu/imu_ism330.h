@@ -81,8 +81,8 @@ struct imu_config {
 	uint16_t gyro_fs_dps; /* 125, 250, 500, 1000 or 2000. 4000 is refused: it exceeds the CAN schema's +-3276.7 deg/s (TCAN-50) */
 	uint8_t ts_decimation; /* a timestamp word every 1, 8 or 32 batch events (FIFO_CTRL4 DEC_TS_BATCH) */
 };
-/* Defaults: +-16 g (0.488 mg/LSB fits the schema's 0.001 g scale, schema doc 4), +-2000 dps (the schema's stated upper bound), timestamp every 8 events.
- * The owner has not decided the ranges [unverified decision]; they are parameters. */
+/* Defaults: +-8 g (owner, 2026-12-21), +-2000 dps (the schema's stated upper bound), timestamp every 8 events.
+ * The gyro range is not yet an owner decision [unverified decision]; both are parameters. */
 void imu_config_default(struct imu_config *c);
 bool imu_config_ok(const struct imu_config *c);
 
