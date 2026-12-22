@@ -60,14 +60,14 @@ static const layout_t columns = {
 };
 static const layout_t bottom_row = {
     142, 314, 447, 56,
-    {{F_COOL, BAR, L, 214, CW, 104, &f_num60},
-     {F_FUEL, BAR, R, 214, CW, 104, &f_num60},
-     {F_OILP, STACK, 24, 340, 200, 104, &f_num76},
-     {F_OILT, STACK, 230, 340, 200, 104, &f_num76},
-     {F_BOOST, STACK, 436, 340, 200, 104, &f_num76},
-     {F_AFR, STACK, 642, 340, 200, 104, &f_num76},
-     {F_ETH, STACK, 848, 340, 200, 104, &f_num76},
-     {F_BATT, STACK, 1054, 340, 200, 104, &f_num76}},
+    {{F_FUEL, BAR, L, 214, CW, 104, &f_num60},
+     {F_BOOST, BAR, R, 214, CW, 104, &f_num60},
+     {F_BATT, STACK, 24, 340, 200, 104, &f_num76},
+     {F_ETH, STACK, 230, 340, 200, 104, &f_num76},
+     {F_AFR, STACK, 436, 340, 200, 104, &f_num76},
+     {F_OILP, STACK, 642, 340, 200, 104, &f_num76},
+     {F_OILT, STACK, 848, 340, 200, 104, &f_num76},
+     {F_COOL, STACK, 1054, 340, 200, 104, &f_num76}},
     {{L, 332, CW, 2}, {R, 332, CW, 2}},
 };
 static const layout_t big_four = {
@@ -192,6 +192,7 @@ void dash1280_s2k_update(const dash_snapshot_t *s, bool link_ok, uint32_t now_ms
     bar_set(F_COOL, vm.coolant_f < COOL_LO ? 0 : (vm.coolant_f - COOL_LO + COOL_STEP - 1) / COOL_STEP,
             COOL_HOT_SEG, vm.coolant_warn);
     bar_set(F_FUEL, vm.fuel_pct < 0 ? 0 : (vm.fuel_pct * BAR_N + 99) / 100, BAR_N, vm.fuel_warn);
+    bar_set(F_BOOST, (vm.boost_px * BAR_N + DASH_BOOST_FILL_W - 1) / DASH_BOOST_FILL_W, BAR_N, false);
     for (int i = 0; i < LAMP_COUNT; i++) {
         lamp_set(lamp[i], vm.lamp[i]);
     }
