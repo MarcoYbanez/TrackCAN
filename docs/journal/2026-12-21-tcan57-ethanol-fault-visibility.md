@@ -37,7 +37,7 @@ Facts `[verified]` from DS20005282B:
 
 Cost: two 3-byte SPI reads per 100 ms in the low-priority CAN task (about 50 us of SPI at 1 MHz), nothing in the 5 ms poll, nothing in the safety/DAC tasks. `[derived]` There is no write path from this code to the DAC, the reader, or the ECU output.
 
-Limits `[unverified]`: (1) the node does not know whether a chip reset happens during the 100 ms window with a frame in flight; (2) a stuck-in-fallback filter is only retried after a reset, not periodically (filters cannot be rewritten in Normal mode without leaving it, which would stop transmitting); (3) the datasheet still does not state that overflow leaves ACK and transmit alone (TCAN-57 fact 9); (4) a missing chip (reads 0xFF) is now caught like a reset: the node re-inits and stops sending until it answers.
+Limits `[unverified]`: (1) the node does not know whether a chip reset happens during the 100 ms window with a frame in flight; (2) a stuck-in-fallback filter is only retried after a reset, not periodically (filters cannot be rewritten in Normal mode without leaving it, which would stop transmitting); (3) the datasheet still does not state that overflow leaves ACK and transmit alone (TCAN-57 fact 9); (4) a chip that stops answering in service is only caught if MISO reads high: the RP2040 pad default is pull-down enabled (`PADS_BANK0_GPIO0_PDE_RESET` = 1, `PUE_RESET` = 0, pico-sdk header, and `ethanol.c` sets no pull), so a dead or disconnected chip most likely reads 0x00 = OPMOD Normal and the runtime check does NOT see it. The boot check (expects Configuration mode) does. Either way a dead chip means no frames, which the Dash shows as STALE `[derived, unverified on hardware]`.
 
 ## Dash
 
