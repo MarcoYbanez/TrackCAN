@@ -6,10 +6,11 @@ from PIL import Image, ImageDraw, ImageFont
 raw, out = sys.argv[1], sys.argv[2]
 cells = [("NORMAL", "normal", "E85, as it always looked"),
          ("NO_DATA (first 2 s)", "no_data", "-- , no change"),
-         ("DEGRADED", "degraded", "amber border FFB300"),
-         ("FAULT", "fault", "red border FF2A2A + red text"),
-         ("STALE, on half", "stale_on", "violet border B266FF, text --"),
-         ("STALE, off half", "stale_off", "blinks: 512 ms on, 512 ms off")]
+         ("DEGRADED", "degraded", "steady amber bar FFB300"),
+         ("FAULT, on half", "fault", "flashing red bar FF2A2A"),
+         ("FAULT, off half", "fault_off", "512 ms on, 512 ms off"),
+         ("STALE, on half", "stale_on", "flashing violet bar B266FF, text --"),
+         ("STALE, off half", "stale_off", "512 ms on, 512 ms off")]
 Z = 4
 box = (200, 200, 420, 272)  # the ethanol box and its neighbours, bottom of the 480x272 screen
 font = ImageFont.load_default(size=15)

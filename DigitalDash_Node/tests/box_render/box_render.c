@@ -24,7 +24,7 @@ static void snap(const char *dir, const char *name, const char *text, dash_eth_s
     FILE *f;
 
     lv_label_set_text(ui_Ethanol, text);
-    dash_eth_box_show(ui_Ethanol_Overlay, ui_Ethanol, st, t);
+    dash_eth_box_show(ui_Ethanol_Overlay, st, t);
     lv_refr_now(NULL);
     snprintf(path, sizeof(path), "%s/%s.ppm", dir, name);
     f = fopen(path, "wb");
@@ -68,6 +68,7 @@ int main(int argc, char **argv)
     snap(dir, "normal", "E85", DASH_ETH_NORMAL, 0);
     snap(dir, "degraded", "E85", DASH_ETH_DEGRADED, 0);
     snap(dir, "fault", "E85", DASH_ETH_FAULT, 0);
+    snap(dir, "fault_off", "E85", DASH_ETH_FAULT, 512);
     snap(dir, "stale_on", "--", DASH_ETH_STALE, 0);
     snap(dir, "stale_off", "--", DASH_ETH_STALE, 512);
     return 0;

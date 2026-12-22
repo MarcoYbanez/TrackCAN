@@ -340,8 +340,7 @@ static void show_snapshot(const dash_snapshot_t *s)
              l_lvl_oil_press);
     show_box(ui_Gas_Level, ui_Fuel_Overlay, analog, fuel, 999, "%d", l_lvl_fuel);
     /* Ethanol (TCAN-57, TCAN-73): the text is only the number ("--" with no fresh data). The state is
-     * a border on the box (amber, red, blinking violet) and red text for FAULT, see dash_eth_box.c.
-     * No red tinted box any more, no extra text. */
+     * an accent bar on the box (amber, flashing red, flashing violet), see dash_eth_box.c. */
     {
         dash_eth_state_t st = dash_ethanol_state(d);
 
@@ -351,7 +350,7 @@ static void show_snapshot(const dash_snapshot_t *s)
         } else {
             show_box_text(ui_Ethanol, ui_Ethanol_Overlay, "--", DASH_LEVEL_NORMAL);
         }
-        dash_eth_box_show(ui_Ethanol_Overlay, ui_Ethanol, st, k_uptime_get_32());
+        dash_eth_box_show(ui_Ethanol_Overlay, st, k_uptime_get_32());
         l_eth_state = st;
     }
 

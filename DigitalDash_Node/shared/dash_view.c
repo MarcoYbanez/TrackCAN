@@ -237,5 +237,5 @@ uint32_t dash_ethanol_box_rgb(dash_eth_state_t st)
 
 bool dash_ethanol_box_on(dash_eth_state_t st, uint32_t now_ms)
 {
-    return st != DASH_ETH_STALE || ((now_ms >> 9) & 1u) == 0u;
+    return (st != DASH_ETH_STALE && st != DASH_ETH_FAULT) || ((now_ms >> 9) & 1u) == 0u;
 }

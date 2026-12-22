@@ -52,5 +52,6 @@ mutate $V dash dash_view "rgb: red changed"                 's/0xFF2A2Au/0xFF2A2
 mutate $V dash dash_view "rgb: violet changed"              's/0xB266FFu/0xB266FEu/'
 mutate $V dash dash_view "blink: bit 8 instead of 9"        's/now_ms >> 9/now_ms >> 8/'
 mutate $V dash dash_view "blink: phase inverted"            's/== 0u;$/!= 0u;/'
-mutate $V dash dash_view "blink: every state blinks"        's/st != DASH_ETH_STALE \|\| //'
+mutate $V dash dash_view "blink: every state blinks"        's/return \(st != DASH_ETH_STALE && st != DASH_ETH_FAULT\) \|\|/return/'
+mutate $V dash dash_view "blink: fault steady"              's/ && st != DASH_ETH_FAULT//'
 echo "survivors: $survived"; exit $((survived != 0))

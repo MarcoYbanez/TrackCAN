@@ -123,14 +123,12 @@ typedef enum {
 
 dash_eth_state_t dash_ethanol_state(const struct dash_display *d);
 
-/* Ethanol states on the existing ethanol box (owner, 2026-12-21: no lamp, no icon). The border of the
- * box and, for FAULT, its text, in 0xRRGGBB: DEGRADED amber (the bar's amber), FAULT red (the other
- * lamps' red), STALE violet. NORMAL and NO_DATA return 0: the box looks as it always did. */
+/* Ethanol states on the existing ethanol box (owner, 2026-12-21: no lamp, no icon): the accent bar and
+ * thin border colour, 0xRRGGBB. NORMAL and NO_DATA return 0: the box looks as it always did. */
 uint32_t dash_ethanol_box_rgb(dash_eth_state_t st);
 
-/* False for the "off" half of a blink (the border is hidden then). Only STALE blinks (the node is silent, so it must catch the
- * eye): on for 512 ms, off for 512 ms, from bit 9 of the uptime in ms, so it survives the 49 day
- * wrap. Every other state is steady (true). */
+/* False for the "off" half of a flash. FAULT and STALE flash, 512 ms on / 512 ms off, from bit 9 of
+ * the uptime in ms so it survives the 49 day wrap. Every other state is steady (true). */
 bool dash_ethanol_box_on(dash_eth_state_t st, uint32_t now_ms);
 
 /* Gauge box level with hysteresis. `prev` is the level shown last time. */
