@@ -1,18 +1,8 @@
 /* Layout B: arc segmented tach, big seven-segment speed, segmented coolant and fuel bars. */
-#include <math.h>
-#include <string.h>
-
-#include "common.h"
+#include "arc_tach.h"
 #include "fonts/fonts.h"
 
-#define TACH_N 45 /* 200 rpm per segment */
-#define SHIFT_N 16
 #define BAR_N 16
-#define CX 640.0f
-#define HALF_W 600.0f /* half chord of the arc */
-#define SAG 100.0f    /* how much lower the ends are than the middle */
-#define TOP_Y 36.0f   /* top of the tach band at the middle */
-#define TACH_H 64.0f
 
 /* Coolant bar: 100 to 260 F, 10 F per segment, so the 220 F limit is a segment edge. */
 #define COOL_LO 100
@@ -34,35 +24,12 @@ typedef struct {
 } readout_t;
 
 static vm_state_t st;
-static float radius, half_angle;
-static lv_obj_t *tach[TACH_N], *shift[SHIFT_N];
+static arc_tach_t tach;
 static lv_obj_t *speed, *lamp[LAMP_COUNT];
 enum { R_OILP, R_OILT, R_AFR, R_ETH, R_BATT, R_BOOST, R_N };
 static readout_t rd[R_N], cool, fuel;
 static lv_obj_t *cool_seg[BAR_N], *fuel_seg[BAR_N], *boost_seg[BAR_N], *eth_frame;
 static overlay_t over;
-
-/* A point at angle `a` from vertical, `depth` pixels inward from the tach's outer edge. */
-static void arc_pt(float a, float depth, float out[2])
-{
-    float r = radius - depth;
-
-    out[0] = CX + r * sinf(a);
-    out[1] = TOP_Y + radius - r * cosf(a);
-}
-
-static lv_obj_t *arc_segment(lv_obj_t *scr, int i, int n, float gap_px, float depth, float h)
-{
-    float step = 2 * half_angle / n, gap = gap_px / radius;
-    float a0 = -half_angle + i * step + gap / 2, a1 = a0 + step - gap;
-    float p[4][2];
-
-    arc_pt(a0, depth, p[0]);
-    arc_pt(a1, depth, p[1]);
-    arc_pt(a1, depth + h, p[2]);
-    arc_pt(a0, depth + h, p[3]);
-    return ui_quad(scr, p);
-}
 
 static readout_t readout(lv_obj_t *scr, int x, int y, int w, int h, const char *caption,
                          const char *unit, const lv_font_t *font)
@@ -107,25 +74,8 @@ void dash1280_b_create(lv_obj_t *scr, bool night)
     th = night ? &night_t : &day;
     vm_init(&st);
     lv_obj_set_style_bg_color(scr, lv_color_hex(0x000000), 0);
-    radius = (HALF_W * HALF_W + SAG * SAG) / (2 * SAG);
-    half_angle = asinf(HALF_W / radius);
-
-    for (int i = 0; i < SHIFT_N; i++) {
-        shift[i] = arc_segment(scr, i, SHIFT_N, 8, -24, 14);
-    }
-    for (int i = 0; i < TACH_N; i++) {
-        tach[i] = arc_segment(scr, i, TACH_N, 6, 0, TACH_H);
-    }
-    for (int i = 0; i <= 9; i++) {
-        char t[2] = {(char)('0' + i), 0};
-        float p[2];
-        float a = -half_angle + i * 2 * half_angle / 9;
-
-        a += i == 0 ? 0.008f : i == 9 ? -0.008f : 0;
-        arc_pt(a, TACH_H + 22, p);
-        ui_label(scr, (int)p[0] - 20, (int)p[1] - 17, 40, &f_bari34,
-                 i * 1000 >= ZONE_RED_RPM ? C_RED : th->fg, LV_TEXT_ALIGN_CENTER, t);
-    }
+    const arc_colors_t colors = {th->fg, th->lit, th->dim, th->red_dim, 0x1C2026};
+    arc_tach_create(&tach, scr, 100.0f, &colors);
     ui_label(scr, 540, 138, 200, &f_bar18, th->caption, LV_TEXT_ALIGN_CENTER, "RPM x1000");
 
     /* Speed: unlit "888" behind, like a segment display. */
@@ -182,21 +132,7 @@ void dash1280_b_update(const dash_snapshot_t *s, bool link_ok, uint32_t now_ms)
 
     vm_update(&st, &vm, s, link_ok, now_ms);
 
-    uint32_t full = st.cfg.rpm_full_scale;
-    int lit = vm.rpm < 0 ? 0 : (int)(((uint32_t)vm.rpm * TACH_N + full / 2) / full);
-    int top = vm.rpm < 0 ? 0 : dash_top_lit((uint16_t)vm.rpm, &st.cfg);
-
-    for (int i = 0; i < TACH_N; i++) {
-        bool red = (i + 1) * (int)full / TACH_N > ZONE_RED_RPM;
-
-        ui_quad_color(tach[i], red ? (i < lit ? C_RED : th->red_dim) : (i < lit ? th->lit : th->dim));
-    }
-    for (int i = 0; i < SHIFT_N; i++) {
-        /* same 6/5/5 zones as today's shift lights */
-        uint32_t on = i < 6 ? 0x22E05A : i < 11 ? C_AMBER : C_RED;
-
-        ui_quad_color(shift[i], i < top && !vm.shift_flash_off ? on : 0x1C2026);
-    }
+    arc_tach_update(&tach, &vm, &st.cfg);
     ui_text(speed, vm.speed);
 
     readout_set(&rd[R_OILP], vm.oil_p, vm.oil_p_warn);

@@ -3,6 +3,7 @@
  *   dash1280_render <output dir>   */
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "common.h"
@@ -46,12 +47,26 @@ static dash_snapshot_t normal(void)
     return s;
 }
 
+/* A value that wraps loses its last digit and reads as a different number, so fail instead. */
+static void check_no_wrap(lv_obj_t *o)
+{
+    if (lv_obj_check_type(o, &lv_label_class) && !strchr(lv_label_get_text(o), '\n') &&
+        lv_obj_get_height(o) > lv_font_get_line_height(lv_obj_get_style_text_font(o, 0))) {
+        fprintf(stderr, "label wraps: \"%s\"\n", lv_label_get_text(o));
+        exit(1);
+    }
+    for (uint32_t i = 0; i < lv_obj_get_child_count(o); i++) {
+        check_no_wrap(lv_obj_get_child(o, i));
+    }
+}
+
 static void save(const char *dir, const char *layout, const char *name)
 {
     char path[512];
     FILE *f;
 
     lv_refr_now(NULL);
+    check_no_wrap(lv_screen_active());
     snprintf(path, sizeof(path), "%s/%s-%s.ppm", dir, layout, name);
     f = fopen(path, "wb");
     assert(f);
@@ -244,6 +259,16 @@ int main(int argc, char **argv)
 
         dash1280_b_update(&s, true, 0);
         save(dir, "b", "night");
+    }
+
+    for (const char *v = "cde"; *v; v++) {
+        const char name[2] = {*v, 0};
+
+        base = used();
+        dash1280_s2k_create(fresh_screen(), *v);
+        mem(name, base);
+        scenarios(dir, name, dash1280_s2k_update);
+        cost(name, dash1280_s2k_update);
     }
     return 0;
 }

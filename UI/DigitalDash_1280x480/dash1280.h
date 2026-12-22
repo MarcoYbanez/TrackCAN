@@ -21,4 +21,8 @@ void dash1280_a_update(const dash_snapshot_t *s, bool link_ok, uint32_t now_ms);
 void dash1280_b_create(lv_obj_t *screen, bool night);
 void dash1280_b_update(const dash_snapshot_t *s, bool link_ok, uint32_t now_ms);
 
+/* S2000-style iterations of B (TCAN-79): 'c' columns, 'd' bottom row, 'e' four big numbers. */
+void dash1280_s2k_create(lv_obj_t *screen, char variant);
+void dash1280_s2k_update(const dash_snapshot_t *s, bool link_ok, uint32_t now_ms);
+
 #endif /* DASH1280_H */
