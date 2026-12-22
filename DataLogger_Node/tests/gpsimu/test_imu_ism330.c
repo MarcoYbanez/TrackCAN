@@ -446,10 +446,10 @@ static void test_fifo_limits(void)
 	}
 	m.items_dropped = 0;
 	put_xyz(&s, TAG_XL, 7, 7, 7);
-	s.overflow_bits = ISM_FIFO_STATUS2_OVR_IA;
+	s.overflow_bits = 0x40; /* hand: FIFO_OVR_IA is bit 6 of FIFO_STATUS2 (DS13012 Table 111) */
 	CHECK(imu_poll(&m, &r, 100) == IMU_OK && m.fifo_overflow == 1);
 	CHECK(spsc_pop(&r, &it) && it.kind == GI_ST_ACCEL && !it.timed && (it.flags & IMU_ITEM_AFTER_OVERFLOW) != 0);
-	s.overflow_bits = ISM_FIFO_STATUS2_OVR_LATCHED; /* the latched flag counts too */
+	s.overflow_bits = 0x08; /* FIFO_OVR_LATCHED, bit 3: counts too */
 	put_xyz(&s, TAG_XL, 8, 8, 8);
 	CHECK(imu_poll(&m, &r, 100) == IMU_OK && m.fifo_overflow == 2);
 	s.overflow_bits = 0;
@@ -472,7 +472,9 @@ static void test_fifo_limits(void)
 		CHECK(spsc_overflow(&small) == 3);
 	}
 
-	/* a failed FIFO read: error reported, counters up, decoder restarted */
+	/* a failed FIFO read: error reported, counters up, decoder restarted (it had a timestamp base before) */
+	put_ts(&s, 5000);
+	CHECK(imu_poll(&m, &r, 100) == IMU_OK && m.fifo.have_ts);
 	put_xyz(&s, TAG_XL, 1, 1, 1);
 	s.fail_read_at = s.nread_calls + 2; /* status read ok, data read fails */
 	CHECK(imu_poll(&m, &r, 100) == IMU_ERR_BUS && m.bus_errors >= 1 && !m.fifo.have_ts);

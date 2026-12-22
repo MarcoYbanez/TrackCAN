@@ -102,37 +102,45 @@ MUTATIONS = [  # (name, file, old, new)
 ]
 
 
-def run(cmd, cwd):
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+def run(cmd, cwd, timeout=120):
+    try:
+        return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:  # a mutation that makes the code loop forever is a failed test, not a hang
+        return subprocess.CompletedProcess(cmd, 124, "", "timeout")
 
 
 def main():
     survived = broken = 0
     targets = ["test_gnss_ubx", "test_imu_ism330", "test_capture_pipe"]
-    for name, path, old, new in MUTATIONS:
-        with tempfile.TemporaryDirectory() as tmp:
-            for d in ("DataLogger_Node", "can"):
-                shutil.copytree(os.path.join(ROOT, d), os.path.join(tmp, d), ignore=shutil.ignore_patterns("build*", "__pycache__", "*.zip"))
+    with tempfile.TemporaryDirectory() as tmp:  # one copy and one build tree: each mutation is rebuilt incrementally, then undone
+        for d in ("DataLogger_Node", "can"):
+            shutil.copytree(os.path.join(ROOT, d), os.path.join(tmp, d), ignore=shutil.ignore_patterns("build*", "__pycache__", "*.zip"))
+        b = os.path.join(tmp, "b")
+        if run(["cmake", "-S", "DataLogger_Node/tests", "-B", b], tmp).returncode != 0 or run(["cmake", "--build", b, "--target", *targets, "-j", "8"], tmp, 600).returncode != 0:
+            print("the unmutated tree does not build")
+            sys.exit(2)
+        if any(run([os.path.join(b, t)], tmp).returncode != 0 for t in targets):
+            print("the unmutated tests fail")
+            sys.exit(2)
+        for name, path, old, new in MUTATIONS:
             f = os.path.join(tmp, path)
             text = open(f).read()
             if old not in text:
-                print(f"BROKEN    (text not found) {name}")
+                print(f"BROKEN    (text not found) {name}", flush=True)
                 broken += 1
                 continue
             open(f, "w").write(text.replace(old, new, 1))
-            b = os.path.join(tmp, "b")
-            if run(["cmake", "-S", "DataLogger_Node/tests", "-B", b], tmp).returncode != 0:
-                print(f"BROKEN    (cmake failed) {name}")
-                broken += 1
-                continue
-            built = run(["cmake", "--build", b, "--target", *targets, "-j", "8"], tmp)
-            if built.returncode != 0:
-                print(f"BROKEN    (does not build) {name}")
-                broken += 1
-                continue
-            killed = any(run([os.path.join(b, t)], tmp).returncode != 0 for t in targets)
-            print(("killed    " if killed else "SURVIVED  ") + name)
-            survived += 0 if killed else 1
+            try:
+                built = run(["cmake", "--build", b, "--target", *targets, "-j", "8"], tmp, 600)
+                if built.returncode != 0:
+                    print(f"BROKEN    (does not build) {name}", flush=True)
+                    broken += 1
+                    continue
+                killed = any(run([os.path.join(b, t)], tmp).returncode != 0 for t in targets)
+                print(("killed    " if killed else "SURVIVED  ") + name, flush=True)
+                survived += 0 if killed else 1
+            finally:
+                open(f, "w").write(text)
     total = len(MUTATIONS)
     print(f"{total - survived - broken}/{total} mutations killed, {survived} survived, {broken} broken")
     sys.exit(1 if survived or broken else 0)
