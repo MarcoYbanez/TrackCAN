@@ -1,4 +1,4 @@
-/* Layout A: today's 480x272 dash, same elements and states, re-proportioned for 1280x480. */
+/* The blue layout: the 480x272 dash, same elements and states, re-proportioned for 1280x480. */
 #include <string.h>
 
 #include "common.h"
@@ -42,7 +42,7 @@ static lv_obj_t *segment(lv_obj_t *parent, float x, float y, float w, float h)
     return ui_quad(parent, p);
 }
 
-void dash1280_a_create(lv_obj_t *scr)
+void dash1280_blue_create(lv_obj_t *scr)
 {
     static const char *const cap[T_N] = {"COOLANT", "OIL PRES", "OIL TEMP", "AFR",
                                          "ETHANOL", "BATTERY",  "FUEL"};
@@ -123,7 +123,7 @@ void dash1280_a_create(lv_obj_t *scr)
     overlay_create(&over, scr, 560, 175, &f_cou24, &f_cou104);
 }
 
-void dash1280_a_update(const dash_snapshot_t *s, bool link_ok, uint32_t now_ms)
+void dash1280_blue_update(const dash_snapshot_t *s, bool link_ok, uint32_t now_ms)
 {
     vm_t vm;
 

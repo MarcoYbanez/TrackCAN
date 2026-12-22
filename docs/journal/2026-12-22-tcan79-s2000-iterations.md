@@ -1,8 +1,22 @@
 # TCAN-79: S2000-style iterations of layout B
 
+**Final (owner, 2026-12-22):** D is the default screen and the blue layout (A from TCAN-76) is the second. The
+choice is made when building:
+
+- `dash1280.h` maps `dash1280_create()` and `dash1280_update()` to one of the two. Default: D
+  (`layout_s2k.c`). With `DASH1280_BLUE` defined: blue (`layout_blue.c`).
+- Host render: add `-DDASH1280_BLUE=ON`. `selected-normal.png` shows which one the build picked.
+- B, C and E are removed; see git history. Pictures of the two that stay: `docs/images/dash-1280/`
+  (`s2k-*`, `blue-*`). They are pixel-identical to the ones the owner approved.
+- Blue has no turn arrows or high beam, and its GPS lamp is red, not amber, while searching.
+- Not in the firmware yet: the dash still draws the 480x272 screen. LVGL heap needed: D 189 KB, blue
+  177 KB (host count).
+
+The rest of this page is how the design got there.
+
 Owner feedback on B: good start, but the sensor numbers look scattered and distracting, and the space
 could be used better. Three variants to pick from, in `UI/DigitalDash_1280x480/layout_s2k.c`. Not in
-the firmware. Renders: `docs/images/dash-1280-s2k/`.
+the firmware.
 
 | | Idea | Sensor digit height (px) |
 |---|---|---|

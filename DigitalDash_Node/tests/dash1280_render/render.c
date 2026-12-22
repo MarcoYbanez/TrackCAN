@@ -284,33 +284,24 @@ int main(int argc, char **argv)
     lv_display_set_flush_cb(l_disp, flush);
 
     base = used();
-    dash1280_a_create(fresh_screen());
-    mem("faithful", base);
-    scenarios(dir, "a", dash1280_a_update);
-    cost("faithful", dash1280_a_update);
+    dash1280_s2k_create(fresh_screen());
+    mem("s2k", base);
+    scenarios(dir, "s2k", dash1280_s2k_update);
+    cost("s2k", dash1280_s2k_update);
 
     base = used();
-    dash1280_b_create(fresh_screen(), false);
-    mem("arc", base);
-    scenarios(dir, "b", dash1280_b_update);
-    cost("arc", dash1280_b_update);
+    dash1280_blue_create(fresh_screen());
+    mem("blue", base);
+    scenarios(dir, "blue", dash1280_blue_update);
+    cost("blue", dash1280_blue_update);
 
-    dash1280_b_create(fresh_screen(), true);
+    /* What the app gets from this build. */
+    dash1280_create(fresh_screen());
     {
         dash_snapshot_t s = normal();
 
-        dash1280_b_update(&s, true, 0);
-        save(dir, "b", "night");
-    }
-
-    for (const char *v = "cde"; *v; v++) {
-        const char name[2] = {*v, 0};
-
-        base = used();
-        dash1280_s2k_create(fresh_screen(), *v);
-        mem(name, base);
-        scenarios(dir, name, dash1280_s2k_update);
-        cost(name, dash1280_s2k_update);
+        dash1280_update(&s, true, 0);
+        save(dir, "selected", "normal");
     }
     return 0;
 }

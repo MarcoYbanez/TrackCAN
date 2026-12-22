@@ -47,8 +47,7 @@ void vm_update(vm_state_t *st, vm_t *vm, const dash_snapshot_t *s, bool link_ok,
     int32_t coolant = d->coolant_temp_degf_x10 / 10;
     int32_t fuel = (int32_t)(d->fuel_level_pct_x10 / 10u);
 
-    /* The limits are in tenths, so pass tenths. main.c passes whole degrees for coolant and oil
-     * temperature, so today's firmware never turns those two boxes red (found in TCAN-76). */
+    /* The limits are in tenths, so pass tenths. */
     st->coolant_lvl = dash_box_level(analog, d->coolant_temp_degf_x10, &st->cfg.coolant_degf_x10,
                                      st->coolant_lvl);
     st->oil_t_lvl = dash_box_level(analog, d->oil_temp_degf_x10, &st->cfg.oil_temp_degf_x10,

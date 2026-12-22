@@ -1,4 +1,4 @@
-/* The curved segmented tach with shift lights, shared by layout B and its S2000-style iterations. */
+/* The curved segmented tach with shift lights. */
 #ifndef DASH1280_ARC_TACH_H
 #define DASH1280_ARC_TACH_H
 
