@@ -23,6 +23,10 @@
 #include "datalogger.h"
 #include "logger_core.h"
 #include "logger_segments.h"
+#ifdef DATALOGGER_GPSIMU
+#include "gpsimu.h"
+#include "logger_records.h"
+#endif
 
 LOG_MODULE_REGISTER(sd_logger, LOG_LEVEL_INF);
 
@@ -78,6 +82,7 @@ LOG_MODULE_REGISTER(sd_logger, LOG_LEVEL_INF);
 #define BUTTON_DEBOUNCE_MS 300u
 #define BUTTON_STALE_MS 400u /* the button frame comes every 100 ms; this many ms without one and the button is forgotten */
 #define MAX_DELETES_PER_CALL 8
+#define REC_RING_DRAIN_MAX 4096u
 
 /*******************************************************
  * Type Definitions
@@ -233,9 +238,120 @@ static void wait_ms(uint32_t ms)
 	}
 }
 
+static int append(const char *line, size_t n, uint32_t now_ms);
+
+#ifdef DATALOGGER_GPSIMU
+/* GPS/IMU records (TCAN-49, format 2): made by the sensor thread, queued in a ring that drops and counts when full, so a slow card never holds back a
+ * sensor read. They are written in the order of their t_ms among the CAN lines (the checker wants time to stay in order). */
+static struct go_rec l_rec;
+static bool l_have_rec;
+static uint32_t l_rec_lines;
+static bool l_gpsimu_file; /* this file got its header records, so the sensor thread may fill the ring for it */
+
+/* Writes records made at or before upto_ms (every waiting one when all is true), at most max. Returns 0 or the write error. */
+static int write_recs(uint32_t upto_ms, bool all, unsigned max)
+{
+	char line[LR_LINE_MAX];
+	int ret = 0;
+
+	while (ret == 0 && max-- > 0u)
+	{
+		size_t n;
+
+		if (!l_have_rec)
+		{
+			if (!gpsimu_pop_rec(&l_rec))
+			{
+				break;
+			}
+			l_have_rec = true;
+		}
+		if (!all && (int32_t)(l_rec.t_ms - upto_ms) > 0)
+		{
+			break; /* made after the next CAN line: it waits for its turn */
+		}
+		if (l_rec.type == LR_IMU_RAW && l_family == SEG_DAILY)
+		{
+			l_have_rec = false; /* made while the mode was changing: a daily file holds no raw IMU by design */
+			continue;
+		}
+		n = lr_format_line(line, sizeof(line), l_rec.t_ms, l_rec.type, l_rec.payload, l_rec.len);
+		l_have_rec = false;
+		if (n > 0)
+		{
+			ret = append(line, n, k_uptime_get_32());
+			l_rec_lines++;
+		}
+	}
+	return ret;
+}
+
+/* The records every file starts with (header, calibration, time), made by the sensor thread at once. On a rotation or a mode change (the layer was already
+ * attached) the ring is NOT touched and the mode follows the new family at once: records made during the gap are not lost, they follow the header. A
+ * fresh attach (first file, after a card error, or the layer came up after the file was opened) starts from an empty ring. */
+static int write_gpsimu_start(seg_family_t fam, bool continued)
+{
+	struct go_rec fs[3];
+	char line[LR_LINE_MAX];
+	int ret = 0;
+	bool attached = l_gpsimu_file;
+	int mode = fam == SEG_MANUAL ? 2 : 1;
+
+	gpsimu_set_log_mode(attached ? mode : 0);
+	if (!gpsimu_file_start(fam == SEG_DAILY, continued, fs))
+	{
+		l_gpsimu_file = false;
+		gpsimu_set_log_mode(0);
+		return 0; /* the GPS/IMU layer is not running (yet): no records in this file, see attach_gpsimu */
+	}
+	if (!attached)
+	{
+		gpsimu_rec_flush();
+		l_have_rec = false;
+	}
+	for (int i = 0; i < 3 && ret == 0; i++)
+	{
+		size_t n = fs[i].len == 0u ? 0u : lr_format_line(line, sizeof(line), fs[i].t_ms, fs[i].type, fs[i].payload, fs[i].len);
+
+		if (n > 0)
+		{
+			ret = append(line, n, k_uptime_get_32());
+		}
+	}
+	l_gpsimu_file = ret == 0;
+	return ret;
+}
+
+/* The layer starts after the SD logger (main.c): a file opened before it was running gets its records from the moment it is, with the header in the middle
+ * of the file (the checker only asks for the header before the first record). Tried once a second. */
+static int attach_gpsimu(seg_family_t fam, uint32_t now_ms)
+{
+	static uint32_t last_try_ms;
+	int ret;
+
+	if (l_gpsimu_file || (uint32_t)(now_ms - last_try_ms) < 1000u)
+	{
+		return 0;
+	}
+	last_try_ms = now_ms;
+	ret = write_gpsimu_start(fam, false);
+	if (ret == 0 && l_gpsimu_file)
+	{
+		gpsimu_set_log_mode(fam == SEG_MANUAL ? 2 : 1);
+	}
+	return ret;
+}
+#endif
+
 /* The CAN tap: runs in the CAN thread, so it only queues. A full queue counts the frame as dropped, it never blocks. */
 static void tap(bool tx, const tcan_frame_t *f)
 {
+#ifdef DATALOGGER_GPSIMU
+	if (lr_can_tx_suppressed(tx, f->id))
+	{
+		return; /* this node's own GPS/IMU frames are in the file as records already */
+	}
+#endif
 	struct rec r = {
 		.t_ms = k_uptime_get_32(),
 		.id = (uint16_t)f->id,
@@ -560,6 +676,12 @@ static int start_file(seg_family_t fam, unsigned number, const char *continues)
 		n = logger_format_note(line, sizeof(line), k_uptime_get_32(), text);
 		ret = n > 0 ? append(line, n, k_uptime_get_32()) : -EINVAL;
 	}
+#ifdef DATALOGGER_GPSIMU
+	if (ret == 0)
+	{
+		ret = write_gpsimu_start(fam, continues != NULL);
+	}
+#endif
 #if defined(DATALOGGER_CAN_LOOPBACK) || defined(DATALOGGER_SD_BENCH_FLOOD)
 	/* Bench data must never pass for car data (the same rule as the dash's DEMO flag): every file says so, not only the first. */
 	if (ret == 0)
@@ -571,6 +693,10 @@ static int start_file(seg_family_t fam, unsigned number, const char *continues)
 	if (ret < 0 || flush_buffer() < 0 || fs_sync(&l_file) < 0)
 	{
 		LOG_ERR("cannot write the header of %s", path);
+#ifdef DATALOGGER_GPSIMU
+		l_gpsimu_file = false;
+		gpsimu_set_log_mode(0);
+#endif
 		(void)fs_close(&l_file);
 		fs_file_t_init(&l_file);
 		(void)fs_unlink(path); /* the logger's own new file, with no data: do not leave an empty file (and a burnt number) per retry */
@@ -581,6 +707,9 @@ static int start_file(seg_family_t fam, unsigned number, const char *continues)
 	l_last_sync_ms = k_uptime_get_32();
 	l_last_card_ms = l_last_sync_ms;
 	LOG_INF("logging to %s", path);
+#ifdef DATALOGGER_GPSIMU
+	gpsimu_set_log_mode(l_gpsimu_file ? (fam == SEG_MANUAL ? 2 : 1) : 0); /* from now the sensor thread fills the record ring for this file */
+#endif
 	set_state(SD_LOGGER_LOGGING);
 	return 0;
 }
@@ -593,8 +722,15 @@ static int roll_file(void)
 	char prev[SEG_FILE_NAME_LEN];
 	unsigned next;
 	uint32_t roll_start_ms = k_uptime_get_32();
-	int ret;
+	int ret = 0;
 
+#ifdef DATALOGGER_GPSIMU
+	ret = write_recs(0, true, REC_RING_DRAIN_MAX); /* the old file gets everything made so far */
+	if (ret < 0)
+	{
+		return ret;
+	}
+#endif
 	ret = flush_buffer();
 	if (ret == 0)
 	{
@@ -636,8 +772,15 @@ static int switch_family(seg_family_t fam)
 {
 	seg_ring_t ring;
 	unsigned next;
-	int ret;
+	int ret = 0;
 
+#ifdef DATALOGGER_GPSIMU
+	ret = write_recs(0, true, REC_RING_DRAIN_MAX);
+	if (ret < 0)
+	{
+		return ret;
+	}
+#endif
 	ret = flush_buffer();
 	if (ret == 0)
 	{
@@ -676,6 +819,10 @@ static int open_log(void)
 	unsigned number;
 	int ret;
 
+#ifdef DATALOGGER_GPSIMU
+	l_gpsimu_file = false; /* a fresh mount: nothing queued belongs to it */
+	gpsimu_set_log_mode(0);
+#endif
 	ret = disk_access_ioctl(DISK_NAME, DISK_IOCTL_CTRL_INIT, NULL);
 	if (ret != 0)
 	{
@@ -718,6 +865,10 @@ static int open_log(void)
 
 static void close_log(void)
 {
+#ifdef DATALOGGER_GPSIMU
+	l_gpsimu_file = false;
+	gpsimu_set_log_mode(0);
+#endif
 	(void)fs_close(&l_file);
 	(void)fs_unmount(&l_mount);
 	(void)disk_access_ioctl(DISK_NAME, DISK_IOCTL_CTRL_DEINIT, NULL);
@@ -778,7 +929,19 @@ static int run_logging(void)
 			return ret == 0 ? SD_STOPPED : ret;
 		}
 
+#ifdef DATALOGGER_GPSIMU
+		bool got = k_msgq_get(&l_queue, &r, (gpsimu_rec_pending() || l_have_rec) ? K_MSEC(2) : K_MSEC(TICK_MS)) == 0;
+
+		/* records made before this frame go first; with no frame, everything made so far */
+		ret = write_recs(got ? r.t_ms : k_uptime_get_32(), false, 64);
+		if (ret == 0)
+		{
+			ret = attach_gpsimu(l_family, k_uptime_get_32());
+		}
+		if (ret == 0 && got && frame_wanted(&r))
+#else
 		if (k_msgq_get(&l_queue, &r, K_MSEC(TICK_MS)) == 0 && frame_wanted(&r))
+#endif
 		{
 			n = logger_format_frame(
 				line, sizeof(line), r.t_ms, r.tx ? LOGGER_DIR_TX : LOGGER_DIR_RX, r.id, r.dlc, r.data);
@@ -898,6 +1061,9 @@ static int run_logging(void)
 			unsigned can_tec = 0, can_rec = 0;
 
 			(void)datalogger_can_status(&can_state, &can_tec, &can_rec);
+			#ifdef DATALOGGER_GPSIMU
+			LOG_INF("gpsimu records written %u", (unsigned)l_rec_lines);
+#endif
 			LOG_INF("logged %u lines, %u bytes, %ld dropped, can state %d tec %u rec %u, last sync %u ms ago, qmax %u, wmax %u ms, smax %u ms, %s, skipped %u",
 					(unsigned)l_lines,
 					(unsigned)l_bytes,

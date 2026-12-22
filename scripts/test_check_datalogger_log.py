@@ -168,6 +168,9 @@ def frames(seq, parts, t):
 
 
 REC_CASES = [
+    # TCAN-49: the GPS/IMU layer may come up after the SD logger opened its file, so the header record can follow some CAN lines (expected PASS)
+    ("rec: header after CAN lines (layer attached mid-file)", ["t_ms,dir,id,dlc,data", "1,NOTE,,,start", "5,TX,702,2,0001", rec(10, 0, V_HDR), rec(20, 2, V_RAW)], 0),
+    ("rec: a record before any header", ["t_ms,dir,id,dlc,data", "1,NOTE,,,start", rec(5, 2, V_RAW), rec(10, 0, V_HDR)], 1),
     ("rec: good log", rl([rec(20, 2, V_RAW), rec(21, 2, patch(V_RAW, 0, 4661, 2)), rec(22, 1, V_GN)]), 0),
     ("rec: no header record first", rl([rec(20, 2, V_RAW)], header=False), 1),
     ("rec: header of format 3", ["t_ms,dir,id,dlc,data", rec(10, 0, patch(V_HDR, 0, 3)), rec(20, 2, V_RAW)], 1),

@@ -72,6 +72,8 @@ struct imu_bus {
 	int (*read)(void *ctx, uint8_t reg, uint8_t *buf, size_t n);
 	int (*write)(void *ctx, uint8_t reg, uint8_t value); /* command byte (reg, bit 7 = 0) then one data byte. 0 = ok. */
 	void (*delay_ms)(void *ctx, uint32_t ms);
+	/* Optional (NULL = items carry no read time): the producer clock now, microseconds. imu_poll reads it once, before its first bus access. */
+	uint32_t (*now_us)(void *ctx);
 };
 
 struct imu_config {
@@ -101,8 +103,10 @@ struct imu_item {
 	int64_t mticks; /* gi_st_item.mticks: 1/1000 sensor tick since the first timestamp word */
 	uint32_t lost;  /* words missing since the previous timestamp word, on a TIMESTAMP item */
 	uint8_t flags;  /* IMU_ITEM_AFTER_OVERFLOW: the FIFO overflowed just before this item and the counting restarted */
+	uint32_t read_us; /* producer clock at the start of the poll that read this item (valid with IMU_ITEM_READ_US_VALID) */
 };
 #define IMU_ITEM_AFTER_OVERFLOW 0x01u
+#define IMU_ITEM_READ_US_VALID 0x02u
 
 struct imu {
 	struct imu_bus bus;
@@ -118,6 +122,8 @@ struct imu {
 	uint32_t other_words;   /* words of another kind (temperature, hub...), ignored */
 	uint32_t words_read;
 	uint32_t items_dropped; /* the output ring was full: the SD side stalled */
+	uint32_t poll_us;       /* producer clock at the start of the poll in progress */
+	bool poll_us_valid;
 	uint32_t pending_after_poll; /* DIFF_FIFO left unread at the end of the last poll (the reader is behind if this keeps growing) */
 };
 

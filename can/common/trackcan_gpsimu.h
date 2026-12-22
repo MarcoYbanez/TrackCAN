@@ -3,7 +3,7 @@
  * @brief Pure encode/decode helpers for the GPS/IMU CAN schema (TCAN-50, docs/can-gpsimu-schema.md).
  *
  * Producer (DataLogger), logger tools and Dash share these. No OS or SDK calls, no allocation, never blocks, and
- * nothing in the firmware calls them yet: the schema is defined, the nodes do not transmit or use it.
+ * the DataLogger firmware calls them (gpsimu_out.c, TCAN-49, with -DDATALOGGER_GPSIMU=ON, never run on hardware); no other node reads these messages yet.
  *
  * All values are in BUS units (the raw scaled integers of can/trackcan.dbc), so nothing here rounds. An invalid
  * value is sent as its sentinel (INT_MIN for signed, all ones for unsigned) AND its validity flag is cleared; the

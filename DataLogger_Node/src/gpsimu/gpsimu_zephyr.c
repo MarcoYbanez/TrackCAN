@@ -19,11 +19,18 @@
 #include <zephyr/irq.h>
 #include <zephyr/kernel.h>
 
+#include <zephyr/spinlock.h>
+#include <zephyr/sys/atomic.h>
+
 #include "gnss_pipe.h"
 #include "gnss_ubx.h"
 #include "gpsimu_spi_mode.h"
+#include "gpsimu_out.h"
 #include "gpt_capture.h"
 #include "spsc_ring.h"
+#ifdef DATALOGGER_CAN_ON
+#include "datalogger.h"
+#endif
 
 #define SENSOR_THREAD_PRIORITY 6 /* above the SD logger (10) and the CAN thread (7): a sensor read is never starved by the card */
 #define SENSOR_THREAD_STACK 4096
@@ -31,6 +38,16 @@
 #define IMU_POLL_MAX_WORDS 64u
 #define GNSS_MEAS_MS 100u        /* 10 Hz navigation */
 #define GNSS_TIM_TP_EVERY 10u    /* TIM-TP once a second at 10 Hz [unverified, bench B2] */
+#define REC_RING_LEN 1024        /* records for the SD thread: about 1 s of high-res output (833 raw + 104 processed + 10 GNSS per second) */
+#define CAN_RING_LEN 64          /* GPS/IMU frames for the CAN thread: 6 epochs of 5 frames would be 30, an IMU sample is 2 or 3 */
+/* THE range setting (TCAN-49 c): the IMU registers, the processed values and the log's calibration record all read these two. The owner may pick 8 g:
+ * -DDATALOGGER_IMU_ACCEL_FS_G=8 (cmake cache variable of the same name). +-4000 dps is refused by imu_config_ok. */
+#ifndef DATALOGGER_IMU_ACCEL_FS_G
+#define DATALOGGER_IMU_ACCEL_FS_G 16
+#endif
+#ifndef DATALOGGER_IMU_GYRO_FS_DPS
+#define DATALOGGER_IMU_GYRO_FS_DPS 2000
+#endif
 #define GPT2_IRQ_PRIORITY 0      /* same level as every other interrupt in the SoC file: capture itself is in hardware, only reading it waits */
 
 /* Devicetree: see boards/teensy41.overlay */
@@ -45,6 +62,19 @@ static struct gnss_rx_chunk l_rx_store[64];
 static struct gi_gnss_epoch l_epoch_store[8];
 static struct imu_item l_item_store[512]; /* about 290 ms of IMU output at 833 Hz */
 static struct spsc_ring l_pps_ring, l_imu_edge_ring, l_rx_ring, l_epoch_ring, l_item_ring;
+static struct go_rec l_rec_store[REC_RING_LEN];
+static tcan_frame_t l_can_store[CAN_RING_LEN];
+static struct spsc_ring l_rec_ring, l_can_ring;
+static struct go l_go;
+static struct go_cfg l_go_cfg;
+static struct k_spinlock l_sync_lock; /* go_sync_service (sensor thread), the tx-done callback and go_sync_followup (CAN thread) share l_go.sync */
+static atomic_t l_log_mode;
+static atomic_t l_fs_req, l_fs_ready;
+static bool l_fs_daily, l_fs_continued;
+static struct go_rec l_fs_recs[3];
+static volatile bool l_running;
+static uint32_t l_last_item_ms, l_last_epoch_ms;
+static bool l_have_item, l_have_epoch, l_last_epoch_pos;
 
 static struct gpt_capture l_cap;
 static struct gi_tb l_tb;
@@ -73,6 +103,12 @@ static int imu_bus_read(void *ctx, uint8_t reg, uint8_t *buf, size_t n)
 	memset(tx, 0, 1 + n);
 	tx[0] = (uint8_t)(ISM_SPI_READ | reg);
 	return spi_transceive_dt(&l_imu_spi, &txs, &rxs);
+}
+
+static uint32_t imu_bus_now_us(void *ctx)
+{
+	ARG_UNUSED(ctx);
+	return gpt_capture_now_us(&l_cap);
 }
 
 static int imu_bus_write(void *ctx, uint8_t reg, uint8_t value)
@@ -152,17 +188,11 @@ static void gnss_start(void)
 }
 
 #ifdef DATALOGGER_GPSIMU_BENCH
-/* Bench build: nobody else takes items out yet, so drain the rings here and print one line per second. */
+/* Bench build: one status line per second (the sensor thread itself takes the items out of the rings). */
 static void bench_report(uint32_t now_ms, uint32_t *last_ms)
 {
-	struct imu_item it;
-	struct gi_gnss_epoch e;
 	struct gpsimu_stats s;
 
-	while (gpsimu_pop_imu_item(&it)) {
-	}
-	while (gpsimu_pop_epoch(&e)) {
-	}
 	if (now_ms - *last_ms < 1000u) {
 		return;
 	}
@@ -176,8 +206,71 @@ static void bench_report(uint32_t now_ms, uint32_t *last_ms)
 }
 #endif
 
+/* Everything after the sensors have been read: the rings are emptied into the output side (records for the SD thread, frames for the CAN thread). This
+ * thread is the only consumer of the item and epoch rings and the only user of the time base. Nothing here waits for the card or the bus. */
+static void output_step(uint32_t *last_second_ms)
+{
+	struct imu_item it;
+	struct gi_gnss_epoch e;
+	uint32_t now_ms = (uint32_t)k_uptime_get_32();
+	uint32_t now_us = gpt_capture_now_us(&l_cap);
+
+	go_set_mode(&l_go, (enum go_mode)atomic_get(&l_log_mode));
+	go_set_freq_fine(&l_go, l_imu.freq_fine);
+	if (atomic_cas(&l_fs_req, 1, 0)) { /* a file is being opened: its first records, made now (mode is already as the SD thread set it) */
+		(void)go_file_start(&l_go, &l_tb, l_fs_daily, l_fs_continued, now_ms, now_us, l_fs_recs);
+		atomic_set(&l_fs_ready, 1);
+	}
+	while (spsc_pop(&l_item_ring, &it)) {
+		l_have_item = true;
+		l_last_item_ms = now_ms;
+		go_on_imu_item(&l_go, &it, now_ms);
+	}
+	while (spsc_pop(&l_epoch_ring, &e)) {
+		l_have_epoch = true;
+		l_last_epoch_ms = now_ms;
+		l_last_epoch_pos = e.pos_valid;
+		go_on_epoch(&l_go, &e, now_ms, now_us);
+	}
+	{
+		k_spinlock_key_t key = k_spin_lock(&l_sync_lock);
+
+		go_sync_service(&l_go, &l_tb, now_us);
+		k_spin_unlock(&l_sync_lock, key);
+	}
+	if (now_ms - *last_second_ms >= 1000u) {
+		struct gpsimu_stats s;
+		struct go_health_in h;
+		uint32_t qo;
+		bool imu_have = l_have_item;
+		uint32_t imu_age = now_ms - l_last_item_ms;
+
+		*last_second_ms = now_ms;
+		gpsimu_get_stats(&s);
+		memset(&h, 0, sizeof(h));
+		h.gnss_state = go_gnss_state(now_ms, s.gnss_frames, s.gnss_configured, l_have_epoch, now_ms - l_last_epoch_ms, l_last_epoch_pos);
+		h.imu_state = go_imu_state((int)s.imu_init_result, imu_have, imu_age);
+		h.gnss_stale = h.gnss_state == 4u;
+		h.imu_stale = h.imu_state == 3u;
+		h.imu_dropped = (uint16_t)(s.imu_items_dropped + l_go.st.rec_dropped[GO_SRC_RAW] + l_go.st.rec_dropped[GO_SRC_PROC]);
+		h.fifo_overflow = (uint8_t)s.imu_fifo_overflow;
+		qo = s.imu_ring_overflow + s.gnss_epochs_dropped + s.gnss_rx_ring_overflow + s.pps_ring_overflow + s.imu_edge_ring_overflow + spsc_overflow(&l_rec_ring);
+		h.queue_overflow = (uint8_t)qo;
+		h.gnss_comm_err = (uint8_t)(s.gnss_bad_checksum + s.gnss_too_long);
+		h.imu_comm_err = (uint8_t)(s.imu_bus_errors + s.imu_parity_errors);
+		h.can_tx_dropped = (uint8_t)(l_go.st.can_frames_dropped
+#ifdef DATALOGGER_CAN_ON
+						+ datalogger_can_tx_dropped()
+#endif
+		);
+		go_on_second(&l_go, &l_tb, &h, now_ms, now_us);
+	}
+}
+
 static void sensor_thread(void *a, void *b, void *c)
 {
+	uint32_t last_second_ms = 0;
+
 #ifdef DATALOGGER_GPSIMU_BENCH
 	uint32_t last_report_ms = 0;
 #endif
@@ -194,6 +287,7 @@ static void sensor_thread(void *a, void *b, void *c)
 		while (spsc_pop(&l_imu_edge_ring, &edge)) {
 			/* INT1 capture values: counted by the ISR. Mapping them to the FIFO's sensor clock (TCAN-47 item B9) is a later step. */
 		}
+		output_step(&last_second_ms);
 #ifdef DATALOGGER_GPSIMU_BENCH
 		bench_report((uint32_t)k_uptime_get_32(), &last_report_ms);
 #endif
@@ -204,7 +298,7 @@ static void sensor_thread(void *a, void *b, void *c)
 int gpsimu_start(void)
 {
 	struct gi_tb_params tp;
-	struct imu_bus bus = { NULL, imu_bus_read, imu_bus_write, imu_bus_delay };
+	struct imu_bus bus = { NULL, imu_bus_read, imu_bus_write, imu_bus_delay, imu_bus_now_us };
 	struct imu_config icfg;
 	const struct device *rng = DEVICE_DT_GET(DT_ALIAS(rand_gen));
 	uint8_t epoch_tag = 0;
@@ -217,6 +311,8 @@ int gpsimu_start(void)
 	(void)spsc_init(&l_rx_ring, l_rx_store, sizeof(l_rx_store[0]), ARRAY_SIZE(l_rx_store));
 	(void)spsc_init(&l_epoch_ring, l_epoch_store, sizeof(l_epoch_store[0]), ARRAY_SIZE(l_epoch_store));
 	(void)spsc_init(&l_item_ring, l_item_store, sizeof(l_item_store[0]), ARRAY_SIZE(l_item_store));
+	(void)spsc_init(&l_rec_ring, l_rec_store, sizeof(l_rec_store[0]), ARRAY_SIZE(l_rec_store));
+	(void)spsc_init(&l_can_ring, l_can_store, sizeof(l_can_store[0]), ARRAY_SIZE(l_can_store));
 
 	/* GPT2: ungate its clocks, route the two capture pads (pin 15 = GPIO_AD_B1_03, pin 40 = GPIO_AD_B1_04, ALT8, RM table 10-1; the macros also set the input
 	 * select "daisy" register), reset it and start it (RM 52.6.1). Pad value 0x100B0 = hysteresis on, no pull, no keeper: both pads are driven by push-pull
@@ -254,11 +350,91 @@ int gpsimu_start(void)
 
 	/* IMU */
 	imu_config_default(&icfg);
+	icfg.accel_fs_g = DATALOGGER_IMU_ACCEL_FS_G;
+	icfg.gyro_fs_dps = DATALOGGER_IMU_GYRO_FS_DPS;
+	if (!imu_config_ok(&icfg)) {
+		return -EINVAL; /* a range the schema or the log cannot carry: refuse to start rather than log wrong units */
+	}
+	l_go_cfg.accel_fs_g = icfg.accel_fs_g;
+	l_go_cfg.gyro_fs_dps = icfg.gyro_fs_dps;
+	l_go_cfg.gnss_rate_hz = (uint8_t)(1000u / GNSS_MEAS_MS);
+	go_init(&l_go, &l_go_cfg, &l_rec_ring, &l_can_ring, l_tb.clock_epoch);
 	l_imu_init_result = imu_init(&l_imu, &bus, &icfg);
 
+#ifdef DATALOGGER_CAN_ON
+	{
+		static const struct datalogger_can_extra extra = { .pop = gpsimu_can_pop, .tx_done = gpsimu_can_tx_done };
+
+		datalogger_can_set_extra(&extra);
+	}
+#endif
+	l_running = true;
 	k_thread_create(&l_thread, l_stack, K_THREAD_STACK_SIZEOF(l_stack), sensor_thread, NULL, NULL, NULL, SENSOR_THREAD_PRIORITY, 0, K_NO_WAIT);
 	k_thread_name_set(&l_thread, "gpsimu");
 	return 0;
+}
+
+void gpsimu_set_log_mode(int mode)
+{
+	atomic_set(&l_log_mode, mode);
+}
+
+bool gpsimu_file_start(bool daily, bool continued, struct go_rec out[3])
+{
+	if (!l_running) {
+		return false;
+	}
+	l_fs_daily = daily;
+	l_fs_continued = continued;
+	atomic_set(&l_fs_ready, 0);
+	atomic_set(&l_fs_req, 1);
+	for (int i = 0; i < 50; i++) { /* the sensor thread answers within one pass (5 ms) */
+		if (atomic_get(&l_fs_ready) != 0) {
+			memcpy(out, l_fs_recs, sizeof(l_fs_recs));
+			return true;
+		}
+		k_msleep(2);
+	}
+	return false;
+}
+
+bool gpsimu_pop_rec(struct go_rec *r)
+{
+	return spsc_pop(&l_rec_ring, r);
+}
+
+bool gpsimu_rec_pending(void)
+{
+	return spsc_count(&l_rec_ring) != 0u;
+}
+
+void gpsimu_rec_flush(void)
+{
+	struct go_rec r;
+
+	while (spsc_pop(&l_rec_ring, &r)) {
+	}
+}
+
+bool gpsimu_can_pop(tcan_frame_t *f)
+{
+	bool ready;
+	k_spinlock_key_t key = k_spin_lock(&l_sync_lock);
+
+	ready = go_sync_followup(&l_go, gpt_capture_now_us(&l_cap), f);
+	k_spin_unlock(&l_sync_lock, key);
+	return ready || spsc_pop(&l_can_ring, f);
+}
+
+void gpsimu_can_tx_done(uint32_t id, int error)
+{
+	if (id == TRACKCAN_DATA_LOGGER_TIME_SYNC_FRAME_ID && error == 0) {
+		uint32_t stamp = gpt_capture_now_us(&l_cap);
+		k_spinlock_key_t key = k_spin_lock(&l_sync_lock);
+
+		go_sync_tx_done(&l_go, stamp);
+		k_spin_unlock(&l_sync_lock, key);
+	}
 }
 
 bool gpsimu_pop_epoch(struct gi_gnss_epoch *e)

@@ -46,7 +46,7 @@ typedef enum {
     TCAN_MSG_DATALOGGER_STATUS,
     TCAN_MSG_LOGGER_CONTROL,
     TCAN_MSG_DATALOGGER_OILPRESSURE,
-    /* GPS/IMU schema (TCAN-50): all sent by the DataLogger. Nothing transmits them yet. */
+    /* GPS/IMU schema (TCAN-50): all sent by the DataLogger. The DataLogger gpsimu build transmits them (TCAN-49, never run on hardware); roll and pitch 0x522 is not sent. */
     TCAN_MSG_DATALOGGER_TIMESYNC,
     TCAN_MSG_DATALOGGER_TIMESYNC_FOLLOWUP,
     TCAN_MSG_DATALOGGER_GNSS_FIX,

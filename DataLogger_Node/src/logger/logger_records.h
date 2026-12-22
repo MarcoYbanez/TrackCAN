@@ -1,6 +1,6 @@
 /*******************************************************
  * @file logger_records.h
- * @brief Log records for locally acquired GNSS and IMU data (TCAN-51). Pure logic, no Zephyr, no file system, nothing in the firmware calls it yet.
+ * @brief Log records for locally acquired GNSS and IMU data (TCAN-51). Pure logic, no Zephyr, no file system, called by gpsimu_out.c and sd_logger.c in the gpsimu build (TCAN-49; compiled, never run on hardware).
  *        The format and the reasons are in docs/log-format-gpsimu.md.
  *
  * The existing log line is "t_ms,dir,id,dlc,data" with a CAN frame in data[8] and a 1 ms time stamp. GNSS epochs and IMU samples do not fit that, so
