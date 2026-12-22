@@ -136,7 +136,7 @@ unsigned go_file_start(struct go *g, struct gi_tb *tb, bool daily, bool continue
 /* Time sync (0x500 / 0x501). go_sync_service: sensor thread, every pass; starts a pair on a new PPS edge (or after GO_SYNC_FALLBACK_US without one).
  * go_sync_tx_done and go_sync_followup: any thread, but the caller must serialise the three with one lock (they share g->sync). */
 void go_sync_service(struct go *g, struct gi_tb *tb, uint32_t now_us);
-void go_sync_tx_done(struct go *g, uint32_t stamp_us);
+void go_sync_tx_done(struct go *g, uint8_t seq, uint32_t stamp_us); /* seq: byte 0 of the 0x500 that was sent */
 /* The 0x501 frame once the 0x500 was reported sent (true, *f filled), or gives the pair up after GO_SYNC_TIMEOUT_US. */
 bool go_sync_followup(struct go *g, uint32_t now_us, tcan_frame_t *f);
 

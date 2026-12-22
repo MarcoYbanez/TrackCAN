@@ -635,9 +635,10 @@ void go_sync_service(struct go *g, struct gi_tb *tb, uint32_t now_us)
 	g->st.sync_started++;
 }
 
-void go_sync_tx_done(struct go *g, uint32_t stamp_us)
+void go_sync_tx_done(struct go *g, uint8_t seq, uint32_t stamp_us)
 {
-	if (g->sync.awaiting && !g->sync.have_stamp) {
+	/* seq: a 0x500 of a given-up pair can sit in a transmit mailbox (no ACK) and leave after the next pair started */
+	if (g->sync.awaiting && !g->sync.have_stamp && seq == g->sync.seq) {
 		g->sync.stamp_us = stamp_us;
 		g->sync.have_stamp = true;
 	}

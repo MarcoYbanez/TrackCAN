@@ -82,7 +82,7 @@ void datalogger_can_set_logger_status(unsigned mode, unsigned card_state);
  */
 struct datalogger_can_extra {
     bool (*pop)(tcan_frame_t *frame);
-    void (*tx_done)(uint32_t id, int error);
+    void (*tx_done)(uint32_t id, uint8_t data0, int error); /* data0: the frame's first data byte (0x500: SyncSeq) */
 };
 void datalogger_can_set_extra(const struct datalogger_can_extra *extra);
 /* Frames of the extra provider that were dropped after the controller kept refusing them. */

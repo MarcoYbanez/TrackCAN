@@ -110,9 +110,11 @@ K_THREAD_DEFINE(l_can_thread, CAN_THREAD_STACK_SIZE, can_thread, NULL, NULL, NUL
 static void tx_done(const struct device *dev, int error, void *user_data)
 {
     ARG_UNUSED(dev);
-    /* Fire and forget: a lost frame is simply sent again next cycle. The extra provider is told which frame went (the id travels in user_data). */
+    /* Fire and forget: a lost frame is simply sent again next cycle. The extra provider is told which frame went (id and first data byte travel in user_data). */
     if (l_extra != NULL && l_extra->tx_done != NULL) {
-        l_extra->tx_done((uint32_t)(uintptr_t)user_data, error);
+        uint32_t u = (uint32_t)(uintptr_t)user_data;
+
+        l_extra->tx_done(u & 0xFFFFu, (uint8_t)(u >> 16), error);
     }
 }
 
@@ -126,7 +128,7 @@ static int port_send(const tcan_frame_t *frame)
     memcpy(zf.data, frame->data, frame->dlc);
 
     /* K_NO_WAIT plus a callback keeps this non-blocking. */
-    int ret = can_send(l_can_dev, &zf, K_NO_WAIT, tx_done, (void *)(uintptr_t)frame->id);
+    int ret = can_send(l_can_dev, &zf, K_NO_WAIT, tx_done, (void *)(uintptr_t)(frame->id | ((uint32_t)frame->data[0] << 16)));
 
     if (ret == 0 && l_tap != NULL) {
         l_tap(true, frame);

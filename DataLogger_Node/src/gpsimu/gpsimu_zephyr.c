@@ -426,13 +426,13 @@ bool gpsimu_can_pop(tcan_frame_t *f)
 	return ready || spsc_pop(&l_can_ring, f);
 }
 
-void gpsimu_can_tx_done(uint32_t id, int error)
+void gpsimu_can_tx_done(uint32_t id, uint8_t data0, int error)
 {
 	if (id == TRACKCAN_DATA_LOGGER_TIME_SYNC_FRAME_ID && error == 0) {
 		uint32_t stamp = gpt_capture_now_us(&l_cap);
 		k_spinlock_key_t key = k_spin_lock(&l_sync_lock);
 
-		go_sync_tx_done(&l_go, stamp);
+		go_sync_tx_done(&l_go, data0, stamp);
 		k_spin_unlock(&l_sync_lock, key);
 	}
 }
