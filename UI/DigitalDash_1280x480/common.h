@@ -28,6 +28,7 @@ typedef struct {
     int32_t rpm;                 /* -1 when rpm is not a real measurement */
     uint16_t boost_px;           /* 0 to DASH_BOOST_FILL_W */
     dash_lamp_t lamp[LAMP_COUNT]; /* CEL OIL BAT TMP TC CAN GPS */
+    bool gps_searching; /* lamp GPS is active only because there is no fix yet, not a fault */
     dash_lamp_t turn_l, turn_r, high_beam;
     dash_eth_state_t eth_st;
     bool eth_on;

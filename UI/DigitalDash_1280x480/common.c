@@ -85,12 +85,14 @@ void vm_update(vm_state_t *st, vm_t *vm, const dash_snapshot_t *s, bool link_ok,
     vm->lamp[0] = dash_lamp(lights, lights && (d->lights & LIGHT_CHECK_ENGINE));
     vm->lamp[1] = dash_lamp(lights, lights && (d->lights & LIGHT_OIL_WARNING));
     vm->lamp[2] = dash_lamp(lights, lights && (d->lights & LIGHT_CHARGE_WARNING));
-    vm->lamp[3] = vm->lamp[4] = vm->lamp[6] = DASH_LAMP_NOT_LIT;
+    vm->lamp[3] = vm->lamp[4] = DASH_LAMP_NOT_LIT;
     vm->lamp[5] = dash_lamp(
         (s->extra_valid & DASH_EXTRA_CAN) != 0 && s->can_state != DASH_CAN_HW_UNKNOWN,
         s->can_state == DASH_CAN_HW_PASSIVE || s->can_state == DASH_CAN_HW_BUS_OFF ||
             s->can_state == DASH_CAN_HW_STOPPED || s->can_state == DASH_CAN_HW_INIT_FAILED);
 
+    vm->lamp[6] = dash_lamp(d->gps_state == TCAN_RX_FRESH, d->gps_status != 3); /* 3 = Ok */
+    vm->gps_searching = d->gps_status == 1 || d->gps_status == 2; /* Starting, NoFix */
     vm->turn_l = dash_lamp(lights, lights && (d->lights & LIGHT_LEFT_TURN));
     vm->turn_r = dash_lamp(lights, lights && (d->lights & LIGHT_RIGHT_TURN));
     vm->high_beam = dash_lamp(lights, lights && (d->lights & LIGHT_HIGH_BEAM));

@@ -35,7 +35,7 @@
 /* Layout tag: bump the version whenever the snapshot or its meaning changes. The size is part of
  * the tag, so reflashing only one core after a struct change is refused instead of misread. */
 #define DASH_LAYOUT_VERSION                                                                        \
-    7u /* 7: ethanol status bits (TCAN-57); 6: speed has its own valid bit; 5: CAN diagnostics; 4: flags and engine-valid; 3: boost, battery, AFR, gear */
+    8u /* 8: GPS status; 7: ethanol status bits (TCAN-57); 6: speed has its own valid bit; 5: CAN diagnostics; 4: flags and engine-valid; 3: boost, battery, AFR, gear */
 #define DASH_LAYOUT_TAG ((DASH_LAYOUT_VERSION << 16) | (uint32_t)sizeof(dash_snapshot_t))
 
 /* Fields with no CAN source yet (TCAN-4). The real M4 leaves them unset, so the screen shows "--".

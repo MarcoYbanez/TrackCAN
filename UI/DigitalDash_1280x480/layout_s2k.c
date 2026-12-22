@@ -19,8 +19,10 @@
 #define C_NO_DATA 0x3A424E
 #define C_TURN 0x22E05A
 #define C_BEAM 0x2F7BFF
-#define TELL_Y 162 /* turn arrows and high beam, beside the speed */
+#define TELL_Y 162 /* high beam, beside the speed */
 #define WARN_N 4
+#define LAMP_GPS 6
+#define LAMP_CHARGE 2 /* in vm_t.lamp: turns the battery cell red */
 
 typedef enum { F_OILP, F_OILT, F_COOL, F_FUEL, F_BOOST, F_AFR, F_ETH, F_BATT, F_N } field_t;
 static const char *const caption[F_N] = {"OIL PRES", "OIL TEMP", "COOLANT", "FUEL",
@@ -91,11 +93,11 @@ static const layout_t big_four = {
 static vm_state_t st;
 static arc_tach_t tach;
 static const layout_t *lay;
-/* TMP, TC and GPS have no data source, so they are not drawn here. */
+/* TMP and TC have no data source, so they are not drawn here. */
 static const struct {
     int index; /* in vm_t.lamp */
     const char *name;
-} warn_lamp[WARN_N] = {{0, "ENGINE"}, {1, "OIL"}, {2, "CHARGE"}, {5, "CAN"}};
+} warn_lamp[WARN_N] = {{0, "ENGINE"}, {1, "OIL"}, {5, "CAN"}, {LAMP_GPS, "GPS"}};
 
 static lv_obj_t *speed, *lamp[WARN_N], *turn_l, *turn_r, *beam, *eth_frame;
 static lv_obj_t *box[F_N], *value[F_N], *cap[F_N], *unit_l[F_N], *seg[F_N][BAR_N];
@@ -141,9 +143,9 @@ static lv_obj_t *clear_box(lv_obj_t *parent, int x, int y, int w, int h)
 }
 
 /* Turn arrow, 60x44. `dir` is -1 for left, 1 for right. */
-static lv_obj_t *arrow_create(lv_obj_t *scr, int x, int dir)
+static lv_obj_t *arrow_create(lv_obj_t *scr, int x, int y, int dir)
 {
-    lv_obj_t *o = clear_box(scr, x, TELL_Y, 60, 44);
+    lv_obj_t *o = clear_box(scr, x, y, 60, 44);
     float tip = 30 + dir * 30, neck = 30 + dir * 2, tail = 30 - dir * 28;
     const float head[4][2] = {{tip, 22}, {neck, 0}, {neck, 44}, {neck, 44}};
     const float shaft[4][2] = {{neck + dir * 2, 12}, {tail, 12}, {tail, 32}, {neck + dir * 2, 32}};
@@ -204,9 +206,9 @@ void dash1280_s2k_create(lv_obj_t *scr, char variant)
         lamp[i] = ui_lamp(scr, 428 + i * 108, lay->lamp_y, 100, 28, &f_bar22, warn_lamp[i].index);
         ui_text(lv_obj_get_child(lamp[i], 0), warn_lamp[i].name);
     }
-    beam = beam_create(scr, 244);
-    turn_l = arrow_create(scr, 334, -1);
-    turn_r = arrow_create(scr, 886, 1);
+    beam = beam_create(scr, 334);
+    turn_l = arrow_create(scr, 16, 10, -1);
+    turn_r = arrow_create(scr, 1204, 10, 1);
     overlay_create(&over, scr, 970, TELL_Y + 4, &f_bar22, &f_bari96);
 }
 
@@ -249,7 +251,7 @@ void dash1280_s2k_update(const dash_snapshot_t *s, bool link_ok, uint32_t now_ms
     cell_set(F_FUEL, vm.fuel, vm.fuel_warn);
     cell_set(F_BOOST, vm.boost, false);
     cell_set(F_AFR, vm.afr, false);
-    cell_set(F_BATT, vm.batt, false);
+    cell_set(F_BATT, vm.batt, vm.lamp[LAMP_CHARGE] == DASH_LAMP_ACTIVE);
     /* the caption and the % say what it is, so drop the leading E */
     cell_set(F_ETH, vm.eth[0] == 'E' ? vm.eth + 1 : vm.eth, false);
     ui_eth_set(eth_frame, vm.eth_st, vm.eth_on);
@@ -259,6 +261,11 @@ void dash1280_s2k_update(const dash_snapshot_t *s, bool link_ok, uint32_t now_ms
     bar_set(F_BOOST, (vm.boost_px * BAR_N + DASH_BOOST_FILL_W - 1) / DASH_BOOST_FILL_W, BAR_N, false);
     for (int i = 0; i < WARN_N; i++) {
         lamp_set(lamp[i], vm.lamp[warn_lamp[i].index]);
+    }
+    if (vm.lamp[LAMP_GPS] == DASH_LAMP_ACTIVE && vm.gps_searching) { /* not a fault: amber */
+        ui_bg(lamp[WARN_N - 1], C_AMBER);
+        ui_border(lamp[WARN_N - 1], C_AMBER);
+        ui_text_color(lv_obj_get_child(lamp[WARN_N - 1], 0), 0x000000);
     }
     telltale_set(turn_l, vm.turn_l, C_TURN);
     telltale_set(turn_r, vm.turn_r, C_TURN);

@@ -36,12 +36,30 @@ in the order battery, ethanol, AFR, oil pressure, oil temp, coolant. The boost b
 
 ## Lamps cleaned up, turn signals and high beam added
 
-- TMP, TC and GPS are gone: no data source. CEL, OIL, BAT and CAN became ENGINE, OIL, CHARGE and CAN.
-  They are hidden while healthy, red when active, and a grey outline when there is no data.
-- Green turn arrows sit either side of the speed, with a blue high beam symbol by the left arrow. Hidden
-  when off, grey when there is no data. The same change applies to C and E.
+- TMP and TC are gone: no data source. The strip is ENGINE, OIL, CAN and GPS, hidden while healthy,
+  red when active, and a grey outline when there is no data.
+- The charge warning turns the battery cell red instead of having its own lamp.
+- Green turn arrows sit in the top corners (owner approved), 10 px from the top and 16 px from the
+  sides: check that the bezel does not cover them. The blue high beam symbol is left of the speed.
+  Hidden when off, grey when there is no data. The same changes apply to C and E.
 - Source: `DataLogger_Lights` (0x201), left 0x04, right 0x08, high beam 0x80, sent every 100 ms. The
   Datalogger code that reads the lamp inputs exists (`DataLogger_Node/src/lamps/`) but has not run on
   hardware, and its input-to-lamp order is assumed. It needs the Rev B board wired to the lamp wires.
 - Keep the factory turn and high beam indicators visible until this works in the car.
 - The same message also carries door open and e-brake. Neither is drawn yet.
+
+## GPS light
+
+Source: `DataLogger_GpsImuStatus` (0x5E0), field GnssState, sent once a second. The dash now decodes it
+(`can/dash.c`) and passes it to the display in the snapshot (layout version 8: flash both cores).
+
+| GnssState | Light |
+|---|---|
+| Ok | hidden |
+| Starting, NoFix | amber |
+| Absent, Stale, CommError, ConfigError | red |
+| no message for 3 s, or never | grey outline |
+
+A and B already had a GPS lamp, so theirs now works too, in their own colours (lit when OK, red for
+everything else). The Datalogger only sends this message when built with `DATALOGGER_GPSIMU`, which is
+off by default and has never run on hardware. The loopback build does not simulate it, so it shows grey.

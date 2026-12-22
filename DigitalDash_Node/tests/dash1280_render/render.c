@@ -29,6 +29,8 @@ static dash_snapshot_t normal(void)
     s.display.oil_pressure_state = TCAN_RX_FRESH;
     s.display.analog_state = TCAN_RX_FRESH;
     s.display.lights_state = TCAN_RX_FRESH;
+    s.display.gps_state = TCAN_RX_FRESH;
+    s.display.gps_status = 3; /* Ok */
     s.display.ethanol_state = TCAN_RX_FRESH;
     s.display.oil_pressure_psi_x10 = 520;
     s.display.oil_temp_degf_x10 = 2050;
@@ -138,8 +140,18 @@ static void scenarios(const char *dir, const char *layout, update_t update)
     s.display.lights = 0x0084u; /* left turn, high beam */
     update(&s, true, t);
     save(dir, layout, "turn-highbeam");
+    s = normal();
+    s.display.gps_status = 2; /* NoFix */
+    update(&s, true, t);
+    save(dir, layout, "gps-searching");
+    s = normal();
+    s.display.lights = 0x0100u;
+    s.battery_volts_x10 = 119;
+    update(&s, true, t);
+    save(dir, layout, "charge");
     s.display.lights = 0x01FFu; /* every lamp, with a three-digit speed beside the arrows */
     s.can_state = DASH_CAN_HW_PASSIVE;
+    s.display.gps_status = 5; /* CommError */
     s.speed_kmh_x100 = 20600;
     update(&s, true, t);
     save(dir, layout, "all-lamps");
@@ -242,6 +254,16 @@ int main(int argc, char **argv)
         vm_update(&st, &vm, &s, true, 0);
         assert(vm.turn_l == DASH_LAMP_ACTIVE && vm.high_beam == DASH_LAMP_ACTIVE &&
                vm.turn_r == DASH_LAMP_NORMAL);
+        assert(vm.lamp[6] == DASH_LAMP_NORMAL);
+        s.display.gps_status = 1;
+        vm_update(&st, &vm, &s, true, 0);
+        assert(vm.lamp[6] == DASH_LAMP_ACTIVE && vm.gps_searching);
+        s.display.gps_status = 0;
+        vm_update(&st, &vm, &s, true, 0);
+        assert(vm.lamp[6] == DASH_LAMP_ACTIVE && !vm.gps_searching);
+        s.display.gps_state = TCAN_RX_STALE;
+        vm_update(&st, &vm, &s, true, 0);
+        assert(vm.lamp[6] == DASH_LAMP_NOT_LIT);
         s.display.lights = 0x0008u;
         vm_update(&st, &vm, &s, true, 0);
         assert(vm.turn_l == DASH_LAMP_NORMAL && vm.high_beam == DASH_LAMP_NORMAL &&
