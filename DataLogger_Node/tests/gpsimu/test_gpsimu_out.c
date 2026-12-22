@@ -430,7 +430,7 @@ static void test_gnss(void)
 	}
 	CHECK(c[0].data[6] == 10 && c[9].data[6] == 13); /* NavSeq */
 
-	/* daily: every gnss_rate_hz-th epoch (1 Hz of 10 Hz): epochs 0, 10, 20 of 25 */
+	/* daily: at most one record per 1000 ms of the record's own t_ms: epochs 0, 10, 20 of 25 at exactly 100 ms */
 	fx_init(&f, GO_LOG_DAILY, 64, 256);
 	for (uint8_t i = 0; i < 25; i++) {
 		e = epoch(i);
@@ -439,6 +439,19 @@ static void test_gnss(void)
 	n = pop_rec(&f, r, 40);
 	CHECK(n == 3 && lr_dec_gnss(r[1].payload, r[1].len, &back, &inc) && back.nav_seq == 10 && lr_dec_gnss(r[2].payload, r[2].len, &back, &inc) && back.nav_seq == 20);
 	CHECK(f.g.st.epochs == 25 && spsc_count(&f.can) == 125); /* the CAN side sends every epoch whatever the log keeps */
+
+	/* jitter: the pass time of an epoch is 100 ms x i +4 (i divisible by 3) or -4 ms. The 10th epoch comes 992 ms after the first (996 - 4): too early, the
+	 * 11th (1096) is kept; epoch 21 (2104) is 1008 ms later, kept; no two kept records closer than 1000 ms (the checker allows 998). Counting every 10th
+	 * would have kept epoch 10 at 992 ms and failed that check on a real bus. */
+	fx_init(&f, GO_LOG_DAILY, 64, 256);
+	for (uint8_t i = 0; i < 25; i++) {
+		e = epoch(i);
+		go_on_epoch(&f.g, &e, 100u * i + ((i % 3u) == 0u ? 4u : 0u) - ((i % 3u) == 0u ? 0u : 4u), 100000u * i);
+	}
+	n = pop_rec(&f, r, 40);
+	CHECK(n == 3 && lr_dec_gnss(r[0].payload, r[0].len, &back, &inc) && back.nav_seq == 0 && lr_dec_gnss(r[1].payload, r[1].len, &back, &inc) && back.nav_seq == 11 &&
+		  lr_dec_gnss(r[2].payload, r[2].len, &back, &inc) && back.nav_seq == 21);
+	CHECK(r[1].t_ms == 1096 && r[2].t_ms == 2104 && r[1].t_ms - r[0].t_ms >= 1000 && r[2].t_ms - r[1].t_ms >= 1000);
 }
 
 static void test_can_all_or_none(void)

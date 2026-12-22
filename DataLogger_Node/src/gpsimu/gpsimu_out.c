@@ -421,9 +421,10 @@ void go_on_epoch(struct go *g, const struct gi_gnss_epoch *e, uint32_t now_ms, u
 	if (skipped != 0u) {
 		marker(g, LR_MARK_GNSS_MISSING, LR_SRC_GNSS, (uint16_t)((e->nav_seq - skipped) & 0xFFu), skipped, now_ms, now_us);
 	}
-	keep = g->mode == GO_LOG_HIGHRES || (g->mode == GO_LOG_DAILY && (g->gnss_n % (g->cfg.gnss_rate_hz != 0u ? g->cfg.gnss_rate_hz : 1u)) == 0u);
-	g->gnss_n++;
+	keep = g->mode == GO_LOG_HIGHRES || (g->mode == GO_LOG_DAILY && (!g->gnss_kept || (uint32_t)(now_ms - g->gnss_kept_ms) >= GO_DAILY_GNSS_MS));
 	if (keep) {
+		g->gnss_kept = true;
+		g->gnss_kept_ms = now_ms;
 		uint8_t pl[LR_LEN_GNSS];
 
 		emit(g, GO_SRC_GNSS, LR_GNSS, pl, lr_enc_gnss(e, false, pl), now_ms, e->nav_seq, e->nav_time_us);

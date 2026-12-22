@@ -29,6 +29,7 @@
 #define GO_RAW_PER_PROC 8u          /* 833.33 Hz / 8 = 104.17 Hz, period 9 600 us [derived] */
 #define GO_ANCHOR_EVERY 10u         /* ImuTime (0x523) every 10th processed sample: about 10.4 Hz, schema 4 */
 #define GO_DAILY_PROC_MS 100u       /* daily log: a processed IMU record at most every 100 ms (the owner's 10 Hz) */
+#define GO_DAILY_GNSS_MS 1000u      /* daily log: a GNSS record at most every 1000 ms, timed on the record's own t_ms (the checker measures that), never counted */
 /* The gyro needs up to 70 ms to settle after power-up (ISM_GYRO_STARTUP_MS, AN5398 p.93): 70 ms x 833 Hz = 58.3, so 59 samples are flagged. [derived] */
 #define GO_GYRO_SETTLE_SAMPLES ((ISM_GYRO_STARTUP_MS * 833u + 999u) / 1000u)
 /* Provisional placement of a FIFO sample on the producer clock (see go_place): the poll that read a timestamp word happened between 0 and one poll
@@ -112,7 +113,8 @@ struct go {
 	uint32_t proc_kept_ms;
 
 	struct lr_seq nav_seq;
-	uint32_t gnss_n;
+	bool gnss_kept;
+	uint32_t gnss_kept_ms;
 	struct lr_drop drop[GO_SRC_N];
 	struct go_stats st;
 	struct go_sync sync;

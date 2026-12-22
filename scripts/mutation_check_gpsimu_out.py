@@ -83,8 +83,11 @@ MUTATIONS = [  # (name, file, old, new)
     ("daily first processed sample not kept", O, "(!g->proc_kept || (uint32_t)(now_ms - g->proc_kept_ms) >= GO_DAILY_PROC_MS)", "((uint32_t)(now_ms - g->proc_kept_ms) >= GO_DAILY_PROC_MS)"),
     ("processed record not written in high-res", O, "if (g->mode == GO_LOG_HIGHRES || (g->mode == GO_LOG_DAILY", "if ((g->mode == GO_LOG_DAILY"),
     # --- GNSS ---
-    ("daily gnss keeps every epoch", O, "(g->gnss_n % (g->cfg.gnss_rate_hz != 0u ? g->cfg.gnss_rate_hz : 1u)) == 0u", "true"),
-    ("daily gnss keeps every 5th", O, "(g->gnss_n % (g->cfg.gnss_rate_hz != 0u ? g->cfg.gnss_rate_hz : 1u)) == 0u", "(g->gnss_n % 5u) == 0u"),
+    ("daily gnss keeps every epoch", O, "(!g->gnss_kept || (uint32_t)(now_ms - g->gnss_kept_ms) >= GO_DAILY_GNSS_MS)", "true"),
+    ("daily gnss interval 900 ms", OH, "#define GO_DAILY_GNSS_MS 1000u", "#define GO_DAILY_GNSS_MS 900u"),
+    ("daily gnss interval 2 s", OH, "#define GO_DAILY_GNSS_MS 1000u", "#define GO_DAILY_GNSS_MS 2000u"),
+    ("daily gnss first epoch not kept", O, "(!g->gnss_kept || (uint32_t)(now_ms - g->gnss_kept_ms)", "((uint32_t)(now_ms - g->gnss_kept_ms)"),
+    ("daily gnss kept time not updated", O, "g->gnss_kept_ms = now_ms;", ""),
     ("gnss gap not marked", O, "if (skipped != 0u) {", "if (false) {"),
     ("gnss gap first sequence wrong", O, "(uint16_t)((e->nav_seq - skipped) & 0xFFu)", "(uint16_t)e->nav_seq"),
     ("gnss CAN frames not sent", O, "can_push(g, f, GI_GNSS_FRAMES);", ""),

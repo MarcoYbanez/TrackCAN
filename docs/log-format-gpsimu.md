@@ -3,7 +3,7 @@
 TCAN-51, 2026-12-17, revised 2026-12-20 for the ST ISM330DHCX (SparkFun SEN-19764), which the owner approved on 2026-12-19 in place of the ICM-42688-P. Code: `DataLogger_Node/src/logger/logger_records.{h,c}` (encode, decode, line format), `logger_segments.{h,c}` (daily thinning). Reader and exporter: `scripts/export_gpsimu_log.py`, `scripts/check_datalogger_log.py`.
 Decisions, arithmetic and owner questions: `docs/journal/2026-12-17-tcan51-logger-export.md`. Signal meanings and units: `docs/can-gpsimu-schema.md`. Time model: `docs/journal/2026-12-17-tcan47-time-sync.md`.
 
-Tags: **[repo]** read in this repository. **[derived]** my arithmetic. **[decision]** a choice the owner may change. **[unverified]** nothing confirms it. **No GNSS or IMU module has run. Nothing here is measured on hardware; the firmware does not write these records yet** (the code is pure and host-tested only).
+Tags: **[repo]** read in this repository. **[derived]** my arithmetic. **[decision]** a choice the owner may change. **[unverified]** nothing confirms it. **No GNSS or IMU module has run. Nothing here is measured on hardware. The DataLogger gpsimu build writes these records since TCAN-49 (`docs/journal/2026-12-21-tcan49-sd-log-and-can-tx.md`; compiled and host-tested only). Raw IMU (0x02) is written in high-res files only, as section 4 says.**
 
 ## 1. What changed, and what did not
 

@@ -13,7 +13,7 @@ Data flow, one consumer per ring: sensor thread polls the IMU and GNSS, then emp
 | Raw IMU 0x02, 833 Hz, paired by FIFO time | high-res files only (log format section 4) | done |
 | Processed IMU 0x03 + CAN 0x520/0x521, 104.17 Hz = mean of 8 raw pairs, time = centre of the group, period measured | log (high-res every sample, daily at most every 100 ms) and CAN always | done, **axes are sensor axes, CalApplied 0** |
 | ImuTime 0x523 every 10th processed sample | CAN | done |
-| GNSS epoch 0x01 + 0x510-0x514 (all five or none) | log (daily: every 10th epoch = 1 Hz) and CAN | done |
+| GNSS epoch 0x01 + 0x510-0x514 (all five or none) | log (daily: at most one per 1000 ms of the record's t_ms, so a jittered 10th epoch at 996 ms is skipped for the next, about 0.95 Hz) and CAN | done |
 | Time 0x04 and health 0x07 records, 0x5E0/0x5E1 | 1 Hz | done |
 | Markers: `imu_gap`, `imu_fifo_overflow`, `gnss_missing`, `log_dropped` (per source, first sequence and count) | log | done |
 | Header, calibration, time records at the start of every file (also rotation and mode change) | log | done |
@@ -23,6 +23,8 @@ Data flow, one consumer per ring: sensor thread polls the IMU and GNSS, then emp
 | This node's own 0x5xx TX frames not logged as CAN lines | `sd_logger.c` tap | done (`lr_can_tx_suppressed`) |
 | Gyro start-up mask | raw bit 3 `GyroSettling`; processed gyro invalid | done: 70 ms x 833 Hz = 58.3, 59 samples **[derived]** |
 | IMU range as one parameter | cmake `DATALOGGER_IMU_ACCEL_FS_G` (16) and `DATALOGGER_IMU_GYRO_FS_DPS` (2000) feed the IMU registers, the conversions and the calibration record; unsupported values refuse to start | done; hand check 16 g: 2048 x 488 ug = 999 mg, 8 g: 4096 x 244 ug = 999 mg, 2000 dps: 1000 counts = 70 dps = 700 |
+
+Rotation and mode change: the old file gets every record made so far, the mode follows the new family at once and records made during the gap follow the new file's three start records, so nothing is lost without a marker. The layer starts after the SD logger (main.c): a file opened before it ran gets its header in the middle of the file once it is up (the checker accepts that; test case added). A daily file drops raw records that were made just before a switch.
 
 Log order: the SD thread writes records and CAN lines merged by `t_ms` (a record carries the uptime of its creation), so the checker's "time never goes backwards" holds. Test: a log written through `lr_format_line` with forced drops passes `check_datalogger_log.py` and `export_gpsimu_log.py` (ctest `gpsimu_out_log_check`).
 
