@@ -3,22 +3,24 @@
 
 #include "common.h"
 #include "fonts/fonts.h"
+#include "lamps.h"
 
 #define MAIN_N 60
 #define TOP_N 16
 #define X0 24
 #define BAR_W 1232
+#define TOP_X 96 /* the shift lights sit between the turn arrows */
+#define TOP_W 1088
 #define C_BG 0x000000u
 #define C_TILE 0x0A0F17u
 #define C_EDGE 0x24405Cu
 #define C_CAPTION 0x93A4B8u
-#define C_LAMP_DIM 0x2C4054u
 #define BOOST_W 416
 
 static vm_state_t st;
 static lv_obj_t *main_seg[MAIN_N], *top_seg[TOP_N], *top_layer;
 static lv_obj_t *speed, *boost, *boost_fill;
-static lv_obj_t *lamp[LAMP_COUNT];
+static lamps_t lamps;
 enum { T_COOL, T_OILP, T_OILT, T_AFR, T_ETH, T_BATT, T_FUEL, T_N };
 static lv_obj_t *tile[T_N], *value[T_N], *eth_frame;
 static overlay_t over;
@@ -51,16 +53,16 @@ void dash1280_blue_create(lv_obj_t *scr)
     vm_init(&st);
     lv_obj_set_style_bg_color(scr, lv_color_hex(C_BG), 0);
 
-    top_layer = ui_rect(scr, 0, 0, 1280, 36, C_BG);
+    top_layer = ui_rect(scr, 0, 0, 1280, 40, C_BG);
     for (int i = 0; i < TOP_N; i++) {
-        float pitch = (BAR_W + 6.0f) / TOP_N;
+        float pitch = (TOP_W + 6.0f) / TOP_N;
 
-        top_seg[i] = segment(top_layer, X0 + i * pitch, 14, pitch - 6, 18);
+        top_seg[i] = segment(top_layer, TOP_X + i * pitch, 19, pitch - 6, 18);
     }
     for (int i = 0; i < MAIN_N; i++) {
         float pitch = (BAR_W + 5.0f) / MAIN_N;
 
-        main_seg[i] = segment(scr, X0 + i * pitch, 42, pitch - 5, 92);
+        main_seg[i] = segment(scr, X0 + i * pitch, 56, pitch - 5, 78);
         segment(scr, X0 + i * pitch, 136, pitch - 5, 3);
         ui_quad_color(lv_obj_get_child(scr, -1), seg_rgb(i, 44, 6, false));
     }
@@ -74,9 +76,7 @@ void dash1280_blue_create(lv_obj_t *scr)
     }
     ui_label(scr, 1116, 172, 140, &f_cou18, C_CAPTION, LV_TEXT_ALIGN_RIGHT, "RPM x1000");
 
-    for (int i = 0; i < LAMP_COUNT; i++) {
-        lamp[i] = ui_lamp(scr, X0 + i * 72, 176, 64, 34, &f_cou18, i);
-    }
+    lamps_create(&lamps, scr, X0, 176, 34, &f_cou18, 6, 478, 175);
 
     ui_label(scr, X0, 228, 120, &f_cou24, C_CAPTION, LV_TEXT_ALIGN_LEFT, "SPEED");
     speed = ui_label(scr, 150, 220, 440, &f_cou200, 0xFFFFFF, LV_TEXT_ALIGN_RIGHT, "--");
@@ -144,14 +144,13 @@ void dash1280_blue_update(const dash_snapshot_t *s, bool link_ok, uint32_t now_m
     if (vm.boost_px > 0) {
         lv_obj_set_width(boost_fill, vm.boost_px * (BOOST_W - 6) / DASH_BOOST_FILL_W);
     }
-    for (int i = 0; i < LAMP_COUNT; i++) {
-        ui_lamp_set(lamp[i], vm.lamp[i], C_CYAN, C_LAMP_DIM);
-    }
+    lamps_set(&lamps, &vm);
 
     const char *const text[T_N] = {vm.coolant, vm.oil_p, vm.oil_t, vm.afr,
                                    vm.eth,     vm.batt,  vm.fuel};
     const bool warn[T_N] = {vm.coolant_warn, vm.oil_p_warn, vm.oil_t_warn, false,
-                            false,           false,         vm.fuel_warn};
+                            false,           vm.lamp[LAMP_CHARGE] == DASH_LAMP_ACTIVE,
+                            vm.fuel_warn};
 
     for (int i = 0; i < T_N; i++) {
         ui_text(value[i], text[i]);

@@ -81,16 +81,15 @@ void vm_update(vm_state_t *st, vm_t *vm, const dash_snapshot_t *s, bool link_ok,
     vm->rpm = engine ? s->rpm : -1;
     vm->boost_px = strcmp(vm->boost, "--") ? dash_boost_fill_px(s->boost_psi_x10, &st->cfg) : 0;
 
-    vm->lamp[0] = dash_lamp(lights, lights && (d->lights & LIGHT_CHECK_ENGINE));
-    vm->lamp[1] = dash_lamp(lights, lights && (d->lights & LIGHT_OIL_WARNING));
-    vm->lamp[2] = dash_lamp(lights, lights && (d->lights & LIGHT_CHARGE_WARNING));
-    vm->lamp[3] = vm->lamp[4] = DASH_LAMP_NOT_LIT;
-    vm->lamp[5] = dash_lamp(
+    vm->lamp[LAMP_ENGINE] = dash_lamp(lights, lights && (d->lights & LIGHT_CHECK_ENGINE));
+    vm->lamp[LAMP_OIL] = dash_lamp(lights, lights && (d->lights & LIGHT_OIL_WARNING));
+    vm->lamp[LAMP_CHARGE] = dash_lamp(lights, lights && (d->lights & LIGHT_CHARGE_WARNING));
+    vm->lamp[LAMP_CAN] = dash_lamp(
         (s->extra_valid & DASH_EXTRA_CAN) != 0 && s->can_state != DASH_CAN_HW_UNKNOWN,
         s->can_state == DASH_CAN_HW_PASSIVE || s->can_state == DASH_CAN_HW_BUS_OFF ||
             s->can_state == DASH_CAN_HW_STOPPED || s->can_state == DASH_CAN_HW_INIT_FAILED);
 
-    vm->lamp[6] = dash_lamp(d->gps_state == TCAN_RX_FRESH, d->gps_status != 3); /* 3 = Ok */
+    vm->lamp[LAMP_GPS] = dash_lamp(d->gps_state == TCAN_RX_FRESH, d->gps_status != 3); /* 3 = Ok */
     vm->gps_searching = d->gps_status == 1 || d->gps_status == 2; /* Starting, NoFix */
     vm->turn_l = dash_lamp(lights, lights && (d->lights & LIGHT_LEFT_TURN));
     vm->turn_r = dash_lamp(lights, lights && (d->lights & LIGHT_RIGHT_TURN));
@@ -229,30 +228,6 @@ void ui_show(lv_obj_t *o, bool on)
             lv_obj_add_flag(o, LV_OBJ_FLAG_HIDDEN);
         }
     }
-}
-
-lv_obj_t *ui_lamp(lv_obj_t *parent, int x, int y, int w, int h, const lv_font_t *font, int index)
-{
-    static const char *const names[LAMP_COUNT] = {"CEL", "OIL", "BAT", "TMP", "TC", "CAN", "GPS"};
-    lv_obj_t *o = ui_rect(parent, x, y, w, h, 0x000000);
-
-    lv_obj_set_style_radius(o, 5, 0);
-    lv_obj_set_style_border_width(o, 2, 0);
-    lv_obj_t *l = ui_label(o, 0, 0, w, font, 0x000000, LV_TEXT_ALIGN_CENTER, names[index]);
-    lv_obj_align(l, LV_ALIGN_CENTER, 0, 0);
-    return o;
-}
-
-void ui_lamp_set(lv_obj_t *lamp, dash_lamp_t st, uint32_t ok_rgb, uint32_t dim_rgb)
-{
-    uint32_t fill = st == DASH_LAMP_ACTIVE ? C_RED : st == DASH_LAMP_NORMAL ? ok_rgb : 0x000000;
-
-    ui_bg(lamp, fill);
-    ui_border(lamp, st == DASH_LAMP_NOT_LIT ? dim_rgb : fill);
-    ui_text_color(lv_obj_get_child(lamp, 0),
-                  st == DASH_LAMP_NOT_LIT  ? dim_rgb
-                  : st == DASH_LAMP_ACTIVE ? 0xFFFFFF
-                                           : 0x000000);
 }
 
 lv_obj_t *ui_eth_frame(lv_obj_t *tile, int bar_h)

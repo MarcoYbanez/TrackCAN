@@ -7,10 +7,12 @@ choice is made when building:
   (`layout_s2k.c`). With `DASH1280_BLUE` defined: blue (`layout_blue.c`).
 - Host render: add `-DDASH1280_BLUE=ON`. `selected-normal.png` shows which one the build picked.
 - B, C and E are removed; see git history. Pictures of the two that stay: `docs/images/dash-1280/`
-  (`s2k-*`, `blue-*`). They are pixel-identical to the ones the owner approved.
-- Blue has no turn arrows or high beam, and its GPS lamp is red, not amber, while searching.
+  (`s2k-*`, `blue-*`). The S2000 ones are pixel-identical to the
+  ones the owner approved.
+- Both screens show the same lamps from the same code, `lamps.c` (TCAN-81). On blue, the shift lights are
+  narrower to make room for the arrows and the rpm bar is 14 px shorter.
 - Not in the firmware yet: the dash still draws the 480x272 screen. LVGL heap needed: D 189 KB, blue
-  177 KB (host count).
+  166 KB (host count).
 
 The rest of this page is how the design got there.
 
