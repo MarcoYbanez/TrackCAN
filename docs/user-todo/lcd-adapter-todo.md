@@ -3,8 +3,8 @@
 Things only you can do: ordering, rework, measuring and looking at the hardware. Each step says why and what
 "good" looks like. Engineering record: `PCB/LCD_Adapter/docs/design-notes.md`. Nothing has been ordered.
 
-> **DECISION NEEDED BEFORE ORDERING THE FLEX (TCAN-59): the Discovery rework is hand-soldering 40 SMD pads at 0.5 mm
-> pitch onto U33.** That conflicts with your rule (no hot air, no microscope, hand-solder only through-hole parts).
+> **DECISION NEEDED BEFORE ORDERING THE FLEX (TCAN-59): the Discovery rework is hand-soldering 38 SMD pads at 0.8 mm
+> pitch onto U33 (0.5 mm was assumed before; you measured 0.8, TCAN-62).** That conflicts with your rule (no hot air, no microscope, hand-solder only through-hole parts).
 > The design notes recorded "option A, rework" as your decision; please confirm it knowingly or pick another route.
 > Options are listed in section 2. I have not chosen one.
 
@@ -23,15 +23,20 @@ arithmetic, [unverified] not checked.
       (The connector is single-sided: a ribbon the wrong way up simply makes no contact, nothing gets damaged.)
 - [ ] Re-check JLCPCB stock of the TPS61194PWPR (C2678565): **25** in stock on 2026-12-19 (47 on 2026-12-02), falling.
       Enough for 2 boards. Fallback C485994 (PWPRQ1, same footprint per the notes [unverified]).
-- [ ] **Measure U33 on the Discovery before ordering the flex** (the pad size is not in UM2488, so the flex assumes it).
-      With calipers or a ruler under good light (a macro photo next to a ruler also works), or use the old 4.3" ribbon:
-      (a) pad **pitch**, first pad to last pad / 39: must be 0.50 mm (flex: 19.50 mm first to last);
-      (b) pad **width** (flex fingers are 0.30 mm; the old ribbon's finger width is a good guide);
-      (c) pad **length** along the ribbon direction (flex fingers are 3.0 mm);
-      (d) distance from the board edge or the nearest component to the pad ends (the flex's finger tips are 0.2 mm
-      from its end, so the flex must be able to lie flat on the pads);
-      (e) which pad is pin 1 (beep test in section 2) and that it is the left end when pad 3's side faces you as Fig. 9.
-      Send me the numbers or a photo. If the pitch is not 0.50 mm the flex must be redone.
+- [ ] **Measure U33 on the Discovery before ordering the flex (TCAN-62).** Done: pad row about 1.25 in (31.75 mm) =
+      **0.8 mm pitch** (Rocktech spec p.16: 40 fingers, 31.2 mm span [verified]). The flex (rev B) now has 0.8 mm fingers at
+      that end. **Still needed** (the flex's 0.45 mm x 3.0 mm fingers are a placeholder; pad size is not in UM2488 or the
+      Rocktech drawing [verified absent]). Calipers or a macro photo next to a ruler, old ribbon is a good guide:
+      (a) pad **width** (flex fingers 0.45 mm; a pad of about 0.4-0.5 mm is expected, [unverified]);
+      (b) pad **length** along the ribbon direction (flex 3.0 mm; the Rocktech drawing shows the old ribbon's fingers about
+      1.0 mm long [inferred, low-resolution raster]; fingers longer than the pad can be trimmed with scissors);
+      (c) pin 1 is **known** (your photos, 2026-12-21: printed "1" at the LEFT end and "40" at the RIGHT end of the row, flex top face up,
+      finger row toward you, board edge below, copper face down): the flex is built for exactly that, pin 1 at the left; the beep test
+      in section 2 stays as a confirmation only;
+      (d) free space beside U33: the flex is **34 mm wide** at that end (finger span 31.2 mm + 1.4 mm each side) and its
+      tail leaves the pads for 6 mm before it narrows; check nothing (standoff, connector, screw) is in the way, and the
+      distance from the pad ends to the board edge or the nearest part (finger tips are 0.2 mm from the flex end).
+      Send me the numbers or a photo; I change `FD_W`, `FD_L`, `WD` in the generator and re-export.
 - [ ] **Panel LVDS termination (R15-R19 are not fitted).** Not stated in the panel datasheet [unverified]. If the panel has
       no internal 100 ohm and nothing is fitted, the pairs are unterminated; if it has one and the resistors were
       fitted, the load would be 50 ohm. DNP is the safer default, but 0603 parts cannot be added later without JLC.
@@ -63,39 +68,62 @@ from LCSC with the rest, or use your own stock. You also need the mating KK hous
 (you already use KK crimps; check the housing number for 2 positions), three jumper shunts, and a 2 A inline fuse.
 
 **Flex cable, JLCPCB "Flex PCB" (separate order):**
-- [ ] Upload `LCD_Flex_gerbers.zip`. 1 layer, 25 um polyimide, **0.5 oz copper, finished thickness 0.07 mm**, ENIG,
+- [ ] **Only after the U33 measurements above.** Upload `LCD_Flex_gerbers.zip`. 1 layer, 25 um polyimide, **0.5 oz copper, finished thickness 0.07 mm**, ENIG,
       5 pcs. (Changed in TCAN-59: the old 1 oz / 0.11 mm choice left the finger area at 0.285 mm; 0.07 mm + 0.25 mm
       stiffener gives 0.2925 mm against the connector's 0.30 +-0.03. Arithmetic: design-notes section 11. The 0.07 mm
       stack is the 0.5 oz one [doc: JLC calculator]. **You must confirm in JLC's form that 0.07 mm and a 0.25 mm PI
       stiffener can be chosen together**; fallback 0.11 mm + 0.25 mm = 0.310 mm.)
-- [ ] **Stiffener:** PI, **0.25 mm**, on the back of the **J1 end** (the 6 mm tab). It is one filled polygon alone on
+- [ ] **Stiffener:** PI, **0.25 mm**, on the back of the **J1 end** (the 6 mm tab at the narrow, 20.5 mm end). The 34 mm wide U33 end gets **no stiffener**: you heat the fingers through the polyimide. It is one filled polygon alone on
       the User.1 layer of the zip. JLC does not read stiffener options from Gerbers for non-EasyEDA files [doc]: set
       them by hand in the form and paste the remarks from `fab/LCD_Flex_ORDER_NOTES.md`.
 - [ ] Go through `fab/LCD_Flex_JLC_CHECKLIST.md` in JLC's preview before paying.
 - [ ] The flex is **80 mm** long (not 150): a simulation showed the video clock can double-edge on a 150 mm flex.
-      Longer than 100 mm is not recommended; if your mounting needs it, ask me first.
+      Re-simulated with the 0.8 mm fan-in (longest conductor 2.4 mm longer): 83 mm worst case still OK. Longer than 100 mm is not recommended; if your mounting needs it, ask me first.
 
 ## 2. The Discovery rework (one time)
 
-You need: the flex cable, flux, a fine iron tip or hot air, solder wick, magnifier. **This is hand-soldering 40 SMD
-pads at 0.5 mm pitch, which breaks your no-hot-air / no-microscope / through-hole-only rule. Decide the route first.**
-None of these options is chosen; the pros and cons are my assessment, not tested, [unverified] unless marked:
+You need: the flex cable, flux (gel or pen type), a fine chisel tip (about 1-1.5 mm) iron, leaded solder 0.3-0.5 mm,
+solder wick, Kapton tape, isopropyl alcohol, a loupe or your phone camera on macro, a multimeter. **This is hand-soldering
+38 SMD pads at 0.8 mm pitch; no hot air or microscope is needed for this pitch, but it still breaks your through-hole-only
+rule. 0.8 mm is about 60 % easier than 0.5 mm (gap between pads about 0.35-0.4 mm instead of 0.2 mm) [derived].
+Decide the route first.** None of these options is chosen; the pros and cons are my assessment, not tested,
+[unverified] unless marked:
 
 | Option | Pros | Cons |
 |---|---|---|
-| A. Phone/electronics repair shop does the U33 rework | Has the tools (hot bar, hot air, microscope) [derived]; you keep your rule | Cost and trust: your Discovery is the thing at risk; ask first whether they have done 0.5 mm FPC pads; Discovery warranty irrelevant but a lifted pad is hard to repair |
-| B. A board-to-flex pad adapter: a small PCB (JLC order, same as the adapter) with 40 pads soldered to U33 by a shop, plus a normal connector | Moves the risk to a spare part | Still needs the same 0.5 mm soldering on U33 once; extra part and height; does not remove the problem, only changes who solders |
-| C. JLC or another party does it | None for the Discovery: JLC assembles only boards in its own order; it cannot rework your Discovery [derived] | Would mean sending them the Discovery, not offered as far as I know |
-| D. ZIF/FFC connector soldered onto U33 and the flex plugged in | The adapter's J1 end already uses a connector | U33 has no connector, only bare pads (owner photos); soldering a 40-pin 0.5 mm connector there is the same hand-soldering job, so it does not remove the problem; nothing on U33 can be re-used |
-| E. Accept the risk and hand-solder it yourself with fine tip, flux and wick (drag soldering is the usual method [unverified]) | No outside party; the flex fingers are long (3.0 mm) and bare so there is room to see and wick | Breaks your rule; bridges between 0.5 mm pads are likely for a first attempt [unverified]; a lifted U33 pad could ruin the Discovery's display connection |
+| A. Phone/electronics repair shop does the U33 rework | Has the tools (hot bar, hot air, microscope) [derived]; you keep your rule | Cost and trust: your Discovery is the thing at risk; ask first whether they have done 0.8 mm FPC pads; a lifted pad is hard to repair |
+| B. Skip the custom flex: solder a 0.8 mm FFC cable or a 0.8 mm pad adapter to the freed pads (Adafruit 1436 multi-pitch 40-pin FPC adapter, lists 0.8 mm [doc, search summary]; Chip Quik FPC080P040 [doc]) | Standard parts; the adapter gives 0.1 in pins | You must still free the pads first (U33 has the old ribbon on it, so the same desolder step) and the new tail has to reach the adapter board J1 (J1 is 0.5 mm 40-pin FFC: you would need a 0.8 to 0.5 mm part anyway); more height and loose wires |
+| C. JLC or another party does it | None for the Discovery: JLC assembles only boards in its own order [derived] | Would mean sending them the Discovery, not offered as far as I know |
+| D. A 0.8 mm FPC connector soldered on U33 and the flex plugged in | Plug-in, repeatable | U33 has bare pads, soldering a 40-pin connector there is the same job and the flex would need a different end; not designed |
+| E. **Hand-solder the new flex to U33 yourself (the design target)** | No outside party; the fingers are 3 mm long and bare; one window per end shows the whole row | Breaks your rule; a bridge or lifted pad on the Discovery is possible; you can trim the finger length to the real pad |
 
 I am not recommending one. If you pick A, ask the shop to do the pad measurement and continuity test below too.
 
+**Hand-soldering procedure for E (0.8 mm pitch, 38 fingers; the realistic method) [unverified, general practice, not tested on this board]**
+1. Practise first: tin-and-drag a few mm of the spare flex (there are 5) onto a scrap board with the same iron and flux.
+2. Remove the old ribbon (wick + flux, low temperature, 300-320 C; polyimide scorches) and clean the pads with flux remover and
+   alcohol. Inspect: no bridges, no lifted pads. Pre-tin each pad lightly (a thin film, not a ball).
+3. Alignment jig: tape the Discovery down; lay the flex face-down (copper to the pads, "THIS SIDE DOWN" printed side toward
+   the board) with the "1" mark at pad 1 and the pins 1-2 positions over pads 1-2. Use two strips of Kapton tape over the cable
+   behind the fingers (not over them) to fix it, then check the fingers sit on the pad centres with the loupe/phone camera from
+   straight above and from the side. 0.8 mm pitch with a 0.45 mm finger leaves +-0.17 mm of slack before a finger touches the
+   neighbouring pad [derived]; if it is off, lift the tape and re-lay.
+4. Tack: flux the row, put a tiny amount of solder on the chisel tip and tack the **two end fingers** (pads 3 and 40), through the
+   polyimide from the top. Re-check alignment.
+5. Drag-solder in one pass per few fingers: flux again, chisel tip at about 320-340 C (leaded), lay it on the fingers at a
+   shallow angle and draw it along the row toward the free end of the pad; a bridge is normal at this stage. Do not hold
+   the tip on for more than 2-3 s per spot (polyimide and pad adhesive).
+6. Bridges: add flux, wipe the tip clean, drag back along the bridge, or use wick with flux. Clean with alcohol.
+7. Inspect with the loupe or phone macro at an angle: every finger shows a small bright fillet on the pad edge, no solder between
+   neighbours, no finger shifted onto a neighbouring pad.
+8. Strain relief: Kapton tape the cable to the board 10-20 mm behind the fingers so the joint sees no pull.
+9. **Continuity before power** (section 3): finger to its J1 pin, and neighbour-to-neighbour for shorts.
+10. Alternatives if it will not work: the Adafruit 1436 / FFC route (option B) or a repair shop (A).
+
 - [ ] Before touching it: with the Discovery unpowered, beep U33 **pad 3** to ground (USB shield): it must beep
-      (GND). Pad 38 must not. This confirms which end is pin 1 before anything is removed.
-- [ ] Remove the 4.3" panel's ribbon from the 40 pads (wick + flux). Keep the panel; it can be soldered back.
-- [ ] Clean the pads (flux remover, check no bridges with the magnifier).
-- [ ] Solder the flex, **printed side "U33 END: THIS SIDE DOWN" facing the board**, the flex leaving the pads in the
+      (GND). Pad 38 must not. Pin 1 is already known from your photos (left end, section 0); this beep is the confirmation before anything is removed.
+- [ ] Remove the 4.3" panel's ribbon from the 40 pads and clean the pads: steps 1-3 of the procedure above. Keep the panel; it can be soldered back.
+- [ ] Solder the flex (steps 3-8 above), **printed side "U33 END: THIS SIDE DOWN" facing the board**, the flex leaving the pads in the
       same direction the old ribbon did, the "1" mark at U33 pad 1.
 - [ ] The flex has **no copper for pins 1 and 2** (the Discovery's old backlight boost output): U33 pads 1 and 2 stay bare
       on purpose, the first finger is pin 3.
@@ -104,7 +132,7 @@ I am not recommending one. If you pick A, ask the shop to do the pad measurement
 
 ## 3. UNPOWERED continuity check, before anything is powered with the flex connected
 
-Flex soldered to U33, plugged into J1 (contacts down, latch closed). **Discovery and adapter both unpowered.**
+Flex soldered to U33, plugged into J1 (contacts down, latch closed). Also check **adjacent** U33 pads against each other for shorts (a bridge between neighbours at 0.8 mm is the likely fault) and every connected U33 pad to its J1 pin (pin k to pin k). **Discovery and adapter both unpowered.**
 Use the multimeter's beep (continuity) range. A mirrored or shifted flex is caught here, before it can short an
 STM32 output to ground.
 
