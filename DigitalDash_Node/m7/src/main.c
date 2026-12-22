@@ -70,7 +70,9 @@ static lv_obj_t *l_demo_banner; /* DEMO marker, shown only while the M4 reports 
 static lv_obj_t *l_demo_frame;
 static dash_link_state_t l_last_state = DASH_LINK_WAITING;
 static dash_oil_crit_t l_oil_crit; /* full-screen low oil pressure error */
-static dash_level_t l_eth_level;   /* what the ethanol box shows, for the console */
+static dash_eth_state_t l_eth_state; /* ethanol lamp state, for the console */
+/* The ethanol lamp is not in the SquareLine export yet. Weak: NULL until the export defines it. */
+extern lv_obj_t *ui_ETH_REG __attribute__((weak));
 
 static uint8_t l_main_lit;
 static uint8_t l_top_lit;
@@ -209,14 +211,15 @@ static void ui_set_alert(bool on, const char *text)
     }
 }
 
-/* Custom state n (1 or 2) on, the other off. n = 0 clears both. */
+/* Custom state n (1 to 4) on, the others off. n = 0 clears all. */
 static void set_user_state(lv_obj_t *o, int n)
 {
-    lv_obj_remove_state(o, LV_STATE_USER_1 | LV_STATE_USER_2);
-    if (n == 1) {
-        lv_obj_add_state(o, LV_STATE_USER_1);
-    } else if (n == 2) {
-        lv_obj_add_state(o, LV_STATE_USER_2);
+    static const lv_state_t user[] = {0, LV_STATE_USER_1, LV_STATE_USER_2, LV_STATE_USER_3,
+                                      LV_STATE_USER_4};
+
+    lv_obj_remove_state(o, LV_STATE_USER_1 | LV_STATE_USER_2 | LV_STATE_USER_3 | LV_STATE_USER_4);
+    if (n >= 1 && n <= 4) {
+        lv_obj_add_state(o, user[n]);
     }
 }
 
@@ -336,19 +339,22 @@ static void show_snapshot(const dash_snapshot_t *s)
     show_box(ui_Oil_Pressure, ui_Oil_Pressure_Overlay, oil_fresh, oil_press, 999, "%d",
              l_lvl_oil_press);
     show_box(ui_Gas_Level, ui_Fuel_Overlay, analog, fuel, 999, "%d", l_lvl_fuel);
-    /* The ethanol box carries the ethanol problem: red box and red text when the Node reports a
-     * critical fault, has gone silent, never appeared, or is feeding the ECU its default E85. With
-     * no number to show it reads "--" in red. The full-screen error is not used for this: it is
-     * kept for riskier data. */
+    /* Ethanol (TCAN-57): the box only shows the number ("--" with no fresh data). The problem is
+     * shown on the ethanol lamp, see below. Until the lamp exists in the SquareLine export
+     * (ui_ETH_REG), the old red box stands in for FAULT and STALE so a fault is never invisible. */
     {
-        dash_level_t eth_lvl = dash_ethanol_level(eth, d->ethanol_output_default, d->ethanol_alert);
+        dash_eth_state_t st = dash_ethanol_state(d);
+        bool lamp_ok = &ui_ETH_REG != NULL && ui_ETH_REG != NULL;
+        dash_level_t lvl = (!lamp_ok && (st == DASH_ETH_FAULT || st == DASH_ETH_STALE))
+                               ? DASH_LEVEL_ALERT
+                               : DASH_LEVEL_NORMAL;
 
         if (eth && dash_box_value_fits(d->ethanol_pct, 99)) {
-            show_box(ui_Ethanol, ui_Ethanol_Overlay, true, d->ethanol_pct, 99, "E%d", eth_lvl);
+            show_box(ui_Ethanol, ui_Ethanol_Overlay, true, d->ethanol_pct, 99, "E%d", lvl);
         } else {
-            show_box_text(ui_Ethanol, ui_Ethanol_Overlay, "--", eth_lvl);
+            show_box_text(ui_Ethanol, ui_Ethanol_Overlay, "--", lvl);
         }
-        l_eth_level = eth_lvl;
+        l_eth_state = st;
     }
 
     /* Battery, AFR and boost have no CAN source yet (TCAN-4): the M4 marks them valid only in the
@@ -409,9 +415,9 @@ static void show_snapshot(const dash_snapshot_t *s)
             }
         }
         LOG_INF("fresh: analog %d  ethanol %d  lights %d  lights 0x%03x  demo %d  engine %d  alert "
-                "%d  eth_box %d  screen_alert %d",
+                "%d  eth_lamp %d  screen_alert %d",
                 analog, eth, lights, (unsigned)d->lights, (s->flags & DASH_FLAG_DEMO) != 0, engine,
-                d->ethanol_alert, (int)l_eth_level, !lv_obj_has_flag(l_alert, LV_OBJ_FLAG_HIDDEN));
+                d->ethanol_alert, (int)l_eth_state, !lv_obj_has_flag(l_alert, LV_OBJ_FLAG_HIDDEN));
     }
 
     /* Lamps: the ones with a CAN source (the car's own lamps through opto-couplers). The others
@@ -434,6 +440,17 @@ static void show_snapshot(const dash_snapshot_t *s)
         show_lamp(ui_CAN_REG, dash_lamp(can_known, can_bad));
     }
     show_lamp(ui_GPS_REG, DASH_LAMP_NOT_LIT);
+    /* Ethanol lamp: dim = normal, user state 3 = degraded, 2 = fault (red), 4 = stale. */
+    if (&ui_ETH_REG != NULL && ui_ETH_REG != NULL) {
+        uint8_t n = dash_ethanol_lamp(l_eth_state);
+
+        if (n == 0) {
+            lv_obj_add_flag(ui_ETH_REG, LV_OBJ_FLAG_HIDDEN); /* the dim outline in the background */
+        } else {
+            set_user_state(ui_ETH_REG, n);
+            lv_obj_remove_flag(ui_ETH_REG, LV_OBJ_FLAG_HIDDEN);
+        }
+    }
 
     /* A good snapshot means the link is up and the layouts match, so a full-screen error from
      * before is over. The one full-screen error that belongs to the data itself is low oil pressure

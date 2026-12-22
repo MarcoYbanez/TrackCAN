@@ -34,7 +34,7 @@ typedef struct {
     bool signal_valid;
     bool dac_warning;
     bool reset_recent;
-    uint8_t fault_code; /* Heartbeat_Ethanol status, see can/trackcan.dbc */
+    uint8_t fault_code; /* Heartbeat_Ethanol FaultCode (bits 3:0), see can/trackcan.dbc */
 } ethanol_can_status_t;
 
 /* Callable from any task (copied under a critical section). */

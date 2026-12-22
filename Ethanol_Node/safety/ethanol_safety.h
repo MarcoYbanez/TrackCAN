@@ -33,7 +33,7 @@ typedef enum {
     ETH_STATE_CRITICAL,
 } eth_state_t;
 
-/* Values match the Status signal of Heartbeat_Ethanol in can/trackcan.dbc. */
+/* Values match the FaultCode signal (bits 3:0) of Heartbeat_Ethanol in can/trackcan.dbc. */
 typedef enum {
     ETH_FAULT_NONE = 0,
     ETH_FAULT_SENSOR_LOST = 1,
