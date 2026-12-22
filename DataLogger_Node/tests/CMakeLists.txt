@@ -71,3 +71,24 @@ target_link_libraries(test_lamp_inputs PRIVATE lamp_inputs)
 target_compile_options(test_lamp_inputs PRIVATE -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=undefined)
 target_link_options(test_lamp_inputs PRIVATE -fsanitize=address,undefined)
 add_test(NAME lamp_inputs COMMAND test_lamp_inputs)
+
+# GPS/IMU firmware layer (TCAN-49): UBX parser, ISM330DHCX driver, GPT2 capture, rings. Host only, hardware behind small interfaces.
+set(GPSIMU_SRC ${CMAKE_CURRENT_LIST_DIR}/../src/gpsimu)
+add_library(gpsimu_fw STATIC
+	${GPSIMU_SRC}/spsc_ring.c
+	${GPSIMU_SRC}/gnss_ubx.c
+	${GPSIMU_SRC}/gnss_pipe.c
+	${GPSIMU_SRC}/imu_ism330.c
+	${GPSIMU_SRC}/gpt_capture.c)
+target_include_directories(gpsimu_fw PUBLIC ${GPSIMU_SRC})
+target_link_libraries(gpsimu_fw PUBLIC trackcan_gpsimu)
+target_compile_options(gpsimu_fw PRIVATE -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=undefined)
+foreach(t test_gnss_ubx test_imu_ism330 test_capture_pipe)
+	if(EXISTS ${CMAKE_CURRENT_LIST_DIR}/gpsimu/${t}.c)
+		add_executable(${t} gpsimu/${t}.c)
+		target_link_libraries(${t} PRIVATE gpsimu_fw)
+		target_compile_options(${t} PRIVATE -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=undefined)
+		target_link_options(${t} PRIVATE -fsanitize=address,undefined)
+		add_test(NAME ${t} COMMAND ${t})
+	endif()
+endforeach()
