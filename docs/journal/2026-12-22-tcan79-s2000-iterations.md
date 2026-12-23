@@ -11,7 +11,7 @@ choice is made when building:
   ones the owner approved.
 - Both screens show the same lamps from the same code, `lamps.c` (TCAN-81). On blue, the shift lights are
   narrower to make room for the arrows and the rpm bar is 14 px shorter.
-- Not in the firmware yet: the dash still draws the 480x272 screen. LVGL heap needed: D 189 KB, blue
+- In the firmware as a build option since TCAN-80; the default is still the 480x272 screen. LVGL heap needed: D 189 KB, blue
   166 KB (host count).
 
 The rest of this page is how the design got there.

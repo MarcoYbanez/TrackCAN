@@ -33,9 +33,8 @@ static void tenths(char *buf, size_t n, bool valid, int32_t v_x10, size_t max_ch
     }
 }
 
-/* Same rules as show_snapshot() in DigitalDash_Node/m7/src/main.c.
- * shortcut: a copy, because main.c is not touched until the owner picks a layout; main.c should then
- * call this instead. */
+/* Same rules as screen_show() in DigitalDash_Node/m7/src/screen_480x272.c.
+ * shortcut: a copy, that screen should call this instead if it is kept once the 8.8" panel works. */
 void vm_update(vm_state_t *st, vm_t *vm, const dash_snapshot_t *s, bool link_ok, uint32_t now_ms)
 {
     const struct dash_display *d = &s->display;
@@ -256,6 +255,8 @@ void ui_eth_set(lv_obj_t *frame, dash_eth_state_t st, bool on)
     ui_show(frame, rgb != 0u && on);
 }
 
+static const overlay_t *l_over; /* of the layout created last */
+
 void overlay_create(overlay_t *o, lv_obj_t *screen, int badge_x, int badge_y,
                     const lv_font_t *badge_font, const lv_font_t *alert_font)
 {
@@ -273,14 +274,31 @@ void overlay_create(overlay_t *o, lv_obj_t *screen, int badge_x, int badge_y,
         ui_label(o->alert, 0, 0, 1280, alert_font, 0xFFFFFF, LV_TEXT_ALIGN_CENTER, "");
     lv_obj_set_style_text_line_space(o->alert_text, 24, 0);
     lv_obj_align(o->alert_text, LV_ALIGN_CENTER, 0, 0);
+
+    l_over = o;
+}
+
+static void alert_set(const overlay_t *o, const char *text)
+{
+    if (text != NULL) {
+        ui_text(o->alert_text, text);
+    }
+    ui_show(o->alert, text != NULL);
 }
 
 void overlay_set(const overlay_t *o, const vm_t *vm)
 {
     ui_show(o->frame, vm->demo);
     ui_show(o->badge, vm->demo);
-    if (vm->alert != NULL) {
-        ui_text(o->alert_text, vm->alert);
-    }
-    ui_show(o->alert, vm->alert != NULL);
+    alert_set(o, vm->alert);
+}
+
+void dash1280_alert(const char *text)
+{
+    alert_set(l_over, text);
+}
+
+bool dash1280_alert_on(void)
+{
+    return !lv_obj_has_flag(l_over->alert, LV_OBJ_FLAG_HIDDEN);
 }

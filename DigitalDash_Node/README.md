@@ -4,7 +4,7 @@ Two Zephyr images, one per core, sharing a snapshot through SRAM4:
 
 | Core | Folder | Job |
 |------|--------|-----|
-| **M7** | `m7/` | Owns the clocks and the display. Reads the snapshot and draws it with LVGL on the board's built-in 4.3" 480x272 LCD. |
+| **M7** | `m7/` | Owns the clocks and the display. Reads the snapshot and draws it with LVGL on the board's built-in 4.3" 480x272 LCD, or on the 8.8" 1280x480 panel (see Screens). |
 | **M4** | `m4/` | Owns CAN (FDCAN). Runs the shared TrackCAN Dash logic (`can/dash.c`) and writes the snapshot. |
 
 `shared/dash_shared.*` is the hardware-independent exchange (sequence counter, heartbeat, link
@@ -70,6 +70,25 @@ See `docs/user-todo/dash-todo.md` for the bench test.
 - FDCAN on the M4 (M2): the kernel clock source is chosen by the M7; whether the M4 driver can use it
   as configured is unproven.
 - The 1024x600 Winstar panel is a memory-bandwidth stretch on this board (16-bit SDRAM).
+
+## Screens (TCAN-80)
+
+Third argument of `scripts/dash_build_flash.sh build|all live|loopback|demo <screen>`. **The 1280 builds and the speed test
+have not run on hardware.** `m7/src/main.c` is shared; the drawing is in `screen_480x272.c` or `screen_1280x480.c`.
+
+| Screen | What | CMake option (M7) |
+|---|---|---|
+| `480` (default) | the board's 4.3" LCD | none |
+| `1280` | 8.8" panel, S2000 style | `-DDASH_1280=ON` |
+| `1280-blue` | 8.8" panel, blue | also `-DDASH1280_BLUE=ON` |
+| `speedtest` | F0: 1280x480 timing on the unmodified board, LCD dark, result on the console | `-DDASH_SPEED_TEST=ON` |
+
+- `1280` and `1280-blue` are only for a board with the LCD adapter: they drive PG2 and PD12, which belong to the touch
+  chip on an unmodified board.
+- `m7/src/panel_power.c` runs the panel's power-up sequence once, before the watchdog starts. The backlight is fixed at 100 %.
+  There is no power-down sequence and no F1 bring-up command yet.
+- A full redraw must stay below about 200 ms or the watchdog resets the chip. The speed test measures it.
+- Reading the speed test: `docs/user-todo/lcd-adapter-todo.md`, section 0.
 
 ## Build modes, the DEMO marker and the watchdogs (TCAN-10)
 

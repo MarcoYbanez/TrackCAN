@@ -30,4 +30,9 @@ void dash1280_blue_update(const dash_snapshot_t *s, bool link_ok, uint32_t now_m
 #define dash1280_update dash1280_s2k_update
 #endif
 
+/* Full-screen alert for the dash's own failures, NULL to clear. The next update clears it too. Shown on
+ * the layout created last. */
+void dash1280_alert(const char *text);
+bool dash1280_alert_on(void);
+
 #endif /* DASH1280_H */
