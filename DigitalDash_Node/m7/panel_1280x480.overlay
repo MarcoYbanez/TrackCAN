@@ -1,0 +1,45 @@
+/* ET088BA01-GL, 1280x480 at 40.5 MHz. Why each value: PCB/LCD_Adapter/docs/firmware-integration.md. */
+
+/* The touch chip belongs to the board's own LCD, and its driver toggles PB12, here the panel reset. */
+&i2c4 {
+	status = "disabled";
+};
+
+/* 25 MHz / 5 x 81 / 10 = 40.5 MHz pixel clock. Only the LTDC uses PLL3. */
+&pll3 {
+	div-m = <5>;
+	mul-n = <81>;
+	div-p = <2>;
+	div-q = <2>;
+	div-r = <10>;
+};
+
+&ltdc {
+	/delete-property/ disp-on-gpios;
+	/delete-property/ bl-ctrl-gpios;
+	width = <1280>;
+	height = <480>;
+	pixel-format = <PANEL_PIXEL_FORMAT_RGB_888>;
+	display-timings {
+		compatible = "zephyr,panel-timing";
+		hsync-len = <8>;
+		hback-porch = <30>;
+		hfront-porch = <28>;
+		vsync-len = <2>;
+		vback-porch = <10>;
+		vfront-porch = <10>;
+		de-active = <0>;
+		pixelclk-active = <0>;
+		hsync-active = <0>;
+		vsync-active = <0>;
+	};
+};
+
+/* The board's own backlight driver: always off. */
+&gpiok {
+	discovery-bl-off {
+		gpio-hog;
+		gpios = <0 GPIO_ACTIVE_HIGH>;
+		output-low;
+	};
+};

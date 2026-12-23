@@ -14,7 +14,7 @@ Short names for the detail docs: [HW](hardware-todo.md), [ETH](ethanol-carrier-t
 - [ ] **Samsung charger**: 2 or 3 prongs, photo of the label ([PORT](dash-service-port-todo.md)).
 - [ ] **LCD 2-pin connector**: look for the separate 138 mm wire on the panel, photograph it and its plug ([LCD 0](lcd-adapter-todo.md)). Missing: the repo defines no electrical test for it.
 - [ ] **Panel ribbon side and LVDS termination** (ohms, panel unpowered). OK: gold contacts on the metal-back side; report about 100 ohm or open ([LCD 0](lcd-adapter-todo.md)). NO: J2 or R15-R19 changes first.
-- [ ] **LCD speed test F0** (1280x480, 40.5 MHz). OK: no FIFO underrun over 10 min ([firmware-integration](../../PCB/LCD_Adapter/docs/firmware-integration.md)). NO: order nothing for the LCD. Missing: no F0/F1 test build is in the repo; ask Claude for it.
+- [ ] **LCD speed test F0** (1280x480, 40.5 MHz). OK: no FIFO underrun over 10 min ([firmware-integration](../../PCB/LCD_Adapter/docs/firmware-integration.md)). NO: order nothing for the LCD. Run `scripts/dash_build_flash.sh all demo speedtest` ([how to read it](lcd-adapter-todo.md), section 0). Missing: the F1 build; ask Claude for it.
 - [ ] **Flex [PR #47](https://github.com/MarcoYbanez/TrackCAN/pull/47) (open).** Use its version of [LCD](lcd-adapter-todo.md): `main` still says 40 pads at 0.5 mm, you measured 0.8 mm. Still to measure on U33: pad width, pad length, room for the 34 mm wide end.
 - [ ] **Flex rework route**: hand-soldering 38 pads breaks your through-hole-only rule. Pick an option in the PR's section 2.
 - [ ] **ECU and tune questions** C1-C3 ([HW](hardware-todo.md)). Not needed to build; needed before any car wiring.

@@ -1,0 +1,24 @@
+/* The LCD adapter's control pins. Only for a board with the adapter: on the unmodified board PG2, PD12 and
+ * PD13 belong to the touch chip. */
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+/ {
+	zephyr,user {
+		panel-power-gpios = <&gpiog 2 GPIO_ACTIVE_HIGH>;
+		panel-reset-gpios = <&gpiob 12 GPIO_ACTIVE_LOW>;
+		panel-standby-gpios = <&gpiod 7 GPIO_ACTIVE_LOW>;
+		backlight-fault-gpios = <&gpiod 13 GPIO_ACTIVE_LOW>;
+		pwms = <&bl_pwm 1 PWM_MSEC(1) PWM_POLARITY_INVERTED>;
+	};
+};
+
+&timers4 {
+	status = "okay";
+	st,prescaler = <9>; /* 1 kHz does not fit the 16-bit counter undivided */
+
+	bl_pwm: pwm {
+		status = "okay";
+		pinctrl-0 = <&tim4_ch1_pd12>;
+		pinctrl-names = "default";
+	};
+};

@@ -1,7 +1,8 @@
 # TCAN-33 firmware integration requirements (Discovery M7, Zephyr)
 
-Requirements for driving the ET088BA01-GL through the adapter. Nothing here is implemented in `DigitalDash_Node`
-yet; it becomes its own ticket. Sources: design-notes.md (S1 panel, S4 STM32H745, S11 Zephyr board files).
+Requirements for driving the ET088BA01-GL through the adapter. Implemented in `DigitalDash_Node/m7`
+(TCAN-80), not run on hardware: `panel_1280x480.overlay` (timing), `panel_adapter.overlay` (pins),
+`src/panel_power.c` (power-up) and `src/panel_speed_test.c` (F0). Not implemented: the power-down sequence, dimming and F1. Sources: design-notes.md (S1 panel, S4 STM32H745, S11 Zephyr board files).
 
 ## Pins (all on the Discovery LCD connector, now the flex)
 
@@ -15,7 +16,7 @@ yet; it becomes its own ticket. Sources: design-notes.md (S1 panel, S4 STM32H745
 | PK0 | (none) | Discovery's own STLD40D backlight boost enable | **must be held low** (its load is gone) |
 | LTDC | 5-30, 32-34 | RGB888 + HS/VS/DE/CLK into the serializer | unchanged pinmux |
 
-## Devicetree overlay (M7), to be added in a new build variant
+## Devicetree overlay (M7)
 
 ```dts
 /* I2C4 (PD12/PD13) and the FT5336 touch driver must go: the touch driver toggles PB12, now the panel RESET. */
@@ -59,7 +60,7 @@ yet; it becomes its own ticket. Sources: design-notes.md (S1 panel, S4 STM32H745
 
 &timers4 {
 	status = "okay";
-	st,prescaler = <0>;
+	st,prescaler = <9>;   /* 1 kHz does not fit the 16-bit counter undivided */
 	bl_pwm: pwm {
 		status = "okay";
 		pinctrl-0 = <&tim4_ch1_pd12>;

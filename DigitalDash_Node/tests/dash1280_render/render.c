@@ -300,7 +300,14 @@ int main(int argc, char **argv)
     {
         dash_snapshot_t s = normal();
 
+        /* The dash's own failures, raised by m7/src/main.c. */
+        dash1280_alert("REFLASH\nBOTH CORES");
+        assert(dash1280_alert_on());
+        save(dir, "selected", "reflash");
+        dash1280_alert("WATCHDOG\nFAILED");
+        save(dir, "selected", "watchdog");
         dash1280_update(&s, true, 0);
+        assert(!dash1280_alert_on());
         save(dir, "selected", "normal");
     }
     return 0;

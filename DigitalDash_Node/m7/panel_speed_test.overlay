@@ -1,0 +1,8 @@
+/* The board's own LCD in standby: it cannot take a 1280x480 signal. */
+&gpiod {
+	lcd-standby {
+		gpio-hog;
+		gpios = <7 GPIO_ACTIVE_HIGH>;
+		output-low;
+	};
+};

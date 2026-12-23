@@ -13,10 +13,17 @@ arithmetic, [unverified] not checked.
 
 ## 0. Before ordering (no hardware needed)
 
-- [ ] **Speed test on the current board (most important).** Flash the test build from the firmware ticket (see
-      `PCB/LCD_Adapter/docs/firmware-integration.md`, step F0). It drives the LTDC at 1280 x 480, RGB565, 40.5 MHz
-      with the 4.3" screen left in standby. Good: no "LTDC FIFO underrun" in the log and a frame rate you are happy
-      with. If it underruns, stop and tell me before ordering anything.
+- [ ] **Speed test on the current board (most important).** Nothing to solder. Connect the board by its
+      ST-LINK USB port and run `scripts/dash_build_flash.sh all demo speedtest`. The 4.3" screen stays dark: that is
+      correct. Open the serial console (115200 baud) and leave it for 10 minutes. Once a second it prints a line
+      starting with `speed test`. Good, after 600 s:
+      - `underruns 0` and `bus errors 0` (they count up and never reset);
+      - `refresh` 59 to 60 Hz;
+      - `full redraw` well below 200 ms (the watchdog limit), and no new `boot:` lines;
+      - no `TEST NOT VALID`.
+      Send me the last few lines either way: `worst draw` and `screen updates` show how smooth it will look. If
+      anything else shows up, order nothing for the LCD. Afterwards `scripts/dash_build_flash.sh all live` puts the
+      normal dash back.
 - [ ] **Panel ribbon check (1 minute).** Look at the 8.8" panel's ribbon end (the 60 gold fingers). The datasheet
       drawing says the gold contacts are on the **back** of the panel side (same side as the metal back cover).
       Confirm that, or send a photo. If they are on the screen side, tell me: J2 would need a different footprint.
