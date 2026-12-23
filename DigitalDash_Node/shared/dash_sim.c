@@ -325,6 +325,10 @@ void dash_sim_step(dash_sim_t *s, uint32_t dt_ms, dash_sim_out_t *out)
         lights |= DASH_SIM_LIGHT_CHECK_ENGINE;
     }
 
+    if (s->loop & 1u) { /* every second loop is at night */
+        lights |= DASH_SIM_LIGHT_PARKING;
+    }
+
     /* Move to the next phase when this one is finished. */
     if (phase_done(s, ph)) {
         s->phase_ms = 0;

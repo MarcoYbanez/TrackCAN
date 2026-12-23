@@ -28,7 +28,7 @@ struct datalogger_sample {
     int16_t oil_temp_degc_x10;
     int16_t coolant_temp_degc_x10;
     uint16_t fuel_level_pct_x10;
-    uint16_t lights; /* bit 0 check engine ... bit 7 high beam, bit 8 charge warning, see
+    uint16_t lights; /* bit 0 check engine ... bit 7 high beam, bit 8 charge warning, bit 9 parking lights, see
                         can/trackcan.dbc */
 };
 
@@ -39,7 +39,7 @@ struct datalogger_sample {
 /* Thread-safe. Takes effect on the next transmit of each message. */
 void datalogger_can_set_sample(const struct datalogger_sample *sample);
 
-/* Thread-safe. Sets only the DataLogger_Lights bits (bit 0 check engine ... bit 8 charge warning); the next datalogger_can_set_sample()
+/* Thread-safe. Sets only the DataLogger_Lights bits (bit 0 check engine ... bit 9 parking lights); the next datalogger_can_set_sample()
    overwrites them with its own `lights`. */
 void datalogger_can_set_lights(uint16_t lights);
 

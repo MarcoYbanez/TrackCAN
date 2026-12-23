@@ -104,6 +104,17 @@ uint16_t dash_boost_fill_px(int32_t boost_psi_x10, const dash_config_t *cfg);
 /* Lamp state. A lamp that cannot be judged is dimmed, never normal. */
 dash_lamp_t dash_lamp(bool data_valid, bool condition_active);
 
+/* Backlight dimming (1280x480 panel). Starting values: tune both on the real panel, in the car. */
+#define DASH_BACKLIGHT_DAY_PCT 100u
+#define DASH_BACKLIGHT_NIGHT_PCT 20u
+
+/* Night = the car's parking lights are on. Without fresh lamp data the last answer (`was`) is kept, so
+ * a lost Datalogger neither blinds the driver at night nor darkens the dash by day. */
+bool dash_night(bool was, const struct dash_display *d);
+
+/* The next brightness on the way to the day or night level. Call every 50 ms: the full fade takes 1 s. */
+uint8_t dash_backlight_step(uint8_t pct, bool night);
+
 /* What the ethanol box shows (TCAN-57). Priority STALE > FAULT > DEGRADED > NORMAL.
  *  NO_DATA   nothing received yet and still inside the boot grace period (box unchanged).
  *  STALE     no Ethanol_Data frames: went silent, or never appeared after the grace period.

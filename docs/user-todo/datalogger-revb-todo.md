@@ -59,6 +59,9 @@ Same mod for any Teensy on any node (all Datalogger revisions). It does not appl
       - OFF about 12 V, ON about 0 V -> **low-side**: jumper on **2-3**.
 - [ ] Each Teensy input should read LOW only while its lamp is on. If the cluster is LED-based and a lamp glows faintly
       when it should be off, tell me (the 2.4-4 mA tap may be too much for that circuit).
+- [ ] **OPT10 = parking lights (dims the dash, TCAN-83).** Tap the wire that feeds the parking/tail lamps: 0 V with the lights
+      off, a steady 12 V with them on. Do NOT use the cluster illumination wire: the car's dimmer knob changes its
+      voltage. I have not looked up the wire colour. Find it with the meter. Jumper as above (12 V when on = 1-2).
 - [ ] Wire the trunk from the same ignition-switched feed as the cluster (see the back-feed note in the design notes).
 
 ## GNSS and IMU modules (TCAN-45; design notes section 6)

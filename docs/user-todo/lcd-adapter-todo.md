@@ -158,4 +158,7 @@ Leave **JP1 open** (backlight off) and RL/TB without shunts for the first power-
 ## 6. Car
 
 - [ ] 12 V from a fused (2 A) switched supply, ground to the same point as the Discovery's supply.
+- [ ] **Night brightness.** Parked in the dark, parking lights on: the dash must fade down in about 1 s and be easy to read without
+      glare. Then try the lights on in daylight: it must still be readable. Tell me "brighter" or "darker": the level is
+      `DASH_BACKLIGHT_NIGHT_PCT` (20 %, a guess) in `DigitalDash_Node/shared/dash_view.h`.
 - [ ] Mount the flex and panel ribbon so they cannot flap or rub (tape or a clamp); keep them away from heater ducts.

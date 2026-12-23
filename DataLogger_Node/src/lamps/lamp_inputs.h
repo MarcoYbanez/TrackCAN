@@ -7,9 +7,9 @@
 #define LAMP_COUNT 12u            /* OPT1..OPT12 */
 #define LAMP_SAMPLE_MS 10u        /* the caller samples at this period */
 #define LAMP_DEBOUNCE_SAMPLES 3u  /* a change must hold this many samples in a row (30 ms) to be accepted */
-/* DataLogger_Lights (0x201) defines 9 lamps in bits 0-8 (can/trackcan.dbc). ASSUMED wiring: OPTn feeds bit n-1, so OPT10-12 are
- * spare and are not published. The owner has not fixed which lamp goes on which J5/J6 pin: change the mask/order here if it differs. */
-#define LAMP_LIGHTS_MASK 0x01FFu
+/* DataLogger_Lights (0x201) defines 10 inputs in bits 0-9 (can/trackcan.dbc). ASSUMED wiring: OPTn feeds bit n-1, so OPT10 is the
+ * parking lights (dash dimming), OPT11-12 are spare and are not published. The owner has not fixed which lamp goes on which J5/J6 pin: change the mask/order here if it differs. */
+#define LAMP_LIGHTS_MASK 0x03FFu
 
 typedef struct {
 	uint16_t on;                    /* debounced: bit n-1 set = OPTn lamp on */

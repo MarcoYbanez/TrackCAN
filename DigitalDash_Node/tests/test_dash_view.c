@@ -419,6 +419,43 @@ static void test_speed_units(void)
           4072); /* 655.35 km/h = 407.2 mph, the largest the message holds */
 }
 
+static void test_backlight(void)
+{
+    struct dash_display d = {0};
+    uint8_t pct = DASH_BACKLIGHT_NIGHT_PCT;
+    int n = 0;
+
+    /* Never any lamp data: day, whatever the bits say. */
+    d.lights = 0x0200;
+    CHECK(!dash_night(false, &d));
+    /* Fresh: bit 9 alone decides. */
+    d.lights_state = TCAN_RX_FRESH;
+    CHECK(dash_night(false, &d));
+    d.lights = 0xFDFF;
+    CHECK(!dash_night(true, &d));
+    /* Stale: the last answer stays, both ways. */
+    d.lights_state = TCAN_RX_STALE;
+    CHECK(dash_night(true, &d));
+    d.lights = 0x0200;
+    CHECK(!dash_night(false, &d));
+
+    /* 20 to 100 in steps of 4 = 20 steps = 1 s, monotonic, then it stays. And back. */
+    for (; pct < 100 && n < 100; n++) {
+        uint8_t next = dash_backlight_step(pct, false);
+
+        CHECK(next == pct + 4);
+        pct = next;
+    }
+    CHECK(n == 20 && pct == 100 && dash_backlight_step(pct, false) == 100);
+    for (n = 0; pct > 20 && n < 100; n++) {
+        pct = dash_backlight_step(pct, true);
+    }
+    CHECK(n == 20 && pct == 20 && dash_backlight_step(pct, true) == 20);
+    /* Lands on the level from an uneven start, never past it. */
+    CHECK(dash_backlight_step(98, false) == 100);
+    CHECK(dash_backlight_step(22, true) == 20);
+}
+
 /*******************************************************
  * Public Function Definitions
  *******************************************************/
@@ -436,6 +473,7 @@ int main(void)
     test_box_fit();
     test_fmt_tenths();
     test_speed_units();
+    test_backlight();
 
     printf("%d checks, %d failures\n", l_checks, l_failures);
     return l_failures == 0 ? 0 : 1;

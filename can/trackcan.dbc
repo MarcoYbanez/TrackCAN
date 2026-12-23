@@ -28,6 +28,7 @@ BO_ 513 DataLogger_Lights: 2 DataLogger
  SG_ EBrake : 6|1@1+ (1,0) [0|1] "" Dash
  SG_ HighBeam : 7|1@1+ (1,0) [0|1] "" Dash
  SG_ ChargeWarning : 8|1@1+ (1,0) [0|1] "" Dash
+ SG_ ParkingLights : 9|1@1+ (1,0) [0|1] "" Dash
 
 BO_ 768 Ethanol_Data: 4 Ethanol
  SG_ EthanolContent : 0|8@1+ (1,0) [0|100] "%" Dash,DataLogger
