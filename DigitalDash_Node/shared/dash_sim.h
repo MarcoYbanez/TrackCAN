@@ -31,6 +31,7 @@
 #define DASH_SIM_LIGHT_OIL 0x0002u
 #define DASH_SIM_LIGHT_FUEL_LOW 0x0020u
 #define DASH_SIM_LIGHT_CHARGE 0x0100u
+#define DASH_SIM_LIGHT_PARKING 0x0200u
 
 /*******************************************************
  * Type Definitions

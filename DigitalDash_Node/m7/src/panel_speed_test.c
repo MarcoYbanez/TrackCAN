@@ -54,6 +54,11 @@ static void arm(void)
     irq_unlock(key);
 }
 
+void panel_night(bool night)
+{
+    (void)night;
+}
+
 void panel_start(const struct device *display)
 {
     uint32_t handle;

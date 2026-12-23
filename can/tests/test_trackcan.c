@@ -191,15 +191,17 @@ static void test_pack_known_bytes(void)
     }
 
     /* DataLogger_Lights: byte 0 bit 0 check engine ... bit 7 high beam, byte 1 bit 0 charge
-     * warning. Left turn (bit 2) + high beam (bit 7) = 0x84; charge warning = 0x01 in byte 1. */
+     * warning, bit 1 parking lights. Left turn (bit 2) + high beam (bit 7) = 0x84; charge warning +
+     * parking lights = 0x03 in byte 1. */
     {
         struct trackcan_data_logger_lights_t s;
-        static const uint8_t want[] = {0x84, 0x01};
+        static const uint8_t want[] = {0x84, 0x03};
 
         memset(&s, 0, sizeof(s));
         s.left_turn = 1;
         s.high_beam = 1;
         s.charge_warning = 1;
+        s.parking_lights = 1;
         memset(buf, 0xEE, sizeof(buf));
         CHECK(trackcan_data_logger_lights_pack(buf, &s, sizeof(buf)) == 2);
         CHECK_BYTES(buf, want);

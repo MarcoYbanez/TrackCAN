@@ -15,6 +15,9 @@
 #include <stdio.h>
 #include <string.h>
 
+#define LIGHT_PARKING 0x0200u /* DataLogger_Lights bit 9 */
+#define BACKLIGHT_STEP_PCT 4u
+
 /*******************************************************
  * Static Function Definitions
  *******************************************************/
@@ -238,4 +241,19 @@ uint32_t dash_ethanol_box_rgb(dash_eth_state_t st)
 bool dash_ethanol_box_on(dash_eth_state_t st, uint32_t now_ms)
 {
     return (st != DASH_ETH_STALE && st != DASH_ETH_FAULT) || ((now_ms >> 9) & 1u) == 0u;
+}
+
+bool dash_night(bool was, const struct dash_display *d)
+{
+    return d->lights_state == TCAN_RX_FRESH ? (d->lights & LIGHT_PARKING) != 0 : was;
+}
+
+uint8_t dash_backlight_step(uint8_t pct, bool night)
+{
+    uint8_t want = night ? DASH_BACKLIGHT_NIGHT_PCT : DASH_BACKLIGHT_DAY_PCT;
+
+    if (pct < want) {
+        return want - pct > BACKLIGHT_STEP_PCT ? pct + BACKLIGHT_STEP_PCT : want;
+    }
+    return pct - want > BACKLIGHT_STEP_PCT ? pct - BACKLIGHT_STEP_PCT : want;
 }

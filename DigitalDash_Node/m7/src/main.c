@@ -58,6 +58,9 @@ static dash_link_state_t l_last_state = DASH_LINK_WAITING;
 static uint32_t l_last_log_s;
 static bool l_boot_frame_logged;
 static bool l_boot_data_logged;
+#ifdef DASH_1280
+static bool l_night;
+#endif
 static volatile uint32_t l_signals; /* counts the M4's "new snapshot" signals */
 
 /*******************************************************
@@ -221,6 +224,10 @@ int main(void)
                     }
                     screen_show(&snap, k_uptime_get_32());
                     log_snapshot(&snap);
+#ifdef DASH_1280
+                    l_night = dash_night(l_night, &snap.display);
+                    panel_night(l_night);
+#endif
                 }
                 /* A failed read keeps the last good screen until the link times out. */
             } else if (state == DASH_LINK_LOST) {

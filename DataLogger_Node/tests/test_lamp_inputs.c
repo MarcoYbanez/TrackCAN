@@ -39,17 +39,22 @@ int main(void)
 	CHECK(s.on == 0x104);
 	CHECK(lamp_inputs_lights(s.on) == 0x104); /* byte 0 = 0x04 left turn, byte 1 = 0x01 charge, as in test_trackcan */
 
-	/* Spare lamps OPT10-12 (bits 9-11) are tracked but not published; OPT12 low = 0x7FF. */
+	/* OPT10 (bit 9, parking lights) low = 0xDFF: published. */
+	lamp_inputs_init(&s);
+	for (int i = 0; i < 3; i++) lamp_inputs_update(&s, 0x0DFF);
+	CHECK(lamp_inputs_lights(s.on) == 0x200);
+
+	/* Spare lamps OPT11-12 (bits 10-11) are tracked but not published; OPT12 low = 0x7FF. */
 	lamp_inputs_init(&s);
 	for (int i = 0; i < 3; i++) lamp_inputs_update(&s, 0x07FF);
 	CHECK(s.on == 0x800);
 	CHECK(lamp_inputs_lights(s.on) == 0);
 
-	/* Every pin low: 12 lamps on, 9 published. */
+	/* Every pin low: 12 lamps on, 10 published. */
 	lamp_inputs_init(&s);
 	for (int i = 0; i < 3; i++) lamp_inputs_update(&s, 0x0000);
 	CHECK(s.on == 0x0FFF);
-	CHECK(lamp_inputs_lights(s.on) == 0x01FF);
+	CHECK(lamp_inputs_lights(s.on) == 0x03FF);
 
 	/* Bits above 12 in the input word are ignored. */
 	lamp_inputs_init(&s);

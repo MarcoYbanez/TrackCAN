@@ -2,7 +2,7 @@
 
 Requirements for driving the ET088BA01-GL through the adapter. Implemented in `DigitalDash_Node/m7`
 (TCAN-80), not run on hardware: `panel_1280x480.overlay` (timing), `panel_adapter.overlay` (pins),
-`src/panel_power.c` (power-up) and `src/panel_speed_test.c` (F0). Not implemented: the power-down sequence, dimming and F1. Sources: design-notes.md (S1 panel, S4 STM32H745, S11 Zephyr board files).
+`src/panel_power.c` (power-up, dimming from the parking lights, TCAN-83) and `src/panel_speed_test.c` (F0). Not implemented: the power-down sequence and F1. Sources: design-notes.md (S1 panel, S4 STM32H745, S11 Zephyr board files).
 
 ## Pins (all on the Discovery LCD connector, now the flex)
 
