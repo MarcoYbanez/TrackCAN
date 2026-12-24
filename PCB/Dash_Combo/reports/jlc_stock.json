@@ -1,0 +1,585 @@
+{
+ "C15850": {
+  "refs": [
+   "C105",
+   "C106",
+   "C109",
+   "C120",
+   "C123"
+  ],
+  "mpn": "CL21A106KAYNNNE",
+  "pkg": "0805",
+  "stock": 9047691,
+  "lib": "base",
+  "price": 0.022
+ },
+ "C15849": {
+  "refs": [
+   "C107",
+   "C133"
+  ],
+  "mpn": "CL10A105KB8NNNC",
+  "pkg": "0603",
+  "stock": 12245758,
+  "lib": "base",
+  "price": 0.0087
+ },
+ "C37788": {
+  "refs": [
+   "C108"
+  ],
+  "mpn": "CL10B152KB8NNNC",
+  "pkg": "0603",
+  "stock": 4839,
+  "lib": "expand",
+  "price": 0.0118
+ },
+ "C21120": {
+  "refs": [
+   "C111"
+  ],
+  "mpn": "CL10B224KA8NNNC",
+  "pkg": "0603",
+  "stock": 1147145,
+  "lib": "base",
+  "price": 0.0075
+ },
+ "C1653": {
+  "refs": [
+   "C121"
+  ],
+  "mpn": "CL10C220JB8NNNC",
+  "pkg": "0603",
+  "stock": 2702060,
+  "lib": "base",
+  "price": 0.0066
+ },
+ "C1669": {
+  "refs": [
+   "C132"
+  ],
+  "mpn": "0603CG4R7C500NT",
+  "pkg": "0603",
+  "stock": 344869,
+  "lib": "expand",
+  "price": 0.0053
+ },
+ "C1589": {
+  "refs": [
+   "C16",
+   "C115",
+   "C117",
+   "C119"
+  ],
+  "mpn": "CL10B103KB8NNNC",
+  "pkg": "0603",
+  "stock": 1105141,
+  "lib": "expand",
+  "price": 0.0066
+ },
+ "C138687": {
+  "refs": [
+   "C2",
+   "C5",
+   "C6",
+   "C10",
+   "C13",
+   "C14",
+   "C102",
+   "C125",
+   "C126",
+   "C127",
+   "C129",
+   "C130",
+   "C131"
+  ],
+  "mpn": "CL32B106KBJNNNE",
+  "pkg": "1210",
+  "stock": 152704,
+  "lib": "expand",
+  "price": 0.2014
+ },
+ "C14663": {
+  "refs": [
+   "C3",
+   "C4",
+   "C8",
+   "C9",
+   "C11",
+   "C12",
+   "C17",
+   "C18",
+   "C103",
+   "C104",
+   "C110",
+   "C112",
+   "C113",
+   "C114",
+   "C116",
+   "C118",
+   "C122",
+   "C124",
+   "C128"
+  ],
+  "mpn": "CC0603KRX7R9BB104",
+  "pkg": "0603",
+  "stock": 32438664,
+  "lib": "base",
+  "price": 0.0044
+ },
+ "C72523": {
+  "refs": [
+   "C7",
+   "C15",
+   "C101"
+  ],
+  "mpn": "RVT1H470M0607",
+  "pkg": "SMD,D6.3xL7.7mm",
+  "stock": 311509,
+  "lib": "expand",
+  "price": 0.0336
+ },
+ "C65009": {
+  "refs": [
+   "D1",
+   "D8",
+   "D101",
+   "D103",
+   "D104"
+  ],
+  "mpn": "SS56",
+  "pkg": "SMA(DO-214AC)",
+  "stock": 240105,
+  "lib": "expand",
+  "price": 0.0507
+ },
+ "C151903": {
+  "refs": [
+   "D102"
+  ],
+  "mpn": "SMCJ24A",
+  "pkg": "SMC(DO-214AB)",
+  "stock": 2712,
+  "lib": "expand",
+  "price": 0.19
+ },
+ "C173427": {
+  "refs": [
+   "D2"
+  ],
+  "mpn": "BZT52C15",
+  "pkg": "SOD-123",
+  "stock": 136877,
+  "lib": "expand",
+  "price": 0.0161
+ },
+ "C1975264": {
+  "refs": [
+   "D3"
+  ],
+  "mpn": "1.5SMC24A",
+  "pkg": "DO-214AB",
+  "stock": 73,
+  "lib": "expand",
+  "price": 0.7538
+ },
+ "C15771": {
+  "refs": [
+   "D4"
+  ],
+  "mpn": "PESD1CAN,215",
+  "pkg": "SOT-23",
+  "stock": 14131,
+  "lib": "expand",
+  "price": 0.0554
+ },
+ "C2480": {
+  "refs": [
+   "D5",
+   "D6"
+  ],
+  "mpn": "SS14",
+  "pkg": "SMA(DO-214AC)",
+  "stock": 2637043,
+  "lib": "base",
+  "price": 0.0189
+ },
+ "C173407": {
+  "refs": [
+   "D9",
+   "D7"
+  ],
+  "mpn": "BZT52C5V1",
+  "pkg": "SOD-123",
+  "stock": 361919,
+  "lib": "expand",
+  "price": 0.0188
+ },
+ "C70113": {
+  "refs": [
+   "F3"
+  ],
+  "mpn": "mSMD050-60V",
+  "pkg": "1812",
+  "stock": 272106,
+  "lib": "expand",
+  "price": 0.0844
+ },
+ "C2856837": {
+  "refs": [
+   "J101"
+  ],
+  "mpn": "FPC-05FB-40PH20",
+  "pkg": "SMD,P=0.5mm,Surface Mount\uff0cRight Angle",
+  "stock": 80234,
+  "lib": "expand",
+  "price": 0.2547
+ },
+ "C2856839": {
+  "refs": [
+   "J102"
+  ],
+  "mpn": "FPC-05FB-60PH20",
+  "pkg": "SMD,P=0.5mm,Surface Mount\uff0cRight Angle",
+  "stock": 2479,
+  "lib": "expand",
+  "price": 0.4201
+ },
+ "C83454": {
+  "refs": [
+   "L1",
+   "L2",
+   "L102"
+  ],
+  "mpn": "SWPA6045S220MT",
+  "pkg": "SMD,6x6mm",
+  "stock": 24598,
+  "lib": "expand",
+  "price": 0.085
+ },
+ "C78804": {
+  "refs": [
+   "L101"
+  ],
+  "mpn": "SWPA6045S4R7MT",
+  "pkg": "SMD,6x6mm",
+  "stock": 50306,
+  "lib": "expand",
+  "price": 0.0718
+ },
+ "C2297": {
+  "refs": [
+   "LED1"
+  ],
+  "mpn": "KT-0805G",
+  "pkg": "0805",
+  "stock": 3127744,
+  "lib": "base",
+  "price": 0.0163
+ },
+ "C2624": {
+  "refs": [
+   "Q1"
+  ],
+  "mpn": "IRFR5305TRPBF",
+  "pkg": "DPAK(TO-252AA)",
+  "stock": 90169,
+  "lib": "expand",
+  "price": 0.3859
+ },
+ "C8545": {
+  "refs": [
+   "Q101"
+  ],
+  "mpn": "2N7002",
+  "pkg": "SOT-23",
+  "stock": 4368510,
+  "lib": "base",
+  "price": 0.0153
+ },
+ "C20526": {
+  "refs": [
+   "Q2"
+  ],
+  "mpn": "MMBT3904(RANGE:100-300)",
+  "pkg": "SOT-23",
+  "stock": 3154805,
+  "lib": "base",
+  "price": 0.0103
+ },
+ "C17414": {
+  "refs": [
+   "R1"
+  ],
+  "mpn": "0805W8F1002T5E",
+  "pkg": "0805",
+  "stock": 35436660,
+  "lib": "base",
+  "price": 0.0031
+ },
+ "C23003": {
+  "refs": [
+   "R102"
+  ],
+  "mpn": "0603WAF3322T5E",
+  "pkg": "0603",
+  "stock": 156387,
+  "lib": "expand",
+  "price": 0.0018
+ },
+ "C23182": {
+  "refs": [
+   "R104"
+  ],
+  "mpn": "0603WAF470JT5E",
+  "pkg": "0603",
+  "stock": 875126,
+  "lib": "base",
+  "price": 0.0027
+ },
+ "C22775": {
+  "refs": [
+   "R111"
+  ],
+  "mpn": "0603WAF1000T5E",
+  "pkg": "0603",
+  "stock": 11685803,
+  "lib": "base",
+  "price": 0.0016
+ },
+ "C22807": {
+  "refs": [
+   "R12"
+  ],
+  "mpn": "0603WAF1503T5E",
+  "pkg": "0603",
+  "stock": 969186,
+  "lib": "base",
+  "price": 0.0015
+ },
+ "C23216": {
+  "refs": [
+   "R120"
+  ],
+  "mpn": "0603WAF6043T5E",
+  "pkg": "0603",
+  "stock": 17134,
+  "lib": "expand",
+  "price": 0.0016
+ },
+ "C22795": {
+  "refs": [
+   "R121"
+  ],
+  "mpn": "0603WAF1303T5E",
+  "pkg": "0603",
+  "stock": 279894,
+  "lib": "expand",
+  "price": 0.0015
+ },
+ "C13187": {
+  "refs": [
+   "R122"
+  ],
+  "mpn": "0603WAF3242T5E",
+  "pkg": "0603",
+  "stock": 57963,
+  "lib": "expand",
+  "price": 0.0017
+ },
+ "C25962": {
+  "refs": [
+   "R123"
+  ],
+  "mpn": "0603WAF2492T5E",
+  "pkg": "0603",
+  "stock": 506954,
+  "lib": "expand",
+  "price": 0.0015
+ },
+ "C25804": {
+  "refs": [
+   "R13",
+   "R20",
+   "R21",
+   "R103",
+   "R106",
+   "R107",
+   "R110",
+   "R112",
+   "R113",
+   "R114",
+   "R124"
+  ],
+  "mpn": "0603WAF1002T5E",
+  "pkg": "0603",
+  "stock": 45355973,
+  "lib": "base",
+  "price": 0.0017
+ },
+ "C17513": {
+  "refs": [
+   "R2"
+  ],
+  "mpn": "0805W8F1001T5E",
+  "pkg": "0805",
+  "stock": 31983921,
+  "lib": "base",
+  "price": 0.0028
+ },
+ "C23184": {
+  "refs": [
+   "R3",
+   "R11"
+  ],
+  "mpn": "0603WAF4992T5E",
+  "pkg": "0603",
+  "stock": 796461,
+  "lib": "base",
+  "price": 0.0022
+ },
+ "C25803": {
+  "refs": [
+   "R4",
+   "R15",
+   "R101",
+   "R105",
+   "R108",
+   "R109"
+  ],
+  "mpn": "0603WAF1003T5E",
+  "pkg": "0603",
+  "stock": 16186592,
+  "lib": "base",
+  "price": 0.002
+ },
+ "C25949": {
+  "refs": [
+   "R5"
+  ],
+  "mpn": "0603WAF1152T5E",
+  "pkg": "0603",
+  "stock": 63800,
+  "lib": "expand",
+  "price": 0.0016
+ },
+ "C17909": {
+  "refs": [
+   "R6",
+   "R17"
+  ],
+  "mpn": "1206W4F1200T5E",
+  "pkg": "1206",
+  "stock": 719550,
+  "lib": "base",
+  "price": 0.0043
+ },
+ "C247413": {
+  "refs": [
+   "R7",
+   "R9"
+  ],
+  "mpn": "1206W4F1821T5E",
+  "pkg": "1206",
+  "stock": 4964,
+  "lib": "expand",
+  "price": 0.0053
+ },
+ "C23162": {
+  "refs": [
+   "R8",
+   "R10",
+   "R14",
+   "R16",
+   "R18",
+   "R19"
+  ],
+  "mpn": "0603WAF4701T5E",
+  "pkg": "0603",
+  "stock": 21584918,
+  "lib": "base",
+  "price": 0.0016
+ },
+ "C13564": {
+  "refs": [
+   "TH1"
+  ],
+  "mpn": "NCP18XH103F03RB",
+  "pkg": "0603",
+  "stock": 623469,
+  "lib": "expand",
+  "price": 0.0364
+ },
+ "C183084": {
+  "refs": [
+   "U1",
+   "U4"
+  ],
+  "mpn": "LMR16010PDDAR",
+  "pkg": "SO-8",
+  "stock": 18777,
+  "lib": "expand",
+  "price": 0.8466
+ },
+ "C131728": {
+  "refs": [
+   "U101"
+  ],
+  "mpn": "SN65LVDS93ADGGR",
+  "pkg": "TSSOP-56-6.1mm",
+  "stock": 347,
+  "lib": "expand",
+  "price": 6.5172
+ },
+ "C2678565": {
+  "refs": [
+   "U102"
+  ],
+  "mpn": "TPS61194PWPR",
+  "pkg": "HTSSOP-20-EP",
+  "stock": 39,
+  "lib": "expand",
+  "price": 2.4877
+ },
+ "C87080": {
+  "refs": [
+   "U103"
+  ],
+  "mpn": "LMR16006XDDCR",
+  "pkg": "SOT-6",
+  "stock": 55912,
+  "lib": "expand",
+  "price": 0.5292
+ },
+ "C131941": {
+  "refs": [
+   "U104"
+  ],
+  "mpn": "TPS22918DBVR",
+  "pkg": "SOT-23-6",
+  "stock": 24504,
+  "lib": "expand",
+  "price": 0.3389
+ },
+ "C347589": {
+  "refs": [
+   "U105"
+  ],
+  "mpn": "SN74LVC2G34DBVR",
+  "pkg": "SOT-23-6",
+  "stock": 324,
+  "lib": "expand",
+  "price": 0.1709
+ },
+ "C20082": {
+  "refs": [
+   "U2",
+   "U3"
+  ],
+  "mpn": "H11L1SR2M",
+  "pkg": "SOP-6-2.54mm",
+  "stock": 17744,
+  "lib": "expand",
+  "price": 0.5487
+ }
+}

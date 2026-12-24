@@ -1,0 +1,11 @@
+Worst case over: Rs 20-50 ohm, tr 1-2 ns, flex Z0 90-140 ohm, board trace 10-60 mm. LCD_CLK carries R111/C121 (100 ohm + 22 pF)
+  flex     line   overshoot   false edges   settle    (clock: 0 false edges; data: settle + 2 ns setup < 12.3 ns)
+   60 mm   clock                    0.65 V     0         3.26 ns   OK
+   60 mm   data                     2.27 V     0         6.74 ns   OK
+   60 mm   clock without R111/C121  2.27 V     0         6.74 ns   OK
+  111 mm   clock                    0.87 V     0         3.61 ns   OK
+  111 mm   data                     2.52 V     0         9.01 ns   OK
+  111 mm   clock without R111/C121  2.52 V     0         9.01 ns   OK
+  125 mm   clock                    0.93 V     0         3.71 ns   OK
+  125 mm   data                     2.60 V     2         9.51 ns   OK
+  125 mm   clock without R111/C121  2.60 V     2         9.51 ns   FAIL

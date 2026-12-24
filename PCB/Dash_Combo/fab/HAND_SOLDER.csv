@@ -1,0 +1,8 @@
+Designator,Part,MPN,Owned?,Note
+C1,100uF 50V,Rubycon 50YXJ100MTA8X11.5,yes,
+F1,1 A slow-blow 5x20,Schurter 0031.8201 holder + 0034.3117 1 A T,BUY,Discovery and fan branch
+F2,2 A slow-blow 5x20,Schurter 0031.8201 holder + 0034.3120 2 A T,BUY,"screen branch: 0.69 A at 12 V, 0.92 A at 9 V"
+J1,12V_CAN,Molex 22-05-3041,BUY,"the node's only 12 V / CAN entry, same pin order as every node: 1 = 12 V, 2 = GND, 3 = CAN H, 4 = CAN L"
+J2,to DISCO 16P,Molex 43045-1600 (mates 43025-1600),BUY,"one cable to the Discovery: 1 3V3, 2 GND, 3 D3, 4 D5, 5 D6, 6 D10, 7 A2, 8 A3, 9 VIN, 10 GND, 11/12 CAN H/L (CN11), 13 A0, 14 A1, 15 D0, 16 D1"
+J6,RPM SPEED GND,Molex 22-05-3031,BUY,
+J7,FAN,Molex 22-05-3041,BUY,"1 +12 V, 2 GND, 3 tach, 4 PWM; a 2-wire fan uses pins 1 and 2 only"

@@ -1,0 +1,20 @@
+./src/common/stdpbase.cpp(59): assert ""traits"" failed in Get(): create wxApp before calling this
+PASS  board outline 96 x 88 mm
+PASS  ribbon slot 33.5 x 4.0 mm passes the panel tail (32.1 mm at its ears)
+PASS  slot and J102 share the same centre line
+PASS  J102 pad n lies on panel pin 61-n, from the panel drawing (largest offset 0.01 mm)
+PASS  holes match the box posts [(3.5, 3.5), (3.5, 84.5), (92.5, 32.5), (92.5, 84.5)]
+PASS  M3 screw heads (6 mm) clear every part: nearest is 3.66 mm from a hole centre
+PASS  nearest live copper 4.92 mm from a hole centre
+PASS  every part on the top side
+PASS  tallest part under the fan 4.5 mm of 6.0 mm (L102); 83 parts there
+PASS  only parts of 1.3 mm or less under the ribbon: ['C116', 'C117', 'C118', 'C119', 'C121', 'R111', 'U101']
+PASS  J6: 7.1 mm behind the plug for the wires
+PASS  J7: 7.1 mm behind the plug for the wires
+PASS  J1: 7.1 mm behind the plug for the wires
+PASS  plug gap J2 to J6: 0.81 mm
+PASS  plug gap J6 to J7: 0.32 mm
+PASS  plug gap J7 to J1: 0.38 mm
+PASS  plug gap J1 to F1: 0.53 mm
+
+0 FAIL

@@ -1,0 +1,13 @@
+RISE (U4 CT = 1.5 nF X7R +-25 % with temperature/bias, equation error +-20 %):
+  T1 = 1.71 .. 4.20 ms   limit 0.5 .. 20.0 ms   OK
+SHTDN follows VDD (R7 10k, C11 220 nF +-25 %): extra delay to LVDS start
+  +1.89 .. 3.15 ms after VDD is up; VDD-to-DATA total <= 7.4 ms vs T4 max 50.0 ms   OK
+FALL T9 (90-10 %) versus the panel's unknown internal capacitance (board C 14..21 uF; RPD 24..30 ohm):
+  REXT   panel C window that meets 0.5..30 ms (T9)
+  100 ohm   0 .. 83 uF  (min case: 3.78 ms)
+   47 ohm   0 .. 155 uF  (min case: 2.17 ms)
+   22 ohm   0 .. 240 uF  (min case: 1.41 ms)
+  A 232 mA, 3.3 V panel typically carries 10-47 uF of input capacitance [estimate]; REXT = 47 ohm tolerates
+  about twice the capacitance of 100 ohm and still stays above the 0.5 ms minimum.
+POWER-DOWN ORDER (firmware: STBYB low, 40 ms, then PG2 low):
+  data stops about 44.7 ms after STBYB low; panel wants 33..50 ms (T8)   OK

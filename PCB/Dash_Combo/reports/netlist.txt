@@ -1,0 +1,2 @@
+539 pins checked, 165 components
+OK: netlist matches design.py

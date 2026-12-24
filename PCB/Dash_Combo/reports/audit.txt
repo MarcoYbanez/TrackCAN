@@ -1,0 +1,83 @@
+LVDS pairs (U101 -> J102): length P / N, skew, vias P/N, layers
+  Y0    40.47 /  34.58 mm  skew  5.LVDS pairs (U101 -> J102): length P / N, skew, vias P/N, layers
+  Y0    40.47 /  34.58 mm  skew  5.89 mm (  39 ps)  vias 2/0  ['F.Cu', 'In2.Cu']
+  Y1    34.66 /  38.70 mm  skew  4.04 mm (  27 ps)  vias 0/2  ['F.Cu', 'In2.Cu']
+  Y2    29.76 /  28.42 mm  skew  1.35 mm (   9 ps)  vias 0/0  ['F.Cu']
+  Y3    24.53 /  23.25 mm  skew  1.28 mm (   9 ps)  vias 0/0  ['F.Cu']
+  CLK   27.11 /  25.84 mm  skew  1.28 mm (   9 ps)  vias 0/0  ['F.Cu']
+  Bit time at 40.5 MHz x 7 = 3.53 ns; FR-4 ~6.7 ps/mm, so 1 mm skew = 0.2 % of a bit.
+
+Power nets: minimum routed width (mm), total length (mm), vias
+  VBAT_RAW   min   0.8  (class 0.8)  len   33.8  vias 0
+  VIN_F      min   0.8  (class 0.8)  len   12.3  vias 0
+  LCD_12V    min   0.8  (class 0.8)  len    5.7  vias 0
+  +12V       min 0.375  (class 0.5)  len  236.5  vias 2   (necked down)
+  VIN_7V3    min   0.5  (class 0.5)  len  153.1  vias 1
+  VIN_PROT   min 0.375  (class 0.5)  len  144.8  vias 3   (necked down)
+  FAN_IN     min   0.4  (class 0.4)  len   23.8  vias 0
+  FAN_12V    min   0.3  (class 0.4)  len  108.0  vias 4   (necked down)
+  DB_SW      min   0.4  (class 0.4)  len   11.2  vias 0
+  FB_SW      min   0.4  (class 0.4)  len   11.2  vias 0
+  VIN_BL     min   0.3  (class 0.4)  len   41.2  vias 0   (necked down)
+  BL_SW      min   0.4  (class 0.4)  len    6.5  vias 0
+  VBOOST     min   0.3  (class 0.4)  len   36.8  vias 0   (necked down)
+  BUCK_SW    min   0.4  (class 0.4)  len    7.0  vias 0
+  3V3_BUCK   min   0.4  (class 0.4)  len   46.0  vias 2
+  LCD_VDD    min 0.225  (class 0.3)  len  130.1  vias 5   (necked down)
+  DISCO_3V3  min 0.225  (class 0.25)  len  104.4  vias 17   (necked down)
+  LVDS_Y0_P  min  0.18  (class 0.3)  len   40.5  vias 2   (necked down)
+  LVDS_CLK_P min   0.2  (class 0.3)  len   27.1  vias 0   (necked down)
+  LED_K1     min 0.225  (class 0.3)  len   16.5  vias 2   (necked down)
+  LED_K2     min 0.225  (class 0.3)  len   15.4  vias 2   (necked down)
+  LED_K3     min 0.225  (class 0.3)  len   15.4  vias 2   (necked down)
+  LED_K4     min 0.225  (class 0.3)  len   13.8  vias 2   (necked down)
+
+RGB bus J101 -> U101: shortest LCD_R7 18.3 mm, longest LCD_R2 39.6 mm, spread 21.3 mm (= 143 ps; setup margin ~11.8 ns)
+Vias total: 288
+
+Supply layout: distance between the pads that carry switched current or feedback (mm), limit
+  U4    input cap   2.1  (3)
+  U4    diode       2.7  (4)
+  U4    coil        6.2  (7)
+  U4    boot cap    2.7  (4)
+  U4    feedback    1.8  (3)
+  U1    input cap   2.1  (3)
+  U1    diode       2.7  (4)
+  U1    coil        6.2  (7)
+  U1    boot cap    2.7  (4)
+  U1    feedback    1.8  (3)
+  U103  input cap   2.2  (3)
+  U103  diode       3.0  (4)
+  U103  coil        4.0  (7)
+  U103  boot cap    1.8  (4)
+  U103  feedback    1.9  (3)
+  U102  diode       3.0  (5)
+  U102  coil        4.8  (7)
+  U102  output cap  3.9  (5)
+  U102  input cap   3.2  (4)
+  DB_SW     11.2 mm of track, 0 vias
+  FB_SW     11.2 mm of track, 0 vias
+  BUCK_SW    7.0 mm of track, 0 vias
+  BL_SW      6.5 mm of track, 0 vias
+
+Track current, IPC-2221, 20 C rise, outer copper 35 um, inner 15 um: worst segment of each net (A)
+  VBAT_RAW  needs 1.60, carries 2.76 (0.80 mm on B.Cu)
+  VIN_F     needs 0.75, carries 2.76 (0.80 mm on F.Cu)
+  +12V      needs 0.75, carries 1.59 (0.38 mm on B.Cu)
+  LCD_12V   needs 0.92, carries 2.76 (0.80 mm on F.Cu)
+  VIN_PROT  needs 0.92, carries 1.59 (0.38 mm on B.Cu)
+  VIN_BL    needs 0.80, carries 1.36 (0.30 mm on F.Cu)
+  VIN_7V3   needs 0.50, carries 1.96 (0.50 mm on B.Cu)
+  FAN_IN    needs 0.12, carries 1.67 (0.40 mm on F.Cu)
+  FAN_12V   needs 0.12, carries 1.36 (0.30 mm on F.Cu)
+  DB_SW     needs 0.65, carries 1.67 (0.40 mm on F.Cu)
+  FB_SW     needs 0.65, carries 1.67 (0.40 mm on F.Cu)
+  BUCK_SW   needs 0.60, carries 1.67 (0.40 mm on F.Cu)
+  BL_SW     needs 1.50, carries 1.67 (0.40 mm on F.Cu)
+  VBOOST    needs 0.40, carries 1.36 (0.30 mm on F.Cu)
+  3V3_BUCK  needs 0.40, carries 1.67 (0.40 mm on B.Cu)
+  LCD_VDD   needs 0.30, carries 0.37 (0.30 mm on In2.Cu)
+  LED_K1    needs 0.10, carries 0.37 (0.30 mm on In2.Cu)
+  LED_K2    needs 0.10, carries 0.37 (0.30 mm on In2.Cu)
+  LED_K3    needs 0.10, carries 0.37 (0.30 mm on In2.Cu)
+  LED_K4    needs 0.10, carries 1.10 (0.23 mm on F.Cu)
